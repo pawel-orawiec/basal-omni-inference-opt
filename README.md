@@ -2,7 +2,7 @@
 
 Quantization, fused GPU preprocessing, and probability-calibration study for single-forward-pass multimodal typed-decision models (`basal-omni` / Gemma 4 E4B) on server Ampere (`RTX 3090`) and embedded ARM64 (`NVIDIA Jetson Orin NX 16 GB`).
 
-**Status:** Gate B0 in progress. The model and upstream engine are pinned, the evaluator and draft benchmark are in place, and silicon measurements are pending.  
+**Status:** Gate B0 in progress. The model and upstream engine are pinned, the production splits are frozen, and the BF16 reference is being measured on the RTX 3090.  
 See [`docs/roadmap.md`](docs/roadmap.md) for gates and acceptance criteria, and [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for the full execution plan and engineering design space.
 
 ## B0 pilot
@@ -18,6 +18,19 @@ uv run --extra server basal-serve --model /path/to/verified/snapshot \
 ```
 
 With the server running, use `uv run python benchmarks/scripts/run_pilot.py` to report Top-1 overall and by task and option count. The client reads only the pilot split. Dataset generation and split details are in [benchmark provenance](benchmarks/PROVENANCE.md).
+
+## B0 BF16 reference
+
+From a Git checkout with the pinned snapshot available locally, regenerate the locked data and run the eager reference:
+
+```bash
+uv run python benchmarks/scripts/build_dataset.py
+uv run python benchmarks/scripts/build_dataset.py --pilot
+uv run --extra server python benchmarks/scripts/run_bf16.py --model /path/to/verified/snapshot
+uv run --extra server python benchmarks/scripts/run_bf16_batch.py --model /path/to/verified/snapshot
+```
+
+The reference validates the snapshot and input hashes before inference. It writes metric JSON under `artifacts/b0/` and golden option logits under `build/b0/`. HTTP timing uses concurrency 1, 8 and 32 at batch size 1. Direct timing uses batch sizes 1, 8 and 32, subject to the direct logit parity check.
 
 ## Motivation
 

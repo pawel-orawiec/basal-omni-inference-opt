@@ -6,9 +6,11 @@ import argparse
 import asyncio
 import hashlib
 import json
+import math
 import os
 import random
 import socket
+import struct
 import subprocess
 import sys
 import threading
@@ -17,7 +19,7 @@ from collections.abc import AsyncIterator, Iterator, Sequence
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
-from importlib.metadata import PackageNotFoundError, version
+from importlib.metadata import PackageNotFoundError, distribution, version
 from pathlib import Path
 from shlex import join
 from typing import Any
@@ -40,6 +42,7 @@ from basal_opt.eval.metrics import Decision, Metric, Quality, bootstrap, quality
 MODEL = "Remek/basal-omni-1.0-mini"
 REVISION = "7aa563b413674ddf2418ff85395aff74a12128d3"
 WEIGHTS_SHA = "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+CHECKSUMS_SHA = "8120abfe2624d9399dfed691ea556ed94fba6ece4f19f4d2122a433e6d94bc61"
 UPSTREAM = "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
 LOCK = Path("benchmarks/frozen/basal-mm-v1.lock.json")
 ARTIFACTS = Path("artifacts/b0")
@@ -91,8 +94,8 @@ def capture(srv: Any, *, fingerprint: bool = False) -> Iterator[Capture]:
         yield result
 
 
-def direct(srv: Any, body: dict[str, object]) -> Sequence[float]:
-    """Build the single media prompt and call the pinned eager backend without HTTP."""
+def prepare(srv: Any, body: dict[str, object]) -> tuple[Any, Any, Any, Any, int]:
+    """Resolve the pinned prompt, option IDs and decoded media."""
     (question,) = server.to_items(
         body["state"], body["questions"], srv.max_options, force_lang="en"
     )
@@ -111,10 +114,16 @@ def direct(srv: Any, body: dict[str, object]) -> Sequence[float]:
         srv.fmt,
         srv.tok,
     )
+    return messages, branch[4], media, question["type"], len(options)
+
+
+def direct(srv: Any, body: dict[str, object]) -> Sequence[float]:
+    """Run one prepared media prompt through the pinned eager backend."""
+    messages, ids, media, kind, count = prepare(srv, body)
     limit = getattr(srv, "context", None)
     ((probs, _, _),) = srv.backend.run_media(
         [messages],
-        branch[4],
+        ids,
         media["images"],
         media["audio"],
         media["max_soft_tokens"],
@@ -122,7 +131,7 @@ def direct(srv: Any, body: dict[str, object]) -> Sequence[float]:
     )
     calibrated = server.temper(
         torch.tensor(probs),
-        server.temperature(srv.cal, question["type"], len(options)),
+        server.temperature(srv.cal, kind, count),
     )
     return tuple(float(x) for x in calibrated.tolist())
 
@@ -458,8 +467,16 @@ def header(model: Path) -> dict[str, Any]:
     )
     if int(total) != 24576:
         raise RuntimeError("expected the RTX 3090 24 GiB SKU")
-    if package("basal") != "2.8.1" or sha256(model / "model.safetensors") != WEIGHTS_SHA:
-        raise RuntimeError("model weight SHA or Basal version does not match ADR 0001")
+    origin = json.loads(distribution("basal").read_text("direct_url.json") or "{}")
+    if package("basal") != "2.8.1" or origin.get("vcs_info", {}).get("commit_id") != UPSTREAM:
+        raise RuntimeError("installed Basal does not match ADR 0001")
+    manifest = model / "SHA256SUMS"
+    if sha256(manifest) != CHECKSUMS_SHA:
+        raise RuntimeError("snapshot checksum manifest does not match ADR 0001")
+    for line in manifest.read_text().splitlines():
+        expected, name = line.split(maxsplit=1)
+        if not name.startswith("prepared/") and sha256(model / name) != expected:
+            raise RuntimeError(f"snapshot checksum mismatch for {name}")
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     return {
         "schema_version": "1.0",
@@ -496,8 +513,52 @@ def header(model: Path) -> dict[str, Any]:
     }
 
 
+def write_inventory(model: Path, provenance: dict[str, Any]) -> None:
+    weights = model / "model.safetensors"
+    with weights.open("rb") as stream:
+        (header_size,) = struct.unpack("<Q", stream.read(8))
+        tensors = json.loads(stream.read(header_size))
+    groups: dict[str, dict[str, int]] = {}
+    for key, tensor in tensors.items():
+        if key == "__metadata__":
+            continue
+        parts = key.split(".")
+        group = ".".join(parts[: 3 if parts[1] == "language_model" else 2])
+        count = math.prod(tensor["shape"])
+        begin, end = tensor["data_offsets"]
+        if tensor["dtype"] != "BF16" or end - begin != 2 * count:
+            raise RuntimeError(f"unexpected stored tensor dtype or size for {key}")
+        row = groups.setdefault(group, {"tensors": 0, "stored_elements": 0, "stored_bytes": 0})
+        row["tensors"] += 1
+        row["stored_elements"] += count
+        row["stored_bytes"] += end - begin
+    totals = {key: sum(row[key] for row in groups.values()) for key in next(iter(groups.values()))}
+    if totals["stored_bytes"] + header_size + 8 != weights.stat().st_size:
+        raise RuntimeError("tensor sizes do not match the checkpoint file")
+    config = json.loads((model / "config.json").read_text())
+    processor = json.loads((model / "processor_config.json").read_text())["image_processor"]
+    save_json(
+        ARTIFACTS / "model_inventory.json",
+        {
+            **provenance,
+            "concurrency": None,
+            "batch_size": None,
+            "tensors_by_component": groups,
+            "totals": totals,
+            "text_config": config["text_config"],
+            "vision_config": config["vision_config"],
+            "image_processor": processor,
+            "tied_embeddings": config["tie_word_embeddings"],
+            "has_separate_lm_head": any(key.endswith("lm_head.weight") for key in tensors),
+        },
+    )
+
+
 async def run(args: argparse.Namespace) -> None:
     provenance = header(args.model)
+    if args.phase == "inventory":
+        write_inventory(args.model, provenance)
+        return
     frozen = json.loads(LOCK.read_text())
     pilot = json.loads((args.data / "pilot.manifest.json").read_text())
     locks = {**frozen["splits"], **pilot["splits"]}
@@ -534,7 +595,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--data", type=Path, default=Path("benchmarks/data"))
-    parser.add_argument("--phase", choices=("all", "eval", "timing"), default="all")
+    parser.add_argument("--phase", choices=("all", "eval", "timing", "inventory"), default="all")
     asyncio.run(run(parser.parse_args()))
 
 
