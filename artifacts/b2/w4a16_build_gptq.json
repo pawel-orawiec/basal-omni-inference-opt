@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "gate": "B2",
+  "platform": "rtx3090_server",
+  "git_commit": "143f1f5bfcbcc91ccbc714a0b181f3bf57a6f7cd",
+  "timestamp_utc": "2026-11-30T21:12:23.025473+00:00",
+  "command": "/data/basal-omni-inference-opt/venv-quant/bin/python benchmarks/scripts/build_w4a16.py --model /data/basal-omni-inference-opt/model --calibration /data/basal-omni-inference-opt/quant/calibration/cal_fit_256.pt --recipe gptq --output /data/basal-omni-inference-opt/quant/w4a16-gptq --artifact artifacts/b2/w4a16_build_gptq.json",
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.17.0",
+    "llmcompressor": "0.15.0",
+    "compressed_tensors": "0.20.1",
+    "licences": {
+      "llmcompressor": "Apache-2.0",
+      "compressed-tensors": "Apache-2.0",
+      "auto-round": "Apache-2.0"
+    }
+  },
+  "base_model": {
+    "path": "/data/basal-omni-inference-opt/model",
+    "checksum_manifest_sha256": "8120abfe2624d9399dfed691ea556ed94fba6ece4f19f4d2122a433e6d94bc61"
+  },
+  "recipe_name": "gptq",
+  "recipe": {
+    "algorithm": "GPTQ",
+    "scheme": "W4A16",
+    "actorder": "static",
+    "dampening_frac": 0.01,
+    "block_size": 128,
+    "ignore": [
+      "lm_head",
+      "re:.*vision_tower.*",
+      "re:.*audio_tower.*",
+      "re:.*embed_vision.*",
+      "re:.*embed_audio.*",
+      "re:.*per_layer.*"
+    ]
+  },
+  "calibration": {
+    "source_split": "cal_fit",
+    "manifest": "artifacts/b2/w4a16_calibration.json",
+    "inputs_file_sha256": "163c0ddf9edea8665c3ed1f2dbcdafcd5342680d508c31359b7c0e2b50df693b",
+    "samples": 256,
+    "smoke_limit": null
+  },
+  "quantized_modules": 258,
+  "attention_passes_per_sample": [
+    2.0
+  ],
+  "calibrate_seconds": 164.07073045599827,
+  "calibrate_peak_allocated_bytes": 18458916864,
+  "output": "/data/basal-omni-inference-opt/quant/w4a16-gptq",
+  "weights": {
+    "model.safetensors": "fa121aed08a6f94b5d3385c2a7eba47a318768bc3b30a6e24b06ef8a35b2346c"
+  },
+  "weights_bytes": 10108006332
+}

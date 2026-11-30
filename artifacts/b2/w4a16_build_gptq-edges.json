@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "gate": "B2",
+  "platform": "rtx3090_server",
+  "git_commit": "64608cce3c2528b450826a9627053a6587dfb652",
+  "timestamp_utc": "2026-11-30T21:16:14.964444+00:00",
+  "command": "/data/basal-omni-inference-opt/venv-quant/bin/python benchmarks/scripts/build_w4a16.py --model /data/basal-omni-inference-opt/model --calibration /data/basal-omni-inference-opt/quant/calibration/cal_fit_256.pt --recipe gptq-edges --output /data/basal-omni-inference-opt/quant/w4a16-gptq-edges --artifact artifacts/b2/w4a16_build_gptq-edges.json",
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.17.0",
+    "llmcompressor": "0.15.0",
+    "compressed_tensors": "0.20.1",
+    "licences": {
+      "llmcompressor": "Apache-2.0",
+      "compressed-tensors": "Apache-2.0",
+      "auto-round": "Apache-2.0"
+    }
+  },
+  "base_model": {
+    "path": "/data/basal-omni-inference-opt/model",
+    "checksum_manifest_sha256": "8120abfe2624d9399dfed691ea556ed94fba6ece4f19f4d2122a433e6d94bc61"
+  },
+  "recipe_name": "gptq-edges",
+  "recipe": {
+    "algorithm": "GPTQ",
+    "scheme": "W4A16",
+    "actorder": "static",
+    "dampening_frac": 0.01,
+    "block_size": 128,
+    "ignore": [
+      "lm_head",
+      "re:.*vision_tower.*",
+      "re:.*audio_tower.*",
+      "re:.*embed_vision.*",
+      "re:.*embed_audio.*",
+      "re:.*per_layer.*",
+      "re:.*language_model\\.layers\\.0\\..*",
+      "re:.*language_model\\.layers\\.1\\..*",
+      "re:.*language_model\\.layers\\.40\\..*",
+      "re:.*language_model\\.layers\\.41\\..*"
+    ]
+  },
+  "calibration": {
+    "source_split": "cal_fit",
+    "manifest": "artifacts/b2/w4a16_calibration.json",
+    "inputs_file_sha256": "163c0ddf9edea8665c3ed1f2dbcdafcd5342680d508c31359b7c0e2b50df693b",
+    "samples": 256,
+    "smoke_limit": null
+  },
+  "quantized_modules": 234,
+  "attention_passes_per_sample": [
+    2.0
+  ],
+  "calibrate_seconds": 153.0533393700025,
+  "calibrate_peak_allocated_bytes": 18272095744,
+  "output": "/data/basal-omni-inference-opt/quant/w4a16-gptq-edges",
+  "weights": {
+    "model.safetensors": "f472a855251abb920f3e625b98f2fbd1348e50f191a2f1f27eb09c63472be980"
+  },
+  "weights_bytes": 10660551436
+}

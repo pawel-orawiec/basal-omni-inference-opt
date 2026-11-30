@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "gate": "B2",
+  "platform": "rtx3090_server",
+  "git_commit": "143f1f5bfcbcc91ccbc714a0b181f3bf57a6f7cd",
+  "timestamp_utc": "2026-11-30T21:13:19.075472+00:00",
+  "command": "/data/basal-omni-inference-opt/venv-quant/bin/python benchmarks/scripts/build_w4a16.py --model /data/basal-omni-inference-opt/model --calibration /data/basal-omni-inference-opt/quant/calibration/cal_fit_256.pt --recipe rtn --output /data/basal-omni-inference-opt/quant/w4a16-rtn --artifact artifacts/b2/w4a16_build_rtn.json",
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.17.0",
+    "llmcompressor": "0.15.0",
+    "compressed_tensors": "0.20.1",
+    "licences": {
+      "llmcompressor": "Apache-2.0",
+      "compressed-tensors": "Apache-2.0",
+      "auto-round": "Apache-2.0"
+    }
+  },
+  "base_model": {
+    "path": "/data/basal-omni-inference-opt/model",
+    "checksum_manifest_sha256": "8120abfe2624d9399dfed691ea556ed94fba6ece4f19f4d2122a433e6d94bc61"
+  },
+  "recipe_name": "rtn",
+  "recipe": {
+    "algorithm": "RTN (data-free)",
+    "scheme": "W4A16",
+    "ignore": [
+      "lm_head",
+      "re:.*vision_tower.*",
+      "re:.*audio_tower.*",
+      "re:.*embed_vision.*",
+      "re:.*embed_audio.*",
+      "re:.*per_layer.*"
+    ]
+  },
+  "calibration": {
+    "source_split": "cal_fit",
+    "manifest": "artifacts/b2/w4a16_calibration.json",
+    "inputs_file_sha256": null,
+    "samples": 0,
+    "smoke_limit": null
+  },
+  "quantized_modules": 258,
+  "attention_passes_per_sample": [],
+  "calibrate_seconds": 36.0387502329977,
+  "calibrate_peak_allocated_bytes": 16203837952,
+  "output": "/data/basal-omni-inference-opt/quant/w4a16-rtn",
+  "weights": {
+    "model.safetensors": "6d33f2ad58fe54bf58f943312abc7efec0bfa205a56d09a408ec3923bad3be0f"
+  },
+  "weights_bytes": 10108006332
+}
