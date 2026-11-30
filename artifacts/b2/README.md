@@ -32,6 +32,27 @@ Peak PyTorch allocation fell from 16,680,584,704 to 15,996,885,504 bytes (−684
 
 ADR-0002 predicted an HTTP C = 1 p50 of about 150 ms and up to about 0.67 GB less peak allocation. Both are confirmed. The direct-path probe measured 104 ms for the same change, so about 44 ms per request still sits in HTTP request handling outside the backend.
 
+## Direct batches of 8 and 32 on E0v
+
+B0 left direct batching open. B = 8 missed the old 0.01 parity limit, and B = 32 ran out of memory in the FP32 vision attention. On E0v, all 800 `val_eval` decisions ran through the B0 batched direct forward in frozen order, in consecutive batches. Each batch size was judged by the B2 rule against the B0 B = 1 golden logits, and both passed.
+
+| Batch | Centered RMSE | Mean / p99 KL | Top-1 flips | Top-1 | Adaptive ECE | Top-1 change CI lower bound | Diagnostic max centered |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 8 | 0.0392 | 4.51e-4 / 4.67e-3 | 5/800 | 76.375% | 0.0451 | −0.25 pp | 0.379 |
+| 32 | 0.0397 | 4.65e-4 / 6.39e-3 | 7/800 | 76.500% | 0.0467 | −0.25 pp | 0.357 |
+
+Against E0v at B = 1, batching alone gives centered RMSE 0.0420 (B = 8) and 0.0423 (B = 32), with 8 and 6 flips. That is the same size as the attention kernel change. The two rounding perturbations do not add up: both batch sizes sit at the same distance from E0. [B = 8 comparison](e0v_b8_comparison.json) · [B = 32 comparison](e0v_b32_comparison.json) · [Batching-only diagnostics](e0v_b8_vs_e0v_b1.json), [B = 32](e0v_b32_vs_e0v_b1.json)
+
+Timing used 20 warmup and 200 timed synchronized batches over the B0 shuffled request sequence, in the direct (non-HTTP) path at C = 1.
+
+| Batch | p50 / p95 / p99 ms per batch | Decisions/s | vs E0v B = 1 | vs E0 direct B = 1 (5.55/s) | Peak PyTorch allocation | Sampled process MiB |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 104.49 / 111.74 / 116.51 | 9.48 | 1.00× | 1.71× | 15,988,617,728 | 15,608 |
+| 8 | 727.99 / 767.32 / 783.93 | 11.16 | 1.18× | 2.01× | 16,569,086,976 | 17,018 |
+| 32 | 2,884.45 / 2,953.89 / 2,963.13 | 11.09 | 1.17× | 2.00× | 18,548,900,352 | 21,766 |
+
+Batching adds about 18% throughput over B = 1. It saturates by B = 8, which fits a decoder whose large GEMMs already run at the tensor ceiling at B = 1. These are direct-path numbers. The HTTP server still handles one request at a time, so they are not E0 server throughput. [Batch timing](e0v_direct_batches.json)
+
 ## Reproduce
 
 ```bash
@@ -39,4 +60,10 @@ ADR-0002 predicted an HTTP C = 1 p50 of about 150 ms and up to about 0.67 GB les
   --model /path/to/verified/snapshot --vision-attention efficient_bf16
 /path/to/server/python benchmarks/scripts/compare_b2.py artifacts/b2/e0v_eval.json \
   artifacts/b2/e0v_comparison.json --model /path/to/verified/snapshot
+/path/to/server/python benchmarks/scripts/run_b2_batches.py --model /path/to/verified/snapshot
+for b in 8 32; do
+  /path/to/server/python benchmarks/scripts/compare_b2.py "artifacts/b2/e0v_b${b}_eval.json" \
+    "artifacts/b2/e0v_b${b}_vs_e0v_b1.json" --model /path/to/verified/snapshot \
+    --reference artifacts/b2/e0v_eval.json
+done
 ```

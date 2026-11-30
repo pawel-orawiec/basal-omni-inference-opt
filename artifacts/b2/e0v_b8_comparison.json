@@ -1,0 +1,191 @@
+{
+  "platform": "rtx3090_server",
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "compute_capability": "8.6",
+    "vram_total_mb": 24576,
+    "driver_version": "580.178.04",
+    "cuda_version": "12.8",
+    "power_mode": null,
+    "gpu_power_limit_w": 420.0
+  },
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.17.0",
+    "vllm": null,
+    "tensorrt": null,
+    "basal_version": "2.8.1",
+    "basal_commit": "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
+  },
+  "model": {
+    "repo_id": "Remek/basal-omni-1.0-mini",
+    "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+    "license": "Apache-2.0",
+    "dtype": "bfloat16",
+    "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+  },
+  "gate": "B2",
+  "comparison": "candidate vs a B = 1 reference's golden logits, val_eval",
+  "reference_eval": "artifacts/b0/v2/baseline_eval.json",
+  "reference_git_commit": "0c6e4c73748adc8c5eda830ab81551d2bdfbe3aa",
+  "reference_logits_sha256": "e933f7abe623e1e36cf4cf1d703f2f08466dd867d2d17974f869447b68f7692d",
+  "candidate_eval": "artifacts/b2/e0v_b8_eval.json",
+  "candidate_git_commit": "8cabaa13270dc24b95c2f6ce99b2036f1c62d0b9",
+  "candidate_logits_sha256": "0815948a8cf83f89b68d4ea894b638ec372b5cd6ea0122f80bd245cba1fdbe31",
+  "dataset": {
+    "name": "basal-mm-v2",
+    "lockfile_sha256": "081065f8bed8ab872757c842874f773640e6f180669db48cd4e10a0400848fb0"
+  },
+  "samples": 800,
+  "resamples": 1000,
+  "seed": 42,
+  "parity": {
+    "kl_mean": 0.00045098288560942705,
+    "kl_p99": 0.004671325092948192,
+    "top1_flip_rate": 0.00625,
+    "max_abs_raw": 0.5087242126464844,
+    "rmse_raw": 0.07823055982589722,
+    "max_abs_centered": 0.3789787292480469,
+    "rmse_centered": 0.03919459134340286
+  },
+  "observed": {
+    "candidate_minus_reference/accuracy": 0.0025000000000000577,
+    "candidate_minus_reference/macro_f1": 0.00073334653462509,
+    "candidate_minus_reference/ece_uniform": 0.01139993856889189,
+    "candidate_minus_reference/ece_adaptive": -0.003640458862572242,
+    "candidate_minus_reference/brier": 0.0001954758971438597,
+    "candidate_minus_reference/top_confidence_brier": 0.0006355663269877188,
+    "candidate_minus_reference/nll": 2.2806788773643838e-05,
+    "candidate_minus_reference/aurc": -0.00010670721503398817,
+    "candidate_minus_reference/triage/0.01/coverage": 0.0012500000000000011,
+    "candidate_minus_reference/triage/0.01/empirical_error": 0.0,
+    "candidate_minus_reference/triage/0.01/violation": 0.0,
+    "candidate_minus_reference/triage/0.05/coverage": 0.0,
+    "candidate_minus_reference/triage/0.05/empirical_error": 0.0,
+    "candidate_minus_reference/triage/0.05/violation": 0.0,
+    "parity/kl_mean": 0.00045098288560942705,
+    "parity/kl_p99": 0.004671325092948192,
+    "parity/top1_flip_rate": 0.00625,
+    "parity/max_abs_centered": 0.3789787292480469,
+    "parity/rmse_centered": 0.03919459134340286
+  },
+  "paired_bootstrap_95_ci": {
+    "candidate_minus_reference/accuracy": [
+      -0.0024999999999999467,
+      0.007500000000000062
+    ],
+    "candidate_minus_reference/macro_f1": [
+      -0.02039576220780996,
+      0.01410076195528022
+    ],
+    "candidate_minus_reference/ece_uniform": [
+      -0.004872022944657047,
+      0.023995707726346516
+    ],
+    "candidate_minus_reference/ece_adaptive": [
+      -0.015341905543687391,
+      0.01357410431654054
+    ],
+    "candidate_minus_reference/brier": [
+      -0.0013019631140262417,
+      0.0020888185908751952
+    ],
+    "candidate_minus_reference/top_confidence_brier": [
+      -0.0005382604251276325,
+      0.0019641506370888205
+    ],
+    "candidate_minus_reference/nll": [
+      -0.002109103921957575,
+      0.0025022125076765863
+    ],
+    "candidate_minus_reference/aurc": [
+      -0.0009721019827994646,
+      0.0007542644135036339
+    ],
+    "candidate_minus_reference/triage/0.01/coverage": [
+      0.0,
+      0.0037500000000000033
+    ],
+    "candidate_minus_reference/triage/0.01/empirical_error": [
+      0.0,
+      0.0
+    ],
+    "candidate_minus_reference/triage/0.01/violation": [
+      0.0,
+      0.0
+    ],
+    "candidate_minus_reference/triage/0.05/coverage": [
+      -0.007499999999999951,
+      0.007499999999999951
+    ],
+    "candidate_minus_reference/triage/0.05/empirical_error": [
+      -0.0061739177914925366,
+      0.006037091812431652
+    ],
+    "candidate_minus_reference/triage/0.05/violation": [
+      -0.005892312401904287,
+      0.005872779054376531
+    ],
+    "parity/kl_mean": [
+      0.0003329875842866534,
+      0.0005960261196679101
+    ],
+    "parity/kl_p99": [
+      0.0037300871174767427,
+      0.010143680958455751
+    ],
+    "parity/top1_flip_rate": [
+      0.00125,
+      0.0125
+    ],
+    "parity/max_abs_centered": [
+      0.2836189270019531,
+      0.3789787292480469
+    ],
+    "parity/rmse_centered": [
+      0.0364921054802835,
+      0.042298729065805674
+    ]
+  },
+  "b2_parity_rule": {
+    "checks": {
+      "rmse_centered": {
+        "value": 0.03919459134340286,
+        "limit": 0.08,
+        "comparison": "<=",
+        "passed": true
+      },
+      "kl_mean": {
+        "value": 0.00045098288560942705,
+        "limit": 0.001,
+        "comparison": "<=",
+        "passed": true
+      },
+      "kl_p99": {
+        "value": 0.004671325092948192,
+        "limit": 0.01,
+        "comparison": "<=",
+        "passed": true
+      },
+      "top1_change_ci_lower": {
+        "value": -0.0024999999999999467,
+        "limit": -0.01,
+        "comparison": ">=",
+        "passed": true
+      },
+      "ece_adaptive_change": {
+        "value": -0.003640458862572242,
+        "limit": 0.01,
+        "comparison": "<=",
+        "passed": true
+      }
+    },
+    "diagnostic_max_abs_centered": {
+      "value": 0.3789787292480469,
+      "b0_limit": 0.01,
+      "within_b0_limit": false
+    },
+    "status": "passed"
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "gate": "B2",
+  "platform": "rtx3090_server",
+  "git_commit": "8cabaa13270dc24b95c2f6ce99b2036f1c62d0b9",
+  "timestamp_utc": "2026-11-30T18:18:41.991196+00:00",
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "compute_capability": "8.6",
+    "vram_total_mb": 24576,
+    "driver_version": "580.178.04",
+    "cuda_version": "12.8",
+    "power_mode": null,
+    "gpu_power_limit_w": 420.0
+  },
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.17.0",
+    "vllm": null,
+    "tensorrt": null,
+    "basal_version": "2.8.1",
+    "basal_commit": "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
+  },
+  "model": {
+    "repo_id": "Remek/basal-omni-1.0-mini",
+    "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+    "license": "Apache-2.0",
+    "dtype": "bfloat16",
+    "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+  },
+  "dataset": {
+    "name": "basal-mm-v2",
+    "lockfile_sha256": "081065f8bed8ab872757c842874f773640e6f180669db48cd4e10a0400848fb0"
+  },
+  "command": "/data/basal-omni-inference-opt/venv/bin/python benchmarks/scripts/run_b2_batches.py --model /data/basal-omni-inference-opt/model",
+  "engine_row": "E0v",
+  "vision_attention": "efficient_bf16",
+  "direct_eager": [
+    {
+      "concurrency": 1,
+      "batch_size": 1,
+      "warmup_iterations": 20,
+      "timed_iterations": 200,
+      "p50_ms": 104.48967899719719,
+      "p95_ms": 111.74293689764454,
+      "p99_ms": 116.50946620662576,
+      "decisions_per_second": 9.475300948924883,
+      "torch_peak_allocated_bytes": 15988617728,
+      "nvml_sampled_peak_process_mib": 15608,
+      "status": "measured",
+      "role": "reference"
+    },
+    {
+      "concurrency": 1,
+      "batch_size": 8,
+      "evaluation": "artifacts/b2/e0v_b8_eval.json",
+      "comparison": "artifacts/b2/e0v_b8_comparison.json",
+      "parity_rule_status": "passed",
+      "eval_torch_peak_allocated_bytes": 16569025536,
+      "warmup_iterations": 20,
+      "timed_iterations": 200,
+      "p50_ms": 727.9912554949988,
+      "p95_ms": 767.3154630978388,
+      "p99_ms": 783.9299130706785,
+      "decisions_per_second": 11.156583101824543,
+      "torch_peak_allocated_bytes": 16569086976,
+      "nvml_sampled_peak_process_mib": 17018,
+      "status": "measured"
+    },
+    {
+      "concurrency": 1,
+      "batch_size": 32,
+      "evaluation": "artifacts/b2/e0v_b32_eval.json",
+      "comparison": "artifacts/b2/e0v_b32_comparison.json",
+      "parity_rule_status": "passed",
+      "eval_torch_peak_allocated_bytes": 18548746752,
+      "warmup_iterations": 20,
+      "timed_iterations": 200,
+      "p50_ms": 2884.445469499042,
+      "p95_ms": 2953.8858773492393,
+      "p99_ms": 2963.1333953660214,
+      "decisions_per_second": 11.092559326179513,
+      "torch_peak_allocated_bytes": 18548900352,
+      "nvml_sampled_peak_process_mib": 21766,
+      "status": "measured"
+    }
+  ],
+  "parity_rule": "B2 parity rule against the B0 B = 1 golden logits on all val_eval",
+  "eval_order": "frozen val_eval order, consecutive batches",
+  "timing_sequence_seed": 42,
+  "nvml_poll_interval_s": 0.1
+}
