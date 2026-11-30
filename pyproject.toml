@@ -51,5 +51,5 @@ markers = [
 ]
 
 [[tool.mypy.overrides]]
-module = ["basal.*", "httpx", "torch", "uvicorn", "vllm"]
+module = ["basal.*", "httpx", "torch", "torch.*", "uvicorn", "vllm"]
 ignore_missing_imports = true

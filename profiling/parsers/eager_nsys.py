@@ -30,22 +30,8 @@ def union_duration(intervals: list[tuple[int, int]]) -> int:
     return total
 
 
-def summarize(db: sqlite3.Connection, count: int) -> dict[str, Any]:
-    ranges: dict[int, list[Range]] = defaultdict(list)
-    cpu: dict[str, list[int]] = defaultdict(list)
-    windows = []
-    for tid, start, end, name in db.execute(
-        "SELECT n.globalTid,n.start,n.end,COALESCE(n.text,s.value) "
-        "FROM NVTX_EVENTS n LEFT JOIN StringIds s ON n.textId=s.id WHERE n.end IS NOT NULL"
-    ):
-        if name == "b1_http_capture":
-            windows.append((start, end))
-        elif name and (name.startswith("S") or name == "eager_media_backend"):
-            cpu[name].append(end - start)
-            if name.startswith("S"):
-                ranges[tid].append(Range(start, end, name))
-    ((start, end),) = windows
-    expected = {
+EAGER_STAGES = frozenset(
+    {
         "S1_image_decode",
         "S2_image_prep",
         "S3_vision_input_h2d",
@@ -56,8 +42,33 @@ def summarize(db: sqlite3.Connection, count: int) -> dict[str, Any]:
         "S7a_option_readout",
         "S7b_temperature",
     }
+)
+VLLM_STAGES = frozenset({"S4_vision_encoder", "S5a_image_projection"})
+ENGINES = {
+    # expected stage ranges, the range that occurs once per request, label outside every range
+    "eager": (EAGER_STAGES, "eager_media_backend", "unattributed"),
+    "vllm": (VLLM_STAGES, "S4_vision_encoder", "outside_vision_ranges"),
+}
+
+
+def summarize(db: sqlite3.Connection, count: int, engine: str = "eager") -> dict[str, Any]:
+    expected, per_request, outside = ENGINES[engine]
+    ranges: dict[int, list[Range]] = defaultdict(list)
+    cpu: dict[str, list[int]] = defaultdict(list)
+    windows = []
+    for tid, start, end, name in db.execute(
+        "SELECT n.globalTid,n.start,n.end,COALESCE(n.text,s.value) "
+        "FROM NVTX_EVENTS n LEFT JOIN StringIds s ON n.textId=s.id WHERE n.end IS NOT NULL"
+    ):
+        if name == "b1_http_capture":
+            windows.append((start, end))
+        elif name and (name.startswith("S") or name == per_request):
+            cpu[name].append(end - start)
+            if name.startswith("S"):
+                ranges[tid].append(Range(start, end, name))
+    ((start, end),) = windows
     missing = expected - cpu.keys()
-    if missing or len(cpu["eager_media_backend"]) != count:
+    if missing or len(cpu[per_request]) != count:
         raise ValueError(f"capture coverage mismatch, missing stages {sorted(missing)}")
 
     lookup = {}
@@ -88,7 +99,7 @@ def summarize(db: sqlite3.Connection, count: int) -> dict[str, Any]:
         left, right = max(start, left), min(end, right)
         if right <= left:
             return "outside_capture", 0
-        stage = launch_stage.get(correlation, "unattributed")
+        stage = launch_stage.get(correlation, outside)
         duration = right - left
         gpu_ns[stage] += duration
         gpu_count[stage] += 1
@@ -157,10 +168,11 @@ def main() -> None:
     parser.add_argument("trace", type=Path)
     parser.add_argument("metadata", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--engine", choices=sorted(ENGINES), default="eager")
     args = parser.parse_args()
     evidence = json.loads(args.metadata.read_text())
     with sqlite3.connect(f"{args.trace.resolve().as_uri()}?mode=ro", uri=True) as db:
-        result = summarize(db, len(evidence["capture_sample_ids"]))
+        result = summarize(db, len(evidence["capture_sample_ids"]), args.engine)
     import sys
 
     evidence["parse_command"] = join([sys.executable, *sys.argv])

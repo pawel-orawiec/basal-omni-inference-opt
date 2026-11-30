@@ -90,22 +90,12 @@ async def phase(client: Any, bodies: list[Body], concurrency: int) -> None:
     await asyncio.gather(*(lane() for _ in range(concurrency)))
 
 
-async def run(args: argparse.Namespace) -> None:
-    paths = benchmark_paths(args.data, "v2")
-    metadata = header(args.model, paths.lock)
-    frozen = json.loads(paths.lock.read_text())
-    timing = json.loads((paths.artifacts / "baseline_timing.json").read_text())
-    if timing["dataset"] != metadata["dataset"] or timing["model"] != metadata["model"]:
-        raise ValueError("capture must use the baseline's frozen dataset and model")
-    rows = read_split(paths.production, "val_eval", frozen["splits"]["val_eval"])
-    by_id = {row["sample_id"]: row for row in rows}
-    warm_ids, capture_ids = timing["warmup_sample_ids"], timing["timed_sample_ids"][:64]
-    warmup = [request_for(by_id[i], paths.production)[0] for i in warm_ids]
-    capture = [request_for(by_id[i], paths.production)[0] for i in capture_ids]
+def eager_server(model: Path) -> tuple[Any, Any]:
+    """The pinned B0 eager BF16 media server (one option order, local host only)."""
     flags = server.parser().parse_args(
         [
             "--model",
-            str(args.model),
+            str(model),
             "--mode",
             "eager",
             "--eager-forward",
@@ -122,7 +112,22 @@ async def run(args: argparse.Namespace) -> None:
             "127.0.0.1",
         ]
     )
-    srv = server.Server(flags)
+    return server.Server(flags), flags
+
+
+async def run(args: argparse.Namespace) -> None:
+    paths = benchmark_paths(args.data, "v2")
+    metadata = header(args.model, paths.lock)
+    frozen = json.loads(paths.lock.read_text())
+    timing = json.loads((paths.artifacts / "baseline_timing.json").read_text())
+    if timing["dataset"] != metadata["dataset"] or timing["model"] != metadata["model"]:
+        raise ValueError("capture must use the baseline's frozen dataset and model")
+    rows = read_split(paths.production, "val_eval", frozen["splits"]["val_eval"])
+    by_id = {row["sample_id"]: row for row in rows}
+    warm_ids, capture_ids = timing["warmup_sample_ids"], timing["timed_sample_ids"][: args.requests]
+    warmup = [request_for(by_id[i], paths.production)[0] for i in warm_ids]
+    capture = [request_for(by_id[i], paths.production)[0] for i in capture_ids]
+    srv, flags = eager_server(args.model)
     with ExitStack() as stack:
         attach(stack, srv)
         async with localhost(srv, flags) as client:
@@ -152,6 +157,14 @@ def main() -> None:
     parser.add_argument("--data", default=Path("benchmarks/data"), type=Path)
     parser.add_argument("--concurrency", required=True, type=int, choices=(1, 32))
     parser.add_argument("--metadata", required=True, type=Path)
+    parser.add_argument(
+        "--requests",
+        default=64,
+        type=int,
+        choices=range(1, 65),
+        metavar="1..64",
+        help="timed requests captured in the profiler window (first IDs of the B0 sequence)",
+    )
     asyncio.run(run(parser.parse_args()))
 
 
