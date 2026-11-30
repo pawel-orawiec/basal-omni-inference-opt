@@ -30,6 +30,6 @@ output="build/b1/eager-request-c1"
     --replay-mode application --app-replay-match all \
     --nvtx --kernel-name-base demangled --metrics "$(IFS=,; echo "${metrics[*]}")" \
     --force-overwrite --export "$output" \
-    "$1" profiling/profile_eager.py --model "$2" --concurrency 1 --requests 1 \
+    "$1" profiling/profile_eager.py --model "$2" --concurrency 1 --requests 1 --http-timeout 3600 \
     --metadata "$output.metadata.json"
 "$ncu_bin" --import "$output.ncu-rep" --page raw --csv --print-units base > "$output.csv"

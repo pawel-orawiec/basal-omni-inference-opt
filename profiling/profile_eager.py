@@ -130,7 +130,7 @@ async def run(args: argparse.Namespace) -> None:
     srv, flags = eager_server(args.model)
     with ExitStack() as stack:
         attach(stack, srv)
-        async with localhost(srv, flags) as client:
+        async with localhost(srv, flags, args.http_timeout) as client:
             await phase(client, warmup, args.concurrency)
             torch.cuda.synchronize()
             torch.cuda.profiler.start()
@@ -164,6 +164,12 @@ def main() -> None:
         choices=range(1, 65),
         metavar="1..64",
         help="timed requests captured in the profiler window (first IDs of the B0 sequence)",
+    )
+    parser.add_argument(
+        "--http-timeout",
+        default=120.0,
+        type=float,
+        help="client timeout in seconds (raise it for slow counter replay passes)",
     )
     asyncio.run(run(parser.parse_args()))
 

@@ -188,7 +188,7 @@ def read_split(root: Path, name: str, lock: dict[str, Any]) -> list[Sample]:
 
 
 @asynccontextmanager
-async def localhost(srv: Any, flags: Any) -> AsyncIterator[Any]:
+async def localhost(srv: Any, flags: Any, timeout: float = 120) -> AsyncIterator[Any]:
     config = uvicorn.Config(
         server.served_app(srv, flags),
         host="127.0.0.1",
@@ -209,7 +209,7 @@ async def localhost(srv: Any, flags: Any) -> AsyncIterator[Any]:
                 await asyncio.sleep(0.01)
             async with httpx.AsyncClient(
                 base_url=f"http://127.0.0.1:{port}",
-                timeout=120,
+                timeout=timeout,
                 trust_env=False,
             ) as client:
                 yield client
