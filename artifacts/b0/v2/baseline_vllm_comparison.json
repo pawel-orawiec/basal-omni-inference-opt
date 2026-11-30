@@ -1,0 +1,144 @@
+{
+  "schema_version": "1.0",
+  "gate": "B0",
+  "platform": "rtx3090_server",
+  "git_commit": "b2df752018fb99d7c08304ee456eb579f2814454",
+  "timestamp_utc": "2026-11-30T14:10:47.910438+00:00",
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "compute_capability": "8.6",
+    "vram_total_mb": 24576,
+    "driver_version": "580.178.04",
+    "cuda_version": "13.0",
+    "power_mode": null,
+    "gpu_power_limit_w": 420.0
+  },
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.13.0+cu130",
+    "transformers": "5.17.0",
+    "vllm": "0.31.0",
+    "tensorrt": null,
+    "basal_version": "2.8.1",
+    "basal_commit": "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
+  },
+  "model": {
+    "repo_id": "Remek/basal-omni-1.0-mini",
+    "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+    "license": "Apache-2.0",
+    "dtype": "bfloat16",
+    "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+  },
+  "dataset": {
+    "name": "basal-mm-v2",
+    "lockfile_sha256": "081065f8bed8ab872757c842874f773640e6f180669db48cd4e10a0400848fb0"
+  },
+  "command": "/data/basal-omni-inference-opt/venv-vllm/bin/python benchmarks/scripts/run_vllm_bf16.py --dataset v2 --model /data/basal-omni-inference-opt/model --bootstrap-only",
+  "vllm_gpu_memory_fraction": 0.9,
+  "vllm_max_model_length": 1024,
+  "concurrency": 1,
+  "batch_size": 1,
+  "resamples": 1000,
+  "seed": 42,
+  "eager_logits_sha256": "e933f7abe623e1e36cf4cf1d703f2f08466dd867d2d17974f869447b68f7692d",
+  "vllm_logprobs_sha256": "fe2b470c8269e5d574263f9888821b5e6607b8b1187da3cb50a897aee270adca",
+  "observed": {
+    "vllm_minus_eager/accuracy": 0.0025000000000000577,
+    "vllm_minus_eager/macro_f1": 0.0019545082109428957,
+    "vllm_minus_eager/ece_uniform": -0.0034218126040466423,
+    "vllm_minus_eager/ece_adaptive": 0.00014363932104791144,
+    "vllm_minus_eager/brier": 0.0004947985193969329,
+    "vllm_minus_eager/top_confidence_brier": 0.00018316231761789092,
+    "vllm_minus_eager/nll": 0.0014193166545216629,
+    "vllm_minus_eager/aurc": -0.0003674270664351248,
+    "vllm_minus_eager/triage/0.01/coverage": -0.0025000000000000022,
+    "vllm_minus_eager/triage/0.01/empirical_error": 0.0,
+    "vllm_minus_eager/triage/0.01/violation": 0.0,
+    "vllm_minus_eager/triage/0.05/coverage": 0.0012499999999999734,
+    "vllm_minus_eager/triage/0.05/empirical_error": -0.006805246226181616,
+    "vllm_minus_eager/triage/0.05/violation": -0.006805246226181616,
+    "parity/kl_mean": 0.0007091225837405147,
+    "parity/kl_p99": 0.0065594195874463775,
+    "parity/top1_flip_rate": 0.00875,
+    "parity/max_abs_centered": 0.31561279296875,
+    "parity/rmse_centered": 0.06116458773612976
+  },
+  "paired_bootstrap_95_ci": {
+    "vllm_minus_eager/accuracy": [
+      -0.0037499999999999227,
+      0.008750000000000036
+    ],
+    "vllm_minus_eager/macro_f1": [
+      -0.014831157907595151,
+      0.015609426284222617
+    ],
+    "vllm_minus_eager/ece_uniform": [
+      -0.01791277777884888,
+      0.015184360458563816
+    ],
+    "vllm_minus_eager/ece_adaptive": [
+      -0.016552923959220894,
+      0.020092483847686426
+    ],
+    "vllm_minus_eager/brier": [
+      -0.0011579964684271583,
+      0.0022078818457905423
+    ],
+    "vllm_minus_eager/top_confidence_brier": [
+      -0.0018035392279734301,
+      0.0020634655887491735
+    ],
+    "vllm_minus_eager/nll": [
+      -0.00132753111333547,
+      0.0041026218693897085
+    ],
+    "vllm_minus_eager/aurc": [
+      -0.0015022381419964943,
+      0.0006061242863760798
+    ],
+    "vllm_minus_eager/triage/0.01/coverage": [
+      -0.0062500000000000056,
+      0.0
+    ],
+    "vllm_minus_eager/triage/0.01/empirical_error": [
+      0.0,
+      0.0
+    ],
+    "vllm_minus_eager/triage/0.01/violation": [
+      0.0,
+      0.0
+    ],
+    "vllm_minus_eager/triage/0.05/coverage": [
+      -0.006249999999999978,
+      0.008749999999999928
+    ],
+    "vllm_minus_eager/triage/0.05/empirical_error": [
+      -0.014793421024986436,
+      -0.0005179708671563312
+    ],
+    "vllm_minus_eager/triage/0.05/violation": [
+      -0.01358264276409237,
+      0.0
+    ],
+    "parity/kl_mean": [
+      0.0006255899805846953,
+      0.0008032286804981675
+    ],
+    "parity/kl_p99": [
+      0.004988038564874119,
+      0.008012451635727695
+    ],
+    "parity/top1_flip_rate": [
+      0.00375,
+      0.01625
+    ],
+    "parity/max_abs_centered": [
+      0.22496795654296875,
+      0.31561279296875
+    ],
+    "parity/rmse_centered": [
+      0.05946564422920346,
+      0.06285946741700173
+    ]
+  }
+}

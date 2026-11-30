@@ -2,7 +2,7 @@
 
 Quantization, fused GPU preprocessing, and probability-calibration study for single-forward-pass multimodal typed-decision models (`basal-omni` / Gemma 4 E4B) on server Ampere (`RTX 3090`) and embedded ARM64 (`NVIDIA Jetson Orin NX 16 GB`).
 
-**Status:** B0 v1 measured on RTX 3090. The frozen split missed the accuracy floor. A separate pilot cleared preflight and the frozen v2 reference is in progress. See the [B0 results](artifacts/b0/README.md).
+**Status:** Frozen B0 v2 cleared the accuracy floor on RTX 3090. Eager and vLLM HTTP references are recorded. Direct batches of 8 and 32 remain open. See the [v2 results](artifacts/b0/v2/README.md) and the [v1 results](artifacts/b0/README.md).
 See [`docs/roadmap.md`](docs/roadmap.md) for gates and acceptance criteria, and [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for the full execution plan and engineering design space.
 
 ## B0 pilot

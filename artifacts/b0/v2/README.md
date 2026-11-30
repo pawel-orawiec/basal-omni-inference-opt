@@ -36,3 +36,13 @@ vLLM scored 611/800 (76.375%). It returned the same option-token sets as eager f
 | 32 | 2,816.22 | 2,841.00 | 2,843.61 | 11.36 | 2.06× | 21,566 |
 
 Eager and vLLM received the same ordered warmup and timed sample IDs at each concurrency. Both processes performed evaluation before timing. vLLM used its default prefix and multimodal caches, a 0.90 GPU-memory budget, and a 1,024-token context limit. This measures steady-state service in that configuration. [vLLM timing artifact](baseline_vllm_timing.json)
+
+The paired vLLM minus eager accuracy delta was +0.25 percentage points (95% bootstrap CI −0.375 to +0.875). [Paired 1,000-resample quality and parity intervals](baseline_vllm_comparison.json)
+
+## Direct eager batch probes
+
+At B = 1 and C = 1, the synchronized direct path ran 20 warmup and 200 timed iterations. Latency p50/p95/p99 was 179.56/186.70/191.20 ms, throughput was 5.55 decisions/s, and sampled process memory peaked at 16,258 MiB.
+
+B = 8 missed the 0.01 centered-logit parity limit at 0.19172 on 32 pilot samples. B = 32 ran out of VRAM when requesting another 9.09 GiB. Both probes stopped before timing. [Direct batch artifact](baseline_direct_batches.json)
+
+A diagnostic replay located the B = 32 allocation in vision scaled-dot-product attention. At B = 8, using serial vision alone left 0.13451 max centered error. Serializing both vision and decoder blocks while keeping the batched token/PLE projection left 0.06603, above the 0.01 limit. The evidence shows drift across more than one batched stage.
