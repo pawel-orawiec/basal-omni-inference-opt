@@ -1,0 +1,542 @@
+"""Run the pinned Basal B0 reference on the physical RTX 3090."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import hashlib
+import json
+import os
+import random
+import socket
+import subprocess
+import sys
+import threading
+import time
+from collections.abc import AsyncIterator, Iterator, Sequence
+from contextlib import asynccontextmanager, contextmanager
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from importlib.metadata import PackageNotFoundError, version
+from pathlib import Path
+from shlex import join
+from typing import Any
+from unittest.mock import patch
+
+import httpx
+import numpy as np
+import torch
+import uvicorn
+from basal import server
+from basal.prompt import media_messages
+from basal.readout import CodeReadout
+from build_dataset import Sample, sha256
+from run_pilot import request_for
+
+from basal_opt.common.platform import require_platform_architecture
+from basal_opt.eval.calibration import StockCalibration
+from basal_opt.eval.metrics import Decision, Metric, Quality, bootstrap, quality, stratified_quality
+
+MODEL = "Remek/basal-omni-1.0-mini"
+REVISION = "7aa563b413674ddf2418ff85395aff74a12128d3"
+WEIGHTS_SHA = "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+UPSTREAM = "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
+LOCK = Path("benchmarks/frozen/basal-mm-v1.lock.json")
+ARTIFACTS = Path("artifacts/b0")
+BUILD = Path("build/b0")
+
+
+@dataclass
+class Capture:
+    logits: list[tuple[float, ...]]
+    option_ids: list[tuple[int, ...]]
+    input_digests: list[str]
+
+
+@contextmanager
+def capture(srv: Any, *, fingerprint: bool = False) -> Iterator[Capture]:
+    result = Capture([], [], [])
+    original_logits = CodeReadout.logits
+    original_media = srv.backend.run_media
+    processor = type(srv.backend.proc)
+    original_processor = processor.__call__
+
+    def logits(readout: Any, hidden: Any, rows: Any) -> Any:
+        scores = original_logits(readout, hidden, rows)
+        if scores.ndim != 1:
+            raise RuntimeError("expected one eager readout")
+        result.logits.append(tuple(scores.detach().cpu().tolist()))
+        return scores
+
+    def media(messages: Any, ids: Sequence[Sequence[int]], *args: Any) -> Any:
+        result.option_ids.extend(tuple(row) for row in ids)
+        return original_media(messages, ids, *args)
+
+    def process(proc: Any, *args: Any, **kwargs: Any) -> Any:
+        encoding = original_processor(proc, *args, **kwargs)
+        if fingerprint:
+            digest = hashlib.sha256()
+            for key, value in sorted(encoding.items()):
+                if torch.is_tensor(value):
+                    digest.update(repr((key, str(value.dtype), tuple(value.shape))).encode())
+                    digest.update(value.contiguous().numpy().tobytes())
+            result.input_digests.append(digest.hexdigest())
+        return encoding
+
+    with (
+        patch.object(CodeReadout, "logits", logits),
+        patch.object(srv.backend, "run_media", media),
+        patch.object(processor, "__call__", process),
+    ):
+        yield result
+
+
+def direct(srv: Any, body: dict[str, object]) -> Sequence[float]:
+    """Build the single media prompt and call the pinned eager backend without HTTP."""
+    (question,) = server.to_items(
+        body["state"], body["questions"], srv.max_options, force_lang="en"
+    )
+    (branch,) = srv.branches_of([question])
+    (perm,) = branch[2]
+    if list(perm) != list(range(len(question["options"]))):
+        raise RuntimeError("the reference requires canonical option order")
+    media = srv.media_of(body, None)
+    instruction, options = question["branches"][0]
+    messages = media_messages(
+        question["state"],
+        instruction,
+        options,
+        media["kinds"],
+        "en",
+        srv.fmt,
+        srv.tok,
+    )
+    limit = getattr(srv, "context", None)
+    ((probs, _, _),) = srv.backend.run_media(
+        [messages],
+        branch[4],
+        media["images"],
+        media["audio"],
+        media["max_soft_tokens"],
+        limit[0] if limit else None,
+    )
+    calibrated = server.temper(
+        torch.tensor(probs),
+        server.temperature(srv.cal, question["type"], len(options)),
+    )
+    return tuple(float(x) for x in calibrated.tolist())
+
+
+def read_split(root: Path, name: str, lock: dict[str, Any]) -> list[Sample]:
+    records = root / f"{name}.jsonl"
+    if sha256(records) != lock["records_sha256"]:
+        raise ValueError(f"{name} record checksum mismatch")
+    rows: list[Sample] = [json.loads(line) for line in records.read_text().splitlines()]
+    if len(rows) != lock["count"]:
+        raise ValueError(f"{name} count mismatch")
+    for row in rows:
+        if row["split"] != name or lock["images"].get(row["image_relpath"]) != row["image_sha256"]:
+            raise ValueError(f"split/image manifest mismatch for {row['sample_id']}")
+    return rows
+
+
+@asynccontextmanager
+async def localhost(srv: Any, flags: Any) -> AsyncIterator[Any]:
+    config = uvicorn.Config(
+        server.served_app(srv, flags),
+        host="127.0.0.1",
+        port=0,
+        log_level="warning",
+        http="httptools",
+    )
+    httpd = uvicorn.Server(config)
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        port = listener.getsockname()[1]
+        task = asyncio.create_task(httpd.serve(sockets=[listener]))
+        try:
+            while not httpd.started:
+                if task.done():
+                    task.result()
+                    raise RuntimeError("baseline HTTP server stopped at startup")
+                await asyncio.sleep(0.01)
+            async with httpx.AsyncClient(
+                base_url=f"http://127.0.0.1:{port}",
+                timeout=120,
+                trust_env=False,
+            ) as client:
+                yield client
+        finally:
+            httpd.should_exit = True
+            await task
+
+
+async def served(client: Any, body: dict[str, object]) -> dict[str, Any]:
+    response = await client.post("/v1/basal", json=body)
+    response.raise_for_status()
+    data = response.json()
+    if data["usage"]["branches"] != 1:
+        raise RuntimeError("expected one branch per media request")
+    return {**data["answers"]["decision"]}
+
+
+def quality_values(result: Quality) -> dict[str, Metric]:
+    scalar: dict[str, Metric] = {
+        "accuracy": result.accuracy,
+        "macro_f1": result.macro_f1,
+        "ece_uniform": result.ece_uniform,
+        "ece_adaptive": result.ece_adaptive,
+        "brier": result.brier,
+        "top_confidence_brier": result.top_confidence_brier,
+        "nll": result.nll,
+        "aurc": result.aurc,
+    }
+    for alpha, triage in result.triage.items():
+        scalar.update(
+            {
+                f"triage/{alpha}/{key}": value
+                for key, value in asdict(triage).items()
+                if key != "accepted"
+            }
+        )
+    return scalar
+
+
+def save_json(path: Path, data: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
+    temporary.replace(path)
+
+
+async def evaluate(
+    srv: Any,
+    client: Any,
+    root: Path,
+    model: Path,
+    provenance: dict[str, Any],
+    splits: Any,
+) -> None:
+    cal = StockCalibration.load(model / "CALIBRATION.json")
+    parity = {"samples": 0, "max_abs_centered_logit_error": 0.0, "max_probability_error": 0.0}
+    for row in splits["pilot"][:20]:
+        body, keys = request_for(row, root)
+        with capture(srv, fingerprint=True) as direct_output:
+            probabilities = direct(srv, body)
+        with capture(srv, fingerprint=True) as served_output:
+            answer = await served(client, body)
+        if (
+            direct_output.input_digests != served_output.input_digests
+            or direct_output.option_ids != served_output.option_ids
+            or len(direct_output.input_digests) != 1
+            or len(direct_output.option_ids) != 1
+        ):
+            raise RuntimeError(f"direct/served inputs or option IDs differ on {row['sample_id']}")
+        delta = np.asarray(direct_output.logits[0]) - np.asarray(served_output.logits[0])
+        centered_error = float(np.abs(delta - delta.mean()).max())
+        probability_error = float(
+            np.abs(np.asarray(probabilities) - [answer["probabilities"][key] for key in keys]).max()
+        )
+        parity["samples"] += 1
+        parity["max_abs_centered_logit_error"] = max(
+            parity["max_abs_centered_logit_error"],
+            centered_error,
+        )
+        parity["max_probability_error"] = max(parity["max_probability_error"], probability_error)
+        if centered_error > 1e-2 or probability_error > 1e-5:
+            raise RuntimeError(f"direct/served logit parity failed on {row['sample_id']}")
+    print(f"Direct vs HTTP parity: {parity}", flush=True)
+
+    paths: dict[str, Any] = {}
+    BUILD.mkdir(parents=True, exist_ok=True)
+    for split in ("cal_fit", "val_eval"):
+        rows = splits[split]
+        decisions, option_ids = [], []
+        for index, row in enumerate(rows):
+            body, _ = request_for(row, root)
+            with capture(srv) as output:
+                direct(srv, body)
+            (logits,) = output.logits
+            (ids,) = output.option_ids
+            kind, options = row["decision_type"], tuple(row["options"])
+            decisions.append(
+                Decision(
+                    kind,
+                    options,
+                    row["ground_truth_index"],
+                    logits,
+                    cal.temperature(kind, len(options)),
+                )
+            )
+            option_ids.append(ids)
+            if (index + 1) % 100 == 0:
+                print(f"{split}: {index + 1}/{len(rows)}", flush=True)
+        counts = np.asarray([len(row.options) for row in decisions], dtype=np.int32)
+        path = BUILD / f"bf16_{split}_logits.npz"
+        temporary = path.with_suffix(".tmp.npz")
+        np.savez_compressed(
+            temporary,
+            sample_ids=[row["sample_id"] for row in rows],
+            offsets=np.r_[0, np.cumsum(counts)],
+            option_logits=np.asarray(
+                [logit for row in decisions for logit in row.logits], dtype=np.float32
+            ),
+            option_token_ids=np.asarray(
+                [token for ids in option_ids for token in ids], dtype=np.int32
+            ),
+        )
+        temporary.replace(path)
+        paths[split] = {"path": str(path), "sha256": sha256(path), "samples": len(rows)}
+    thresholds = cal.triage_thresholds({row.decision_type for row in decisions})
+    strata = stratified_quality(decisions, thresholds)
+    confidence_intervals = bootstrap(
+        decisions, lambda rows: quality_values(quality(rows, thresholds))
+    )
+    overall = strata["overall"]
+    errors = len(decisions) - round(overall.accuracy * len(decisions))
+    informative = 0.70 <= overall.accuracy <= 0.93 and errors >= 50
+    save_json(
+        ARTIFACTS / "baseline_eval.json",
+        {
+            **provenance,
+            "concurrency": 1,
+            "batch_size": 1,
+            "direct_http_parity": parity,
+            "golden_logits": paths,
+            "val_eval": {key: asdict(value) for key, value in strata.items()},
+            "overall_bootstrap_95_ci": confidence_intervals,
+            "val_eval_errors": errors,
+            "informativeness_status": "passed" if informative else "missed",
+        },
+    )
+    print(
+        f"val_eval Top-1 {overall.accuracy:.2%}, {errors} errors; informative={informative}",
+        flush=True,
+    )
+
+
+def process_vram() -> int:
+    output = subprocess.check_output(
+        [
+            "nvidia-smi",
+            "--query-compute-apps=pid,used_gpu_memory",
+            "--format=csv,noheader,nounits",
+        ],
+        text=True,
+    )
+    for row in output.splitlines():
+        pid, used = map(str.strip, row.split(","))
+        if int(pid) == os.getpid():
+            return int(used)
+    raise RuntimeError("nvidia-smi could not see the baseline CUDA process")
+
+
+@contextmanager
+def peak_vram() -> Iterator[list[int]]:
+    peak = [process_vram()]
+    stop = threading.Event()
+    errors: list[Exception] = []
+
+    def sample() -> None:
+        while not stop.wait(0.1):
+            try:
+                peak[0] = max(peak[0], process_vram())
+            except Exception as error:
+                errors.append(error)
+                return
+
+    worker = threading.Thread(target=sample, daemon=True)
+    worker.start()
+    try:
+        yield peak
+    finally:
+        stop.set()
+        worker.join()
+        peak[0] = max(peak[0], process_vram())
+        if errors:
+            raise RuntimeError("NVML process-memory sampling failed") from errors[0]
+
+
+async def http_timing(
+    srv: Any,
+    client: Any,
+    root: Path,
+    rows: list[Sample],
+    provenance: dict[str, Any],
+) -> None:
+    original = srv.backend.run_media
+
+    def synchronized(*args: Any, **kwargs: Any) -> Any:
+        torch.cuda.synchronize()
+        result = original(*args, **kwargs)
+        torch.cuda.synchronize()
+        return result
+
+    sequence = list(rows)
+    random.Random(42).shuffle(sequence)
+    warmups, runs = 32, 224  # divisible by every tested concurrency
+    bodies = [request_for(row, root)[0] for row in sequence[: warmups + runs]]
+    results = []
+    with patch.object(srv.backend, "run_media", synchronized):
+        for concurrency in (1, 8, 32):
+
+            async def one(body: dict[str, object]) -> float:
+                start = time.perf_counter()
+                await served(client, body)
+                return (time.perf_counter() - start) * 1000
+
+            async def phase(selected: list[dict[str, object]]) -> list[float]:
+                work = iter(selected)
+
+                async def lane() -> list[float]:
+                    return [await one(body) for body in work]
+
+                lanes = await asyncio.gather(*(lane() for _ in range(concurrency)))
+                return [latency for batch in lanes for latency in batch]
+
+            await phase(bodies[:warmups])
+            torch.cuda.synchronize()
+            torch.cuda.reset_peak_memory_stats()
+            with peak_vram() as peak:
+                start = time.perf_counter()
+                latency = await phase(bodies[warmups:])
+                torch.cuda.synchronize()
+                elapsed = time.perf_counter() - start
+            percentiles = np.percentile(latency, [50, 95, 99])
+            row = {
+                "concurrency": concurrency,
+                "batch_size": 1,
+                "warmup_requests": warmups,
+                "timed_requests": len(latency),
+                **{
+                    key: float(value)
+                    for key, value in zip(("p50_ms", "p95_ms", "p99_ms"), percentiles)
+                },
+                "decisions_per_second": len(latency) / elapsed,
+                "torch_peak_allocated_bytes": torch.cuda.max_memory_allocated(),
+                "nvml_sampled_peak_process_mib": peak[0],
+            }
+            results.append(row)
+            print(row, flush=True)
+    save_json(
+        ARTIFACTS / "baseline_timing.json",
+        {
+            **provenance,
+            "http_eager": results,
+            "nvml_poll_interval_s": 0.1,
+            "request_sequence_seed": 42,
+            "warmup_sample_ids": [row["sample_id"] for row in sequence[:warmups]],
+            "timed_sample_ids": [row["sample_id"] for row in sequence[warmups : warmups + runs]],
+        },
+    )
+
+
+def package(name: str) -> str | None:
+    try:
+        return version(name)
+    except PackageNotFoundError:
+        return None
+
+
+def header(model: Path) -> dict[str, Any]:
+    require_platform_architecture("rtx3090_server")
+    if torch.cuda.device_count() != 1:
+        raise RuntimeError("expose exactly one RTX 3090 for this benchmark")
+    gpu = torch.cuda.get_device_properties(0)
+    if gpu.name != "NVIDIA GeForce RTX 3090" or (gpu.major, gpu.minor) != (8, 6):
+        raise RuntimeError(f"unexpected benchmarking GPU {gpu}")
+    fields = subprocess.check_output(
+        [
+            "nvidia-smi",
+            "--query-gpu=uuid,memory.total,driver_version",
+            "--format=csv,noheader,nounits",
+        ],
+        text=True,
+    ).splitlines()
+    _, total, driver = next(
+        tuple(map(str.strip, line.split(","))) for line in fields if str(gpu.uuid) in line
+    )
+    if int(total) != 24576:
+        raise RuntimeError("expected the RTX 3090 24 GiB SKU")
+    if package("basal") != "2.8.1" or sha256(model / "model.safetensors") != WEIGHTS_SHA:
+        raise RuntimeError("model weight SHA or Basal version does not match ADR 0001")
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    return {
+        "schema_version": "1.0",
+        "gate": "B0",
+        "platform": "rtx3090_server",
+        "git_commit": commit,
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "hardware": {
+            "gpu_name": gpu.name,
+            "compute_capability": "8.6",
+            "vram_total_mb": int(total),
+            "driver_version": driver,
+            "cuda_version": torch.version.cuda,
+            "power_mode": None,
+        },
+        "software": {
+            "python": sys.version.split()[0],
+            "torch": torch.__version__,
+            "transformers": package("transformers"),
+            "vllm": package("vllm"),
+            "tensorrt": package("tensorrt"),
+            "basal_version": package("basal"),
+            "basal_commit": UPSTREAM,
+        },
+        "model": {
+            "repo_id": MODEL,
+            "revision": REVISION,
+            "license": "Apache-2.0",
+            "dtype": "bfloat16",
+            "weights_sha256": WEIGHTS_SHA,
+        },
+        "dataset": {"name": "basal-mm-v1", "lockfile_sha256": sha256(LOCK)},
+        "command": join([sys.executable, *sys.argv]),
+    }
+
+
+async def run(args: argparse.Namespace) -> None:
+    provenance = header(args.model)
+    frozen = json.loads(LOCK.read_text())
+    pilot = json.loads((args.data / "pilot.manifest.json").read_text())
+    locks = {**frozen["splits"], **pilot["splits"]}
+    splits = {name: read_split(args.data, name, lock) for name, lock in locks.items()}
+    flags = server.parser().parse_args(
+        [
+            "--model",
+            str(args.model),
+            "--mode",
+            "eager",
+            "--eager-forward",
+            "basal",
+            "--media",
+            "on",
+            "--orders",
+            "1",
+            "--dtype",
+            "bfloat16",
+            "--device",
+            "cuda",
+            "--host",
+            "127.0.0.1",
+        ]
+    )
+    srv = server.Server(flags)
+    async with localhost(srv, flags) as client:
+        if args.phase in ("eval", "all"):
+            await evaluate(srv, client, args.data, args.model, provenance, splits)
+        if args.phase in ("timing", "all"):
+            await http_timing(srv, client, args.data, splits["val_eval"], provenance)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", type=Path, required=True)
+    parser.add_argument("--data", type=Path, default=Path("benchmarks/data"))
+    parser.add_argument("--phase", choices=("all", "eval", "timing"), default="all")
+    asyncio.run(run(parser.parse_args()))
+
+
+if __name__ == "__main__":
+    main()

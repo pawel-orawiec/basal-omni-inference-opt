@@ -1,0 +1,54 @@
+# basal-omni-inference-opt
+
+Quantization, fused GPU preprocessing, and probability-calibration study for single-forward-pass multimodal typed-decision models (`basal-omni` / Gemma 4 E4B) on server Ampere (`RTX 3090`) and embedded ARM64 (`NVIDIA Jetson Orin NX 16 GB`).
+
+**Status:** Gate B0 in progress. The model and upstream engine are pinned, the evaluator and draft benchmark are in place, and silicon measurements are pending.  
+See [`docs/roadmap.md`](docs/roadmap.md) for gates and acceptance criteria, and [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for the full execution plan and engineering design space.
+
+## B0 pilot
+
+Generate the independent difficulty pilot with Python 3.12. Use the local checkpoint snapshot from [ADR 0001](docs/adr/0001-target-model-and-upstream-pin.md) after verifying its `SHA256SUMS`.
+
+```bash
+uv sync --locked --python 3.12 --extra server
+uv run python benchmarks/scripts/build_dataset.py --pilot
+uv run --extra server basal-serve --model /path/to/verified/snapshot \
+  --mode eager --eager-forward basal --media on --orders 1 --dtype bfloat16 \
+  --device cuda --host 127.0.0.1 --port 8765
+```
+
+With the server running, use `uv run python benchmarks/scripts/run_pilot.py` to report Top-1 overall and by task and option count. The client reads only the pilot split. Dataset generation and split details are in [benchmark provenance](benchmarks/PROVENANCE.md).
+
+## Motivation
+
+Typed-decision engines (`rkinas/basal`) replace autoregressive text decoding with a **single prefill forward pass** over structured state (text + image/audio) and a closed option set, outputting calibrated probabilities via `CALIBRATION.json`. That changes the inference optimization problem compared to standard generative LLMs:
+
+1. **Prefill-only, zero-decode profile:** Latency and throughput are governed by multimodal preprocessing, vision encoding, Per-Layer Embedding (PLE) lookups, and prefill compute — not KV-cache decode bandwidth.
+2. **Ampere SM 8.6 & Edge ARM64 gaps:** Upstream quantization focuses on FP8 (Hopper/Blackwell), GGUF, and MLX. RTX 3090 (SM 8.6) lacks native FP8 Tensor Cores and needs verified `W4A16` (Marlin) + fused GPU preprocessing; Jetson Orin NX (16 GB unified memory, SM 8.7) needs verified `INT4` / `TensorRT-Edge-LLM` with zero-copy memory handling and `tegrastats` thermal verification.
+3. **Quantization vs. probability calibration:** In a decision engine whose core contract is calibrated confidence and certified error thresholds (e.g. 1% / 5% max-error triage), quantization can preserve Top-1 accuracy while silently degrading Expected Calibration Error (ECE), Brier score, and threshold error rates.
+
+## Target Hardware
+
+| Platform Flag | Device | Architecture & Memory | Constraints |
+| :--- | :--- | :--- | :--- |
+| `rtx3090_server` | NVIDIA GeForce RTX 3090 | x86_64, Ampere SM 8.6, 24 GB GDDR6X | Native `FP16`/`BF16`/`INT8` + `W4A16` Marlin; **no native FP8** |
+| `jetson_edge_verified` | Seeed reComputer Industrial J4012 (Jetson Orin NX 16 GB) | ARM64, SM 8.7, 16 GB Unified RAM, JetPack 6.2 (CUDA 12.6, TRT 10.3) | Power mode **`40W`** (`nvpmodel` id 4); never `MAXN_SUPER` |
+
+## Layout
+
+| Path | Purpose |
+| :--- | :--- |
+| `AGENTS.md` | Authoritative engineering, measurement, and parity rules |
+| `docs/roadmap.md` | Problem statement, gates `B0`–`B5`, and acceptance criteria |
+| `docs/IMPLEMENTATION_PLAN.md` | Detailed execution plan, experimental design, and decision log |
+| `docs/specs/` | Focused per-gate contracts (created before non-trivial implementation) |
+| `docs/adr/` | Architecture Decision Records (model pin, kernel strategy, edge runtime, calibration method) |
+| `benchmarks/` | Frozen `cal_fit` / `val_eval` multimodal decision splits, provenance, and lockfiles |
+| `profiling/` | `nsys`, `ncu`, and `tegrastats` capture scripts and parsers |
+| `src/` | Benchmark harnesses, Triton kernels, quantization pipelines, calibration/recalibration tooling, Jetson runtime |
+| `tests/` | Numerical parity, schema, calibration-math, and timing tests |
+| `artifacts/` | Generated, versioned metric tables, reliability diagrams, and profiler summaries |
+
+## Licence
+
+Apache License 2.0. Third-party models and weights used by this project must be permissively licensed (Apache-2.0 / MIT / BSD); exact checkpoint licences are verified and recorded at Gate `B0`.
