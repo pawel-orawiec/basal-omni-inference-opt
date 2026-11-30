@@ -107,7 +107,10 @@ def capture(srv: Any, *, fingerprint: bool = False) -> Iterator[Capture]:
             for key, value in sorted(encoding.items()):
                 if torch.is_tensor(value):
                     digest.update(repr((key, str(value.dtype), tuple(value.shape))).encode())
-                    digest.update(value.contiguous().numpy().tobytes())
+                    host = value.detach().cpu().contiguous()  # fused prep returns CUDA BF16
+                    if host.dtype == torch.bfloat16:  # NumPy has no BF16; hash the raw bits
+                        host = host.view(torch.int16)
+                    digest.update(host.numpy().tobytes())
             result.input_digests.append(digest.hexdigest())
         return encoding
 
