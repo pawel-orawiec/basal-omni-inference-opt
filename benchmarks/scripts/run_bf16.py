@@ -716,7 +716,14 @@ async def run(args: argparse.Namespace) -> None:
         name = f"{name}_{args.listener}"
         paths = replace(paths, artifacts=Path("artifacts/b2"), build=Path("build/b2"))
         provenance.update(gate="B2")
+    if args.repeat:
+        # B2 variance check: a timing-only repeat in a fresh process, written beside the recorded
+        # row. It never replaces the recorded artifact.
+        if args.phase != "timing" or provenance.get("gate") != "B2":
+            raise ValueError("repeats time an existing B2 row with --phase timing")
+        name = f"{name}_repeat{args.repeat}"
     provenance.update(
+        repeat=args.repeat,
         vision_attention=args.vision_attention,
         image_prep=args.image_prep,
         vision_compile=args.vision_compile,
@@ -776,6 +783,12 @@ def main() -> None:
         choices=("off", "on"),
         default="off",
         help="on runs the eager server with the per-layer embedding table in host memory (B2)",
+    )
+    parser.add_argument(
+        "--repeat",
+        default=0,
+        type=int,
+        help="N > 0 writes a timing-only repeat of a B2 row as <row>_repeatN (variance check)",
     )
     asyncio.run(run(parser.parse_args()))
 
