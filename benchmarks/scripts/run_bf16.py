@@ -15,7 +15,7 @@ import subprocess
 import sys
 import threading
 import time
-from collections.abc import AsyncIterator, Callable, Iterator, Sequence
+from collections.abc import AsyncIterator, Callable, Iterable, Iterator, Sequence
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
@@ -32,12 +32,14 @@ import uvicorn
 from basal import server
 from basal.prompt import media_messages
 from basal.readout import CodeReadout
-from build_dataset import Sample, sha256
+from build_dataset import sha256
 from run_pilot import request_for
 
 from basal_opt.common.platform import require_platform_architecture
 from basal_opt.eval.calibration import StockCalibration
 from basal_opt.eval.metrics import Decision, Metric, Quality, bootstrap, quality, stratified_quality
+from basal_opt.runners.base import DecisionOutput, DecisionRunner
+from basal_opt.runners.base import DecisionSample as Sample
 
 MODEL = "Remek/basal-omni-1.0-mini"
 REVISION = "7aa563b413674ddf2418ff85395aff74a12128d3"
@@ -134,6 +136,21 @@ def direct(srv: Any, body: dict[str, object]) -> Sequence[float]:
         server.temperature(srv.cal, kind, count),
     )
     return tuple(float(x) for x in calibrated.tolist())
+
+
+class BasalDirectRunner:
+    def __init__(self, srv: Any, data: Path) -> None:
+        self.srv = srv
+        self.data = data
+
+    def run(self, samples: Iterable[Sample]) -> Iterator[DecisionOutput]:
+        for sample in samples:
+            body, _ = request_for(sample, self.data)
+            with capture(self.srv) as output:
+                probabilities = direct(self.srv, body)
+            (logits,) = output.logits
+            (ids,) = output.option_ids
+            yield DecisionOutput(sample["sample_id"], logits, ids, tuple(probabilities))
 
 
 def read_split(root: Path, name: str, lock: dict[str, Any]) -> list[Sample]:
@@ -256,28 +273,26 @@ async def evaluate(
             raise RuntimeError(f"direct/served logit parity failed on {row['sample_id']}")
     print(f"Direct vs HTTP parity: {parity}", flush=True)
 
+    runner: DecisionRunner = BasalDirectRunner(srv, root)
     paths: dict[str, Any] = {}
     BUILD.mkdir(parents=True, exist_ok=True)
     for split in ("cal_fit", "val_eval"):
         rows = splits[split]
         decisions, option_ids = [], []
-        for index, row in enumerate(rows):
-            body, _ = request_for(row, root)
-            with capture(srv) as output:
-                direct(srv, body)
-            (logits,) = output.logits
-            (ids,) = output.option_ids
+        for index, (row, output) in enumerate(zip(rows, runner.run(rows), strict=True)):
+            if output.sample_id != row["sample_id"]:
+                raise RuntimeError("direct reference output order differs from the input split")
             kind, options = row["decision_type"], tuple(row["options"])
             decisions.append(
                 Decision(
                     kind,
                     options,
                     row["ground_truth_index"],
-                    logits,
+                    output.option_logits,
                     cal.temperature(kind, len(options)),
                 )
             )
-            option_ids.append(ids)
+            option_ids.append(output.option_token_ids)
             if (index + 1) % 100 == 0:
                 print(f"{split}: {index + 1}/{len(rows)}", flush=True)
         counts = np.asarray([len(row.options) for row in decisions], dtype=np.int32)

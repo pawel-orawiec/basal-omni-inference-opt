@@ -9,9 +9,10 @@ import math
 import random
 from collections import Counter
 from pathlib import Path
-from typing import TypedDict
 
 from PIL import Image, ImageDraw
+
+from basal_opt.runners.base import DecisionSample as Sample
 
 RESOLUTIONS = ((224, 224), (384, 384), (512, 384), (768, 512), (1024, 768), (1280, 720))
 SPLITS = {"pilot": (27583, 100), "cal_fit": (91417, 500), "val_eval": (58631, 800)}
@@ -33,24 +34,6 @@ DIRECTIONS = (
     "up-right diagonal",
     "right and slightly up",
 )
-
-
-class Sample(TypedDict):
-    sample_id: str
-    split: str
-    source_group_id: str
-    decision_type: str
-    state_text: str
-    question: str
-    options: list[str]
-    ground_truth_index: int
-    image_relpath: str
-    image_sha256: str
-    image_width: int
-    image_height: int
-    image_format: str
-    source_name: str
-    source_license: str
 
 
 def sha256(path: Path) -> str:

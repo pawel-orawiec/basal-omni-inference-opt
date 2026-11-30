@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "gate": "B0",
+  "platform": "rtx3090_server",
+  "git_commit": "54d8445cc0335e0b9058be5b2b6e935c1b6c7aab",
+  "timestamp_utc": "2026-11-30T13:44:21.022583+00:00",
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "compute_capability": "8.6",
+    "vram_total_mb": 24576,
+    "driver_version": "580.178.04",
+    "cuda_version": "12.8",
+    "power_mode": null,
+    "gpu_power_limit_w": 420.0
+  },
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.17.0",
+    "vllm": null,
+    "tensorrt": null,
+    "basal_version": "2.8.1",
+    "basal_commit": "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
+  },
+  "model": {
+    "repo_id": "Remek/basal-omni-1.0-mini",
+    "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+    "license": "Apache-2.0",
+    "dtype": "bfloat16",
+    "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+  },
+  "dataset": {
+    "name": "basal-mm-v1",
+    "lockfile_sha256": "c55d54ed531ee58fae85aefd38d55cee53d7899b17101147165d324b739b414f"
+  },
+  "command": "/data/basal-omni-inference-opt/venv/bin/python benchmarks/scripts/run_bf16_batch.py --model /data/basal-omni-inference-opt/model",
+  "direct_eager": [
+    {
+      "concurrency": 1,
+      "batch_size": 1,
+      "status": "measured",
+      "warmup_iterations": 20,
+      "timed_iterations": 200,
+      "p50_ms": 180.52661050023744,
+      "p95_ms": 187.48687414790766,
+      "p99_ms": 191.87860319911124,
+      "decisions_per_second": 5.516713353752495,
+      "torch_peak_allocated_bytes": 16671409664,
+      "nvml_sampled_peak_process_mib": 16258
+    },
+    {
+      "concurrency": 1,
+      "batch_size": 8,
+      "parity_samples": 32,
+      "max_abs_centered_logit_error": 0.13084716796875,
+      "status": "missed_parity"
+    },
+    {
+      "concurrency": 1,
+      "batch_size": 32,
+      "status": "out_of_memory",
+      "error": "CUDA out of memory. Tried to allocate 9.09 GiB. GPU 0 has a total capacity of 23.56 GiB of which 4.69 GiB is free. Process 93086 has 27.54 MiB memory in use. Including non-PyTorch memory, this process has 18.60 GiB memory in use. Of the allocated memory 17.71 GiB is allocated by PyTorch, and 593.84 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+    }
+  ],
+  "nvml_poll_interval_s": 0.1,
+  "request_sequence_seed": 42,
+  "sequence_cycles_over": 800
+}

@@ -1,0 +1,276 @@
+{
+  "schema_version": "1.0",
+  "gate": "B0",
+  "platform": "rtx3090_server",
+  "git_commit": "13d92c91c9639ffcfe7409fd31ba71e4cd8df09b",
+  "timestamp_utc": "2026-11-30T13:40:04.627928+00:00",
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "compute_capability": "8.6",
+    "vram_total_mb": 24576,
+    "driver_version": "580.178.04",
+    "cuda_version": "12.8",
+    "power_mode": null
+  },
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.17.0",
+    "vllm": null,
+    "tensorrt": null,
+    "basal_version": "2.8.1",
+    "basal_commit": "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
+  },
+  "model": {
+    "repo_id": "Remek/basal-omni-1.0-mini",
+    "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+    "license": "Apache-2.0",
+    "dtype": "bfloat16",
+    "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+  },
+  "dataset": {
+    "name": "basal-mm-v1",
+    "lockfile_sha256": "c55d54ed531ee58fae85aefd38d55cee53d7899b17101147165d324b739b414f"
+  },
+  "command": "/data/basal-omni-inference-opt/venv/bin/python benchmarks/scripts/run_bf16.py --model /data/basal-omni-inference-opt/model --phase inventory",
+  "concurrency": null,
+  "batch_size": null,
+  "tensors_by_component": {
+    "model.audio_tower": {
+      "tensors": 751,
+      "stored_elements": 304825088,
+      "stored_bytes": 609650176
+    },
+    "model.embed_audio": {
+      "tensors": 1,
+      "stored_elements": 3932160,
+      "stored_bytes": 7864320
+    },
+    "model.embed_vision": {
+      "tensors": 1,
+      "stored_elements": 1966080,
+      "stored_bytes": 3932160
+    },
+    "model.language_model.embed_tokens": {
+      "tensors": 1,
+      "stored_elements": 671088640,
+      "stored_bytes": 1342177280
+    },
+    "model.language_model.embed_tokens_per_layer": {
+      "tensors": 1,
+      "stored_elements": 2818572288,
+      "stored_bytes": 5637144576
+    },
+    "model.language_model.layers": {
+      "tensors": 660,
+      "stored_elements": 3945824554,
+      "stored_bytes": 7891649108
+    },
+    "model.language_model.norm": {
+      "tensors": 1,
+      "stored_elements": 2560,
+      "stored_bytes": 5120
+    },
+    "model.language_model.per_layer_model_projection": {
+      "tensors": 1,
+      "stored_elements": 27525120,
+      "stored_bytes": 55050240
+    },
+    "model.language_model.per_layer_projection_norm": {
+      "tensors": 1,
+      "stored_elements": 256,
+      "stored_bytes": 512
+    },
+    "model.vision_tower": {
+      "tensors": 658,
+      "stored_elements": 167365056,
+      "stored_bytes": 334730112
+    }
+  },
+  "totals": {
+    "tensors": 2076,
+    "stored_elements": 7941101802,
+    "stored_bytes": 15882203604
+  },
+  "text_config": {
+    "attention_bias": false,
+    "attention_dropout": 0.0,
+    "attention_k_eq_v": false,
+    "bos_token_id": 2,
+    "dtype": "bfloat16",
+    "enable_moe_block": false,
+    "eos_token_id": 1,
+    "expert_intermediate_size": null,
+    "final_logit_softcapping": 30.0,
+    "head_dim": 256,
+    "hidden_activation": "gelu_pytorch_tanh",
+    "hidden_size": 2560,
+    "hidden_size_per_layer_input": 256,
+    "initializer_range": 0.02,
+    "intermediate_size": 10240,
+    "layer_types": [
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention"
+    ],
+    "max_position_embeddings": 131072,
+    "model_type": "gemma4_text",
+    "moe_intermediate_size": null,
+    "num_attention_heads": 8,
+    "num_experts": null,
+    "num_hidden_layers": 42,
+    "num_key_value_heads": 2,
+    "num_kv_shared_layers": 18,
+    "pad_token_id": 0,
+    "per_layer_config": {
+      "05": {
+        "head_dim": 512
+      },
+      "11": {
+        "head_dim": 512
+      },
+      "17": {
+        "head_dim": 512
+      },
+      "23": {
+        "head_dim": 512
+      },
+      "29": {
+        "head_dim": 512
+      },
+      "35": {
+        "head_dim": 512
+      },
+      "41": {
+        "head_dim": 512
+      }
+    },
+    "rms_norm_eps": 1e-06,
+    "rope_parameters": {
+      "full_attention": {
+        "partial_rotary_factor": 0.25,
+        "rope_theta": 1000000.0,
+        "rope_type": "proportional"
+      },
+      "sliding_attention": {
+        "rope_theta": 10000.0,
+        "rope_type": "default"
+      }
+    },
+    "sliding_window": 512,
+    "tie_word_embeddings": true,
+    "top_k_experts": null,
+    "use_bidirectional_attention": null,
+    "use_cache": true,
+    "use_double_wide_mlp": false,
+    "vocab_size": 262144,
+    "vocab_size_per_layer_input": 262144
+  },
+  "vision_config": {
+    "_name_or_path": "",
+    "architectures": null,
+    "attention_bias": false,
+    "attention_dropout": 0.0,
+    "chunk_size_feed_forward": 0,
+    "default_output_length": 280,
+    "dtype": "bfloat16",
+    "global_head_dim": 64,
+    "head_dim": 64,
+    "hidden_activation": "gelu_pytorch_tanh",
+    "hidden_size": 768,
+    "id2label": {
+      "0": "LABEL_0",
+      "1": "LABEL_1"
+    },
+    "initializer_range": 0.02,
+    "intermediate_size": 3072,
+    "is_encoder_decoder": false,
+    "label2id": {
+      "LABEL_0": 0,
+      "LABEL_1": 1
+    },
+    "max_position_embeddings": 131072,
+    "model_type": "gemma4_vision",
+    "num_attention_heads": 12,
+    "num_hidden_layers": 16,
+    "num_key_value_heads": 12,
+    "output_attentions": false,
+    "output_hidden_states": false,
+    "patch_size": 16,
+    "pooling_kernel_size": 3,
+    "position_embedding_size": 10240,
+    "problem_type": null,
+    "return_dict": true,
+    "rms_norm_eps": 1e-06,
+    "rope_parameters": {
+      "rope_theta": 100.0,
+      "rope_type": "axial"
+    },
+    "standardize": false,
+    "use_clipped_linears": true
+  },
+  "image_processor": {
+    "do_convert_rgb": true,
+    "do_normalize": false,
+    "do_rescale": true,
+    "do_resize": true,
+    "image_mean": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "image_processor_type": "Gemma4ImageProcessor",
+    "image_seq_length": 280,
+    "image_std": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "max_soft_tokens": 280,
+    "patch_size": 16,
+    "pooling_kernel_size": 3,
+    "resample": 3,
+    "rescale_factor": 0.00392156862745098
+  },
+  "tied_embeddings": true,
+  "has_separate_lm_head": false
+}

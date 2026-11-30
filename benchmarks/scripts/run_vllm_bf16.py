@@ -14,7 +14,7 @@ from unittest.mock import patch
 import numpy as np
 import torch
 from basal import server
-from build_dataset import Sample, sha256
+from build_dataset import sha256
 from run_bf16 import (
     ARTIFACTS,
     BUILD,
@@ -31,6 +31,7 @@ from run_pilot import request_for
 
 from basal_opt.eval.calibration import StockCalibration
 from basal_opt.eval.metrics import Decision, parity, stratified_quality
+from basal_opt.runners.base import DecisionSample as Sample
 
 
 def reset_worker(_: Any) -> int:

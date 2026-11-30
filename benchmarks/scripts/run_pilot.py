@@ -10,7 +10,9 @@ from math import sqrt
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-from build_dataset import Sample, sha256
+from build_dataset import sha256
+
+from basal_opt.runners.base import DecisionSample as Sample
 
 
 def request_for(sample: Sample, root: Path) -> tuple[dict[str, object], list[str]]:
