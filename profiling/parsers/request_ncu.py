@@ -31,7 +31,7 @@ FFMA = "sm__sass_thread_inst_executed_op_ffma_pred_on.sum"
 FADD = "sm__sass_thread_inst_executed_op_fadd_pred_on.sum"
 FMUL = "sm__sass_thread_inst_executed_op_fmul_pred_on.sum"
 NVTX = "thread Domain:Push/Pop_Range:PL_Type:PL_Value:CLR_Type:Color:Msg_Type:Msg"
-UNITS = {TIME: "nsecond", READ: "byte", WRITE: "byte"}
+UNITS = {TIME: "ns", READ: "byte", WRITE: "byte"}
 PERCENT = (DRAM_PCT, MEMORY_PCT, SM_PCT, TENSOR_PCT)
 STAGES = (
     "S3_vision_input_h2d",
