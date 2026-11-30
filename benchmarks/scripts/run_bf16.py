@@ -678,6 +678,8 @@ async def run(args: argparse.Namespace) -> None:
             "cuda",
             "--host",
             "127.0.0.1",
+            "--ple-offload",
+            args.ple_offload,
         ]
     )
     name = "baseline"
@@ -700,6 +702,13 @@ async def run(args: argparse.Namespace) -> None:
             raise ValueError("the compiled vision row is measured on top of E0v")
         name = f"{name}_compile"
         provenance.update(engine_row=f"{provenance['engine_row']}+compile")
+    if args.ple_offload != "off":
+        # B2 PLE ablation on eager: upstream `--ple-offload on` keeps the per-layer embedding
+        # table in pinned host memory and copies only a forward's rows to the GPU.
+        if args.vision_attention != "efficient_bf16":
+            raise ValueError("the eager PLE offload row is measured on top of E0v")
+        name = f"{name}_ple-offload"
+        provenance.update(engine_row=f"{provenance['engine_row']}+ple-offload")
     if args.listener != "harness":
         # B2 diagnostic: the same row with TCP_NODELAY on accepted connections (timing only).
         if args.dataset != "v2" or args.phase != "timing":
@@ -712,6 +721,7 @@ async def run(args: argparse.Namespace) -> None:
         image_prep=args.image_prep,
         vision_compile=args.vision_compile,
         listener=args.listener,
+        ple_offload=args.ple_offload,
     )
     srv = server.Server(flags)
     tower = srv.backend.model.model.vision_tower
@@ -760,6 +770,12 @@ def main() -> None:
         choices=LISTENERS,
         default="harness",
         help="ipproto_tcp times a B2 diagnostic row with TCP_NODELAY (writes to artifacts/b2)",
+    )
+    parser.add_argument(
+        "--ple-offload",
+        choices=("off", "on"),
+        default="off",
+        help="on runs the eager server with the per-layer embedding table in host memory (B2)",
     )
     asyncio.run(run(parser.parse_args()))
 
