@@ -447,13 +447,14 @@ async def measure_http(
     rows: list[Sample],
     reset_memory: Callable[[], set[int]],
     peak_allocated: Callable[[], int],
+    concurrencies: Sequence[int] = (1, 8, 32),
 ) -> dict[str, Any]:
     sequence = list(rows)
     random.Random(42).shuffle(sequence)
     warmups, runs = 32, 224  # divisible by every tested concurrency
     bodies = [request_for(row, root)[0] for row in sequence[: warmups + runs]]
     results = []
-    for concurrency in (1, 8, 32):
+    for concurrency in concurrencies:
 
         async def one(body: dict[str, object]) -> float:
             start = time.perf_counter()

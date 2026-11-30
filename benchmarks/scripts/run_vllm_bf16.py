@@ -276,10 +276,36 @@ async def run(args: argparse.Namespace) -> None:
 
         frozen = json.loads(paths.lock.read_text())["splits"]["val_eval"]
         rows = read_split(paths.production, "val_eval", frozen)
+        rpc = srv.backend.llm.collective_rpc
+        if args.cold is not None:
+            # One concurrency per fresh process: no image reaches vLLM's caches before it is timed.
+            if "vision_tower.encoder" not in rpc("install_vision_ranges")[0]:
+                raise RuntimeError("vision encoder not found in the vLLM model")
+            timing = await measure_http(
+                client,
+                paths.production,
+                rows,
+                lambda: set(rpc("reset_benchmark_gpu_memory")),
+                lambda: sum(rpc("peak_benchmark_gpu_memory")),
+                (args.cold,),
+            )
+            requests = len(timing["warmup_sample_ids"]) + len(timing["timed_sample_ids"])
+            (encoder_calls,) = rpc("vision_tower_call_count")
+            if encoder_calls != requests:
+                raise RuntimeError(f"{encoder_calls} vision encoder calls for {requests} requests")
+            save_json(
+                paths.artifacts / f"baseline_vllm_timing_cold_c{args.cold}.json",
+                {
+                    **provenance,
+                    **timing,
+                    "vllm_caches": "default prefix and multimodal caches, fresh process",
+                    "vision_encoder_calls": encoder_calls,
+                },
+            )
+            return
         if not args.timing_only:
             calibration = StockCalibration.load(args.model / "CALIBRATION.json")
             await assess(srv, client, paths, rows, calibration, provenance)
-        rpc = srv.backend.llm.collective_rpc
         timing = await measure_http(
             client,
             paths.production,
@@ -299,6 +325,12 @@ def main() -> None:
     phase.add_argument("--smoke", action="store_true")
     phase.add_argument("--bootstrap-only", action="store_true")
     phase.add_argument("--timing-only", action="store_true")
+    phase.add_argument(
+        "--cold",
+        type=int,
+        choices=(1, 8, 32),
+        help="time one concurrency in a fresh process, so every timed image is uncached",
+    )
     asyncio.run(run(parser.parse_args()))
 
 
