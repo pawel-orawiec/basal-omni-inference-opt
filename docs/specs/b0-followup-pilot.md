@@ -18,3 +18,4 @@ The candidate pilot passed with 387/500 correct (77.4%; 95% Wilson CI 73.53%–8
 
 - 2026-11-30 finding: The RTX 3090 follow-up pilot cleared preflight at 77.4% (387/500, Wilson lower bound 73.53% and upper bound 80.85%). Results were 98/100 for 4-way, 78/100 for 8-way, 33/50 for 16-way, 72/100 for score and 106/150 for yes/no.
 - 2026-11-30 decision: Freeze a successor with independently seeded v2 calibration and held-out splits before scoring them (the follow-up pilot passed, and v1 is preserved with its missed status).
+- 2026-11-30 finding: Frozen v2 passed eager informativeness at 609/800 correct (76.125%, 191 errors, 95% bootstrap CI 73.00%–78.875%). The 20 direct/HTTP pilot comparisons again had identical processor tensors, code IDs, raw logits and calibrated probabilities.
