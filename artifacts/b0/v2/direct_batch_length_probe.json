@@ -1,0 +1,3938 @@
+{
+  "schema_version": "1.0",
+  "gate": "B0",
+  "platform": "rtx3090_server",
+  "git_commit": "f17bb30cbb25d67ac86da537a3cf43c8cde8b480",
+  "timestamp_utc": "2026-11-30T15:18:32.787086+00:00",
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "compute_capability": "8.6",
+    "vram_total_mb": 24576,
+    "driver_version": "580.178.04",
+    "cuda_version": "12.8",
+    "power_mode": null,
+    "gpu_power_limit_w": 420.0
+  },
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.17.0",
+    "vllm": null,
+    "tensorrt": null,
+    "basal_version": "2.8.1",
+    "basal_commit": "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
+  },
+  "model": {
+    "repo_id": "Remek/basal-omni-1.0-mini",
+    "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+    "license": "Apache-2.0",
+    "dtype": "bfloat16",
+    "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+  },
+  "dataset": {
+    "name": "basal-mm-v2",
+    "lockfile_sha256": "081065f8bed8ab872757c842874f773640e6f180669db48cd4e10a0400848fb0"
+  },
+  "command": "/data/basal-omni-inference-opt/venv/bin/python benchmarks/scripts/probe_length_buckets.py --model /data/basal-omni-inference-opt/model",
+  "pilot_manifest_sha256": "768e63266161d38d2e073f759b7b90c82a6192aaa4e84a2f78fbd75e163e3dff",
+  "pilot_count": 500,
+  "pilot_prompt_length_counts": {
+    "331": 50,
+    "335": 25,
+    "339": 25,
+    "341": 82,
+    "345": 10,
+    "347": 34,
+    "349": 8,
+    "351": 67,
+    "355": 16,
+    "357": 33,
+    "369": 32,
+    "373": 20,
+    "377": 15,
+    "379": 33,
+    "425": 20,
+    "429": 11,
+    "433": 19
+  },
+  "max_centered_error_limit": 0.01,
+  "cases": [
+    {
+      "case": "exact_length_full_batches",
+      "concurrency": 1,
+      "batch_size": 8,
+      "vision_group_size": 4,
+      "decoder_batch_sizes": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "padding_tokens": 0,
+      "batches": [
+        [
+          {
+            "sample_id": "mm-followup-pilot-0000",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0001",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0020",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0025",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0044",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0045",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0063",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0064",
+            "prompt_tokens": 331
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0082",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0083",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0101",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0102",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0120",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0121",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0140",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0145",
+            "prompt_tokens": 331
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0164",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0165",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0183",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0184",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0202",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0203",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0221",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0222",
+            "prompt_tokens": 331
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0240",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0241",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0260",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0265",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0284",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0285",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0303",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0304",
+            "prompt_tokens": 331
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0322",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0323",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0341",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0342",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0360",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0361",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0380",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0385",
+            "prompt_tokens": 331
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0404",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0405",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0423",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0424",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0442",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0443",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0461",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0462",
+            "prompt_tokens": 331
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0003",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0022",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0041",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0060",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0085",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0104",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0123",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0142",
+            "prompt_tokens": 335
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0161",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0180",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0205",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0224",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0243",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0262",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0281",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0300",
+            "prompt_tokens": 335
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0325",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0344",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0363",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0382",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0401",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0420",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0445",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0464",
+            "prompt_tokens": 335
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0005",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0024",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0043",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0062",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0081",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0100",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0125",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0144",
+            "prompt_tokens": 339
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0163",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0182",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0201",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0220",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0245",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0264",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0283",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0302",
+            "prompt_tokens": 339
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0321",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0340",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0365",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0384",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0403",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0422",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0441",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0460",
+            "prompt_tokens": 339
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0002",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0004",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0012",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0021",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0023",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0031",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0040",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0042",
+            "prompt_tokens": 341
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0050",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0061",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0065",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0080",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0084",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0103",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0105",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0119",
+            "prompt_tokens": 341
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0122",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0124",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0138",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0141",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0143",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0157",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0160",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0162",
+            "prompt_tokens": 341
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0176",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0181",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0185",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0195",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0200",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0204",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0214",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0223",
+            "prompt_tokens": 341
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0225",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0233",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0239",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0242",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0244",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0252",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0258",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0261",
+            "prompt_tokens": 341
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0263",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0271",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0277",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0280",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0282",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0290",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0296",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0301",
+            "prompt_tokens": 341
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0305",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0315",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0320",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0324",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0334",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0343",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0345",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0353",
+            "prompt_tokens": 341
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0362",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0364",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0372",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0379",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0381",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0383",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0391",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0398",
+            "prompt_tokens": 341
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0400",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0402",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0410",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0417",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0421",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0425",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0436",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0440",
+            "prompt_tokens": 341
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0444",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0455",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0463",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0465",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0474",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0479",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0482",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0484",
+            "prompt_tokens": 341
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0179",
+            "prompt_tokens": 345
+          },
+          {
+            "sample_id": "mm-followup-pilot-0198",
+            "prompt_tokens": 345
+          },
+          {
+            "sample_id": "mm-followup-pilot-0217",
+            "prompt_tokens": 345
+          },
+          {
+            "sample_id": "mm-followup-pilot-0236",
+            "prompt_tokens": 345
+          },
+          {
+            "sample_id": "mm-followup-pilot-0255",
+            "prompt_tokens": 345
+          },
+          {
+            "sample_id": "mm-followup-pilot-0274",
+            "prompt_tokens": 345
+          },
+          {
+            "sample_id": "mm-followup-pilot-0293",
+            "prompt_tokens": 345
+          },
+          {
+            "sample_id": "mm-followup-pilot-0312",
+            "prompt_tokens": 345
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0006",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0007",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0026",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0069",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0088",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0089",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0107",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0108",
+            "prompt_tokens": 347
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0126",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0127",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0146",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0189",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0208",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0209",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0227",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0228",
+            "prompt_tokens": 347
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0246",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0247",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0266",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0309",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0328",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0329",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0347",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0348",
+            "prompt_tokens": 347
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0366",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0367",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0386",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0429",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0448",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0449",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0467",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0468",
+            "prompt_tokens": 347
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0017",
+            "prompt_tokens": 349
+          },
+          {
+            "sample_id": "mm-followup-pilot-0036",
+            "prompt_tokens": 349
+          },
+          {
+            "sample_id": "mm-followup-pilot-0055",
+            "prompt_tokens": 349
+          },
+          {
+            "sample_id": "mm-followup-pilot-0074",
+            "prompt_tokens": 349
+          },
+          {
+            "sample_id": "mm-followup-pilot-0093",
+            "prompt_tokens": 349
+          },
+          {
+            "sample_id": "mm-followup-pilot-0112",
+            "prompt_tokens": 349
+          },
+          {
+            "sample_id": "mm-followup-pilot-0131",
+            "prompt_tokens": 349
+          },
+          {
+            "sample_id": "mm-followup-pilot-0150",
+            "prompt_tokens": 349
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0009",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0010",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0014",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0028",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0033",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0039",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0047",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0052",
+            "prompt_tokens": 351
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0058",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0066",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0071",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0077",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0079",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0090",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0096",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0098",
+            "prompt_tokens": 351
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0115",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0117",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0129",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0134",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0136",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0148",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0153",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0155",
+            "prompt_tokens": 351
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0167",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0172",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0174",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0186",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0191",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0193",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0210",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0212",
+            "prompt_tokens": 351
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0231",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0249",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0250",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0268",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0279",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0287",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0298",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0306",
+            "prompt_tokens": 351
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0317",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0319",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0336",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0338",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0355",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0357",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0369",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0374",
+            "prompt_tokens": 351
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0376",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0388",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0393",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0395",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0407",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0412",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0414",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0426",
+            "prompt_tokens": 351
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0431",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0433",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0439",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0450",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0452",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0458",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0471",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0477",
+            "prompt_tokens": 351
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0049",
+            "prompt_tokens": 355
+          },
+          {
+            "sample_id": "mm-followup-pilot-0068",
+            "prompt_tokens": 355
+          },
+          {
+            "sample_id": "mm-followup-pilot-0087",
+            "prompt_tokens": 355
+          },
+          {
+            "sample_id": "mm-followup-pilot-0106",
+            "prompt_tokens": 355
+          },
+          {
+            "sample_id": "mm-followup-pilot-0169",
+            "prompt_tokens": 355
+          },
+          {
+            "sample_id": "mm-followup-pilot-0188",
+            "prompt_tokens": 355
+          },
+          {
+            "sample_id": "mm-followup-pilot-0207",
+            "prompt_tokens": 355
+          },
+          {
+            "sample_id": "mm-followup-pilot-0226",
+            "prompt_tokens": 355
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0289",
+            "prompt_tokens": 355
+          },
+          {
+            "sample_id": "mm-followup-pilot-0308",
+            "prompt_tokens": 355
+          },
+          {
+            "sample_id": "mm-followup-pilot-0327",
+            "prompt_tokens": 355
+          },
+          {
+            "sample_id": "mm-followup-pilot-0346",
+            "prompt_tokens": 355
+          },
+          {
+            "sample_id": "mm-followup-pilot-0409",
+            "prompt_tokens": 355
+          },
+          {
+            "sample_id": "mm-followup-pilot-0428",
+            "prompt_tokens": 355
+          },
+          {
+            "sample_id": "mm-followup-pilot-0447",
+            "prompt_tokens": 355
+          },
+          {
+            "sample_id": "mm-followup-pilot-0466",
+            "prompt_tokens": 355
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0008",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0027",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0029",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0046",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0048",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0067",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0086",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0109",
+            "prompt_tokens": 357
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0128",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0147",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0149",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0166",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0168",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0187",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0206",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0229",
+            "prompt_tokens": 357
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0248",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0267",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0269",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0286",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0288",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0307",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0326",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0349",
+            "prompt_tokens": 357
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0368",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0387",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0389",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0406",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0408",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0427",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0446",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0469",
+            "prompt_tokens": 357
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0013",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0018",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0032",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0037",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0051",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0056",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0070",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0075",
+            "prompt_tokens": 369
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0094",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0113",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0132",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0151",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0170",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0259",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0278",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0297",
+            "prompt_tokens": 369
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0316",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0335",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0354",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0359",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0373",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0378",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0392",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0397",
+            "prompt_tokens": 369
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0411",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0416",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0430",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0435",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0454",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0473",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0492",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0499",
+            "prompt_tokens": 369
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0059",
+            "prompt_tokens": 373
+          },
+          {
+            "sample_id": "mm-followup-pilot-0078",
+            "prompt_tokens": 373
+          },
+          {
+            "sample_id": "mm-followup-pilot-0097",
+            "prompt_tokens": 373
+          },
+          {
+            "sample_id": "mm-followup-pilot-0116",
+            "prompt_tokens": 373
+          },
+          {
+            "sample_id": "mm-followup-pilot-0135",
+            "prompt_tokens": 373
+          },
+          {
+            "sample_id": "mm-followup-pilot-0154",
+            "prompt_tokens": 373
+          },
+          {
+            "sample_id": "mm-followup-pilot-0173",
+            "prompt_tokens": 373
+          },
+          {
+            "sample_id": "mm-followup-pilot-0192",
+            "prompt_tokens": 373
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0211",
+            "prompt_tokens": 373
+          },
+          {
+            "sample_id": "mm-followup-pilot-0230",
+            "prompt_tokens": 373
+          },
+          {
+            "sample_id": "mm-followup-pilot-0299",
+            "prompt_tokens": 373
+          },
+          {
+            "sample_id": "mm-followup-pilot-0318",
+            "prompt_tokens": 373
+          },
+          {
+            "sample_id": "mm-followup-pilot-0337",
+            "prompt_tokens": 373
+          },
+          {
+            "sample_id": "mm-followup-pilot-0356",
+            "prompt_tokens": 373
+          },
+          {
+            "sample_id": "mm-followup-pilot-0375",
+            "prompt_tokens": 373
+          },
+          {
+            "sample_id": "mm-followup-pilot-0394",
+            "prompt_tokens": 373
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0011",
+            "prompt_tokens": 377
+          },
+          {
+            "sample_id": "mm-followup-pilot-0030",
+            "prompt_tokens": 377
+          },
+          {
+            "sample_id": "mm-followup-pilot-0099",
+            "prompt_tokens": 377
+          },
+          {
+            "sample_id": "mm-followup-pilot-0118",
+            "prompt_tokens": 377
+          },
+          {
+            "sample_id": "mm-followup-pilot-0137",
+            "prompt_tokens": 377
+          },
+          {
+            "sample_id": "mm-followup-pilot-0156",
+            "prompt_tokens": 377
+          },
+          {
+            "sample_id": "mm-followup-pilot-0175",
+            "prompt_tokens": 377
+          },
+          {
+            "sample_id": "mm-followup-pilot-0194",
+            "prompt_tokens": 377
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0016",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0035",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0054",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0073",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0092",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0111",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0130",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0159",
+            "prompt_tokens": 379
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0178",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0197",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0199",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0216",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0218",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0235",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0237",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0254",
+            "prompt_tokens": 379
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0256",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0273",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0275",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0292",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0294",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0311",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0313",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0330",
+            "prompt_tokens": 379
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0332",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0351",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0370",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0399",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0418",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0437",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0456",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0475",
+            "prompt_tokens": 379
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0019",
+            "prompt_tokens": 425
+          },
+          {
+            "sample_id": "mm-followup-pilot-0038",
+            "prompt_tokens": 425
+          },
+          {
+            "sample_id": "mm-followup-pilot-0057",
+            "prompt_tokens": 425
+          },
+          {
+            "sample_id": "mm-followup-pilot-0076",
+            "prompt_tokens": 425
+          },
+          {
+            "sample_id": "mm-followup-pilot-0095",
+            "prompt_tokens": 425
+          },
+          {
+            "sample_id": "mm-followup-pilot-0114",
+            "prompt_tokens": 425
+          },
+          {
+            "sample_id": "mm-followup-pilot-0133",
+            "prompt_tokens": 425
+          },
+          {
+            "sample_id": "mm-followup-pilot-0139",
+            "prompt_tokens": 425
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0152",
+            "prompt_tokens": 425
+          },
+          {
+            "sample_id": "mm-followup-pilot-0158",
+            "prompt_tokens": 425
+          },
+          {
+            "sample_id": "mm-followup-pilot-0171",
+            "prompt_tokens": 425
+          },
+          {
+            "sample_id": "mm-followup-pilot-0177",
+            "prompt_tokens": 425
+          },
+          {
+            "sample_id": "mm-followup-pilot-0190",
+            "prompt_tokens": 425
+          },
+          {
+            "sample_id": "mm-followup-pilot-0196",
+            "prompt_tokens": 425
+          },
+          {
+            "sample_id": "mm-followup-pilot-0215",
+            "prompt_tokens": 425
+          },
+          {
+            "sample_id": "mm-followup-pilot-0234",
+            "prompt_tokens": 425
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0015",
+            "prompt_tokens": 429
+          },
+          {
+            "sample_id": "mm-followup-pilot-0034",
+            "prompt_tokens": 429
+          },
+          {
+            "sample_id": "mm-followup-pilot-0053",
+            "prompt_tokens": 429
+          },
+          {
+            "sample_id": "mm-followup-pilot-0072",
+            "prompt_tokens": 429
+          },
+          {
+            "sample_id": "mm-followup-pilot-0091",
+            "prompt_tokens": 429
+          },
+          {
+            "sample_id": "mm-followup-pilot-0110",
+            "prompt_tokens": 429
+          },
+          {
+            "sample_id": "mm-followup-pilot-0419",
+            "prompt_tokens": 429
+          },
+          {
+            "sample_id": "mm-followup-pilot-0438",
+            "prompt_tokens": 429
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0219",
+            "prompt_tokens": 433
+          },
+          {
+            "sample_id": "mm-followup-pilot-0238",
+            "prompt_tokens": 433
+          },
+          {
+            "sample_id": "mm-followup-pilot-0257",
+            "prompt_tokens": 433
+          },
+          {
+            "sample_id": "mm-followup-pilot-0276",
+            "prompt_tokens": 433
+          },
+          {
+            "sample_id": "mm-followup-pilot-0295",
+            "prompt_tokens": 433
+          },
+          {
+            "sample_id": "mm-followup-pilot-0314",
+            "prompt_tokens": 433
+          },
+          {
+            "sample_id": "mm-followup-pilot-0333",
+            "prompt_tokens": 433
+          },
+          {
+            "sample_id": "mm-followup-pilot-0339",
+            "prompt_tokens": 433
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0352",
+            "prompt_tokens": 433
+          },
+          {
+            "sample_id": "mm-followup-pilot-0358",
+            "prompt_tokens": 433
+          },
+          {
+            "sample_id": "mm-followup-pilot-0371",
+            "prompt_tokens": 433
+          },
+          {
+            "sample_id": "mm-followup-pilot-0377",
+            "prompt_tokens": 433
+          },
+          {
+            "sample_id": "mm-followup-pilot-0390",
+            "prompt_tokens": 433
+          },
+          {
+            "sample_id": "mm-followup-pilot-0396",
+            "prompt_tokens": 433
+          },
+          {
+            "sample_id": "mm-followup-pilot-0415",
+            "prompt_tokens": 433
+          },
+          {
+            "sample_id": "mm-followup-pilot-0434",
+            "prompt_tokens": 433
+          }
+        ]
+      ],
+      "parity": {
+        "kl_mean": 0.0005633545657203145,
+        "kl_p99": 0.010198803467239394,
+        "top1_flip_rate": 0.0021551724137931034,
+        "max_abs_raw": 0.4055309295654297,
+        "rmse_raw": 0.07638022533055526,
+        "max_abs_centered": 0.37496223449707033,
+        "rmse_centered": 0.04118099710626011
+      },
+      "status": "missed_parity"
+    },
+    {
+      "case": "mixed_original",
+      "concurrency": 1,
+      "batch_size": 8,
+      "vision_group_size": 4,
+      "decoder_batch_sizes": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "padding_tokens": 1316,
+      "batches": [
+        [
+          {
+            "sample_id": "mm-followup-pilot-0000",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0001",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0002",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0003",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0004",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0005",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0006",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0007",
+            "prompt_tokens": 347
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0008",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0009",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0010",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0011",
+            "prompt_tokens": 377
+          },
+          {
+            "sample_id": "mm-followup-pilot-0012",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0013",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0014",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0015",
+            "prompt_tokens": 429
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0016",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0017",
+            "prompt_tokens": 349
+          },
+          {
+            "sample_id": "mm-followup-pilot-0018",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0019",
+            "prompt_tokens": 425
+          },
+          {
+            "sample_id": "mm-followup-pilot-0020",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0021",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0022",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0023",
+            "prompt_tokens": 341
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0024",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0025",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0026",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0027",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0028",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0029",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0030",
+            "prompt_tokens": 377
+          },
+          {
+            "sample_id": "mm-followup-pilot-0031",
+            "prompt_tokens": 341
+          }
+        ]
+      ],
+      "parity": {
+        "kl_mean": 0.00017964266932221637,
+        "kl_p99": 0.0015934686871503865,
+        "top1_flip_rate": 0.0,
+        "max_abs_raw": 0.3889293670654297,
+        "rmse_raw": 0.07469460068236498,
+        "max_abs_centered": 0.19171905517578125,
+        "rmse_centered": 0.035228673137324217
+      },
+      "status": "missed_parity"
+    },
+    {
+      "case": "mixed_stable_sorted",
+      "concurrency": 1,
+      "batch_size": 8,
+      "vision_group_size": 4,
+      "decoder_batch_sizes": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "padding_tokens": 468,
+      "batches": [
+        [
+          {
+            "sample_id": "mm-followup-pilot-0000",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0001",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0020",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0025",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0003",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0022",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0005",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0024",
+            "prompt_tokens": 339
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0002",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0004",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0012",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0021",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0023",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0031",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0006",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0007",
+            "prompt_tokens": 347
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0026",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0017",
+            "prompt_tokens": 349
+          },
+          {
+            "sample_id": "mm-followup-pilot-0009",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0010",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0014",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0028",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0008",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0027",
+            "prompt_tokens": 357
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0029",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0013",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0018",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0011",
+            "prompt_tokens": 377
+          },
+          {
+            "sample_id": "mm-followup-pilot-0030",
+            "prompt_tokens": 377
+          },
+          {
+            "sample_id": "mm-followup-pilot-0016",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0019",
+            "prompt_tokens": 425
+          },
+          {
+            "sample_id": "mm-followup-pilot-0015",
+            "prompt_tokens": 429
+          }
+        ]
+      ],
+      "parity": {
+        "kl_mean": 0.00019869364803979555,
+        "kl_p99": 0.0015934686871503865,
+        "top1_flip_rate": 0.0,
+        "max_abs_raw": 0.3889293670654297,
+        "rmse_raw": 0.07339251162093569,
+        "max_abs_centered": 0.19171905517578125,
+        "rmse_centered": 0.03499125892400629
+      },
+      "status": "missed_parity"
+    },
+    {
+      "case": "exact_length_full_batches",
+      "concurrency": 1,
+      "batch_size": 32,
+      "vision_group_size": 4,
+      "decoder_batch_sizes": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "padding_tokens": 0,
+      "batches": [
+        [
+          {
+            "sample_id": "mm-followup-pilot-0000",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0001",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0020",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0025",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0044",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0045",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0063",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0064",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0082",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0083",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0101",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0102",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0120",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0121",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0140",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0145",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0164",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0165",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0183",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0184",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0202",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0203",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0221",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0222",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0240",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0241",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0260",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0265",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0284",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0285",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0303",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0304",
+            "prompt_tokens": 331
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0002",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0004",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0012",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0021",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0023",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0031",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0040",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0042",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0050",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0061",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0065",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0080",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0084",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0103",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0105",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0119",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0122",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0124",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0138",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0141",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0143",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0157",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0160",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0162",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0176",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0181",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0185",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0195",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0200",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0204",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0214",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0223",
+            "prompt_tokens": 341
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0225",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0233",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0239",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0242",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0244",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0252",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0258",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0261",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0263",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0271",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0277",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0280",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0282",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0290",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0296",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0301",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0305",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0315",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0320",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0324",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0334",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0343",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0345",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0353",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0362",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0364",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0372",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0379",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0381",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0383",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0391",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0398",
+            "prompt_tokens": 341
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0006",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0007",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0026",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0069",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0088",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0089",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0107",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0108",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0126",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0127",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0146",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0189",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0208",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0209",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0227",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0228",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0246",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0247",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0266",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0309",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0328",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0329",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0347",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0348",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0366",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0367",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0386",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0429",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0448",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0449",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0467",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0468",
+            "prompt_tokens": 347
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0009",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0010",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0014",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0028",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0033",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0039",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0047",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0052",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0058",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0066",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0071",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0077",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0079",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0090",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0096",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0098",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0115",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0117",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0129",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0134",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0136",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0148",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0153",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0155",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0167",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0172",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0174",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0186",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0191",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0193",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0210",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0212",
+            "prompt_tokens": 351
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0231",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0249",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0250",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0268",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0279",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0287",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0298",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0306",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0317",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0319",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0336",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0338",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0355",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0357",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0369",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0374",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0376",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0388",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0393",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0395",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0407",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0412",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0414",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0426",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0431",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0433",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0439",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0450",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0452",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0458",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0471",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0477",
+            "prompt_tokens": 351
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0008",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0027",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0029",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0046",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0048",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0067",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0086",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0109",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0128",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0147",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0149",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0166",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0168",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0187",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0206",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0229",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0248",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0267",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0269",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0286",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0288",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0307",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0326",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0349",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0368",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0387",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0389",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0406",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0408",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0427",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0446",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0469",
+            "prompt_tokens": 357
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0013",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0018",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0032",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0037",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0051",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0056",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0070",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0075",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0094",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0113",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0132",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0151",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0170",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0259",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0278",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0297",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0316",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0335",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0354",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0359",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0373",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0378",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0392",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0397",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0411",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0416",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0430",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0435",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0454",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0473",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0492",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0499",
+            "prompt_tokens": 369
+          }
+        ],
+        [
+          {
+            "sample_id": "mm-followup-pilot-0016",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0035",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0054",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0073",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0092",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0111",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0130",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0159",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0178",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0197",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0199",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0216",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0218",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0235",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0237",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0254",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0256",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0273",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0275",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0292",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0294",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0311",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0313",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0330",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0332",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0351",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0370",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0399",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0418",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0437",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0456",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0475",
+            "prompt_tokens": 379
+          }
+        ]
+      ],
+      "parity": {
+        "kl_mean": 0.0006431673880120419,
+        "kl_p99": 0.011329997411027658,
+        "top1_flip_rate": 0.003472222222222222,
+        "max_abs_raw": 0.5865898132324219,
+        "rmse_raw": 0.08790369864753889,
+        "max_abs_centered": 0.6510116577148437,
+        "rmse_centered": 0.048866829136532695
+      },
+      "status": "missed_parity"
+    },
+    {
+      "case": "mixed_original",
+      "concurrency": 1,
+      "batch_size": 32,
+      "vision_group_size": 4,
+      "decoder_batch_sizes": [
+        32
+      ],
+      "padding_tokens": 2420,
+      "batches": [
+        [
+          {
+            "sample_id": "mm-followup-pilot-0000",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0001",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0002",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0003",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0004",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0005",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0006",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0007",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0008",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0009",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0010",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0011",
+            "prompt_tokens": 377
+          },
+          {
+            "sample_id": "mm-followup-pilot-0012",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0013",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0014",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0015",
+            "prompt_tokens": 429
+          },
+          {
+            "sample_id": "mm-followup-pilot-0016",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0017",
+            "prompt_tokens": 349
+          },
+          {
+            "sample_id": "mm-followup-pilot-0018",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0019",
+            "prompt_tokens": 425
+          },
+          {
+            "sample_id": "mm-followup-pilot-0020",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0021",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0022",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0023",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0024",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0025",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0026",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0027",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0028",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0029",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0030",
+            "prompt_tokens": 377
+          },
+          {
+            "sample_id": "mm-followup-pilot-0031",
+            "prompt_tokens": 341
+          }
+        ]
+      ],
+      "parity": {
+        "kl_mean": 0.00021975843713208088,
+        "kl_p99": 0.0019204622363148604,
+        "top1_flip_rate": 0.0,
+        "max_abs_raw": 0.36170196533203125,
+        "rmse_raw": 0.0824140153064797,
+        "max_abs_centered": 0.17620582580566407,
+        "rmse_centered": 0.03872419452574368
+      },
+      "status": "missed_parity"
+    },
+    {
+      "case": "mixed_stable_sorted",
+      "concurrency": 1,
+      "batch_size": 32,
+      "vision_group_size": 4,
+      "decoder_batch_sizes": [
+        32
+      ],
+      "padding_tokens": 2420,
+      "batches": [
+        [
+          {
+            "sample_id": "mm-followup-pilot-0000",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0001",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0020",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0025",
+            "prompt_tokens": 331
+          },
+          {
+            "sample_id": "mm-followup-pilot-0003",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0022",
+            "prompt_tokens": 335
+          },
+          {
+            "sample_id": "mm-followup-pilot-0005",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0024",
+            "prompt_tokens": 339
+          },
+          {
+            "sample_id": "mm-followup-pilot-0002",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0004",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0012",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0021",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0023",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0031",
+            "prompt_tokens": 341
+          },
+          {
+            "sample_id": "mm-followup-pilot-0006",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0007",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0026",
+            "prompt_tokens": 347
+          },
+          {
+            "sample_id": "mm-followup-pilot-0017",
+            "prompt_tokens": 349
+          },
+          {
+            "sample_id": "mm-followup-pilot-0009",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0010",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0014",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0028",
+            "prompt_tokens": 351
+          },
+          {
+            "sample_id": "mm-followup-pilot-0008",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0027",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0029",
+            "prompt_tokens": 357
+          },
+          {
+            "sample_id": "mm-followup-pilot-0013",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0018",
+            "prompt_tokens": 369
+          },
+          {
+            "sample_id": "mm-followup-pilot-0011",
+            "prompt_tokens": 377
+          },
+          {
+            "sample_id": "mm-followup-pilot-0030",
+            "prompt_tokens": 377
+          },
+          {
+            "sample_id": "mm-followup-pilot-0016",
+            "prompt_tokens": 379
+          },
+          {
+            "sample_id": "mm-followup-pilot-0019",
+            "prompt_tokens": 425
+          },
+          {
+            "sample_id": "mm-followup-pilot-0015",
+            "prompt_tokens": 429
+          }
+        ]
+      ],
+      "parity": {
+        "kl_mean": 0.00021975843713208088,
+        "kl_p99": 0.0019204622363148604,
+        "top1_flip_rate": 0.0,
+        "max_abs_raw": 0.36170196533203125,
+        "rmse_raw": 0.0824140153064797,
+        "max_abs_centered": 0.17620582580566407,
+        "rmse_centered": 0.03872419452574368
+      },
+      "status": "missed_parity"
+    }
+  ]
+}

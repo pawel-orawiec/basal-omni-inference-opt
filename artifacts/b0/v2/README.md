@@ -59,3 +59,9 @@ With vision groups of four, both full decoder batches fit on the RTX 3090. Their
 These are pilot allocation peaks and parity metrics. The [generated probe](baseline_direct_batches_vision_group_4_pilot_parity.json) identifies the exact samples and records raw error, RMSE, KL and the reproduction command.
 
 In a follow-up B = 8 isolation run, executing vision, embedding and decoder linear layers one row at a time while retaining batched attention left 0.04454 max centered error across the 32 pilot samples. A single repeated-input case with no sequence padding reached 0.00792, which suggests input shape matters and represents one input only.
+
+### Sequence length bucketing
+
+The exact-length probe used distinct pilot images and full decoder batches with zero padding. Max centered error was 0.37496 over 58 batches of eight and 0.65101 over nine batches of 32. These sets are larger than the original 32-image replay.
+
+On the original inputs, stable length sorting reduced total batch-8 padding from 1,316 to 468 tokens with the same 0.19172 max centered error. At batch 32 the same inputs formed one batch, so sorting left padding and error unchanged (2,420 tokens and 0.17621). Both configurations remain above the 0.01 limit. [Generated length probe](direct_batch_length_probe.json)
