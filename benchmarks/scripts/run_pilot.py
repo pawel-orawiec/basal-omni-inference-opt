@@ -6,6 +6,7 @@ import argparse
 import base64
 import json
 from collections import Counter
+from math import sqrt
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -77,6 +78,13 @@ def main() -> None:
                 total[group] += 1
     if total["overall"] != lock["count"]:
         raise ValueError("pilot record count mismatch")
+    n = total["overall"]
+    point = correct["overall"] / n
+    z = 1.959963984540054
+    denominator = 1 + z**2 / n
+    center = (point + z**2 / (2 * n)) / denominator
+    radius = z * sqrt(point * (1 - point) / n + z**2 / (4 * n**2)) / denominator
+    print(f"Overall Wilson 95% CI [{center - radius:.2%}, {center + radius:.2%}]")
     for group, count in sorted(total.items()):
         print(f"{group:15s} {correct[group]:3d}/{count:<3d} {correct[group] / count:.1%}")
 

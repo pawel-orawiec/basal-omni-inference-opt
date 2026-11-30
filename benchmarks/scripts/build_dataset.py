@@ -61,7 +61,12 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def render(rng: random.Random, index: int) -> tuple[Image.Image, str, str, list[str], int]:
+def render(
+    rng: random.Random,
+    index: int,
+    *,
+    followup: bool = False,
+) -> tuple[Image.Image, str, str, list[str], int]:
     width, height = RESOLUTIONS[(index // 20 + index % 20) % len(RESOLUTIONS)]
     image = Image.new("RGB", (width, height), tuple(rng.randrange(25, 60) for _ in range(3)))
     draw = ImageDraw.Draw(image)
@@ -90,7 +95,7 @@ def render(rng: random.Random, index: int) -> tuple[Image.Image, str, str, list[
             fill = "#3b4040" if side == dark_pad else "#d2d7d2"
             draw.ellipse((px - r, y - r, px + r, y + r), fill=fill)
             if side == marked_pad:
-                mark = r * rng.uniform(0.18, 0.46)
+                mark = r * (rng.uniform(0.34, 0.57) if followup else rng.uniform(0.18, 0.46))
                 draw.line(
                     (px - mark, y - mark, px + mark, y + mark),
                     fill="#ed6536",
@@ -102,7 +107,7 @@ def render(rng: random.Random, index: int) -> tuple[Image.Image, str, str, list[
         options = [str(number) for number in range(1, 6)]
         target = rng.randrange(5)
         active = rng.sample(range(5), target + 1)
-        r = radius * 0.16
+        r = radius * (0.19 if followup else 0.16)
         for position in range(5):
             px = x + (position - 2) * radius * 0.43
             py = y + rng.uniform(-0.14, 0.14) * radius
@@ -111,6 +116,8 @@ def render(rng: random.Random, index: int) -> tuple[Image.Image, str, str, list[
         return image, "score", "How many amber indicator lights are illuminated?", options, target
 
     count = (4, 8, 16)[(index + index // 20) % 3]
+    if followup:
+        count = (4, 8, 4, 8, 4, 16, 8, 4, 8, 16)[(index % 20 - 10 + index // 20) % 10]
     direction = rng.randrange(count)
     options = list(DIRECTIONS[:: 16 // count])
     angle = (direction + rng.uniform(-0.26, 0.26)) * math.tau / count
@@ -122,6 +129,13 @@ def render(rng: random.Random, index: int) -> tuple[Image.Image, str, str, list[
     )
     tip = (x + radius * 0.82 * math.cos(angle), y + radius * 0.82 * math.sin(angle))
     draw.line((x, y, *tip), fill="#f2cc5b", width=max(2, int(radius * 0.1)))
+    if followup:
+        shaft = (x + radius * 0.54 * math.cos(angle), y + radius * 0.54 * math.sin(angle))
+        spread = radius * 0.14
+        dx, dy = math.sin(angle) * spread, math.cos(angle) * spread
+        draw.polygon(
+            (tip, (shaft[0] + dx, shaft[1] - dy), (shaft[0] - dx, shaft[1] + dy)), fill="#f2cc5b"
+        )
     draw.ellipse((x - 3, y - 3, x + 3, y + 3), fill="#d0d6d8")
     rng.shuffle(options)
     target = options.index(DIRECTIONS[target * (16 // count)])
@@ -134,8 +148,10 @@ def render(rng: random.Random, index: int) -> tuple[Image.Image, str, str, list[
     )
 
 
-def build_split(root: Path, split: str) -> dict[str, object]:
-    seed, count = SPLITS[split]
+def build_split(root: Path, split: str, *, followup: bool = False) -> dict[str, object]:
+    if followup and split != "pilot":
+        raise ValueError("the follow-up candidate supports only independent pilot generation")
+    seed, count = (28669, 500) if followup else SPLITS[split]
     rng = random.Random(seed)
     image_dir = root / "images" / split
     image_dir.mkdir(parents=True, exist_ok=True)
@@ -144,8 +160,9 @@ def build_split(root: Path, split: str) -> dict[str, object]:
     records = root / f"{split}.jsonl"
     with records.open("w", encoding="utf-8", newline="\n") as out:
         for index in range(count):
-            image, primitive, question, options, target = render(rng, index)
-            sample_id = f"mm-v1-{split}-{index:04d}"
+            image, primitive, question, options, target = render(rng, index, followup=followup)
+            edition = "followup" if followup else "v1"
+            sample_id = f"mm-{edition}-{split}-{index:04d}"
             suffix = ".jpg" if (index // 20 + index) % 2 == 0 else ".png"
             path = image_dir / (sample_id + suffix)
             encoding = "JPEG" if suffix == ".jpg" else "PNG"
@@ -171,7 +188,7 @@ def build_split(root: Path, split: str) -> dict[str, object]:
                 image_width=image.width,
                 image_height=image.height,
                 image_format=encoding,
-                source_name="procedural-panels-v1",
+                source_name=f"procedural-panels-{edition}",
                 source_license="CC0-1.0",
             )
             out.write(json.dumps(sample, sort_keys=True) + "\n")
@@ -188,7 +205,20 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("benchmarks/data"))
     parser.add_argument("--pilot", action="store_true", help="generate only the independent pilot")
+    parser.add_argument("--followup", action="store_true", help="generate the separate B0 pilot")
     args = parser.parse_args()
+    if args.followup:
+        root = args.output / "followup"
+        manifest = {
+            "dataset": "basal-mm-followup",
+            "status": "draft",
+            "splits": {"pilot": build_split(root, "pilot", followup=True)},
+        }
+        (root / "pilot.manifest.json").write_text(
+            json.dumps(manifest, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        return
     names = ("pilot",) if args.pilot else ("cal_fit", "val_eval")
     splits = {name: build_split(args.output, name) for name in names}
     manifest = {"dataset": "basal-mm-v1", "status": "draft", "splits": splits}

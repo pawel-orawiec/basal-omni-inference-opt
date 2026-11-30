@@ -13,6 +13,7 @@ def test_draft_manifests_and_split_isolation(tmp_path: Path) -> None:
     command = [sys.executable, str(BUILDER), "--output", str(tmp_path)]
     subprocess.run(command, check=True)
     subprocess.run([*command, "--pilot"], check=True)
+    subprocess.run([*command, "--followup"], check=True)
     draft = json.loads((tmp_path / "basal-mm-v1.draft.json").read_bytes())
     pilot = json.loads((tmp_path / "pilot.manifest.json").read_bytes())
     assert draft["status"] == pilot["status"] == "draft"
@@ -22,9 +23,16 @@ def test_draft_manifests_and_split_isolation(tmp_path: Path) -> None:
     seen: dict[str, set[str]] = {
         key: set() for key in ("sample_id", "source_group_id", "image_sha256", "perceptual")
     }
-    for name, count in (("cal_fit", 500), ("val_eval", 800), ("pilot", 100)):
-        manifest = (pilot if name == "pilot" else draft)["splits"][name]
-        records = (tmp_path / f"{name}.jsonl").read_bytes()
+    followup = tmp_path / "followup"
+    new_pilot = json.loads((followup / "pilot.manifest.json").read_bytes())
+    for name, count, root, dataset in (
+        ("cal_fit", 500, tmp_path, draft),
+        ("val_eval", 800, tmp_path, draft),
+        ("pilot", 100, tmp_path, pilot),
+        ("pilot", 500, followup, new_pilot),
+    ):
+        manifest = dataset["splits"][name]
+        records = (root / f"{name}.jsonl").read_bytes()
         assert hashlib.sha256(records).hexdigest() == manifest["records_sha256"]
         assert manifest["count"] == count
         assert manifest["decision_types"] == {
@@ -40,7 +48,7 @@ def test_draft_manifests_and_split_isolation(tmp_path: Path) -> None:
             assert row["split"] == name
             assert 0 <= row["ground_truth_index"] < len(row["options"])
             relative = row["image_relpath"]
-            path = tmp_path / relative
+            path = root / relative
             assert hashlib.sha256(path.read_bytes()).hexdigest() == row["image_sha256"]
             assert manifest["images"][relative] == row["image_sha256"]
             with Image.open(path) as image:
