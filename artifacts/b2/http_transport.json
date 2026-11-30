@@ -1,0 +1,43 @@
+{
+  "gate": "B2",
+  "probe": "http_transport",
+  "platform": "rtx3090_server",
+  "git_commit": "58dfdf3023101c04b28635b9708eae6ee9d9c3fa",
+  "timestamp_utc": "2026-11-30T22:31:42.796968+00:00",
+  "cpu": "x86_64",
+  "kernel": "7.0.0-44-generic",
+  "hold_ms": 100.0,
+  "body_bytes": 8255,
+  "warmup_requests": 32,
+  "timed_requests": 224,
+  "concurrency": 1,
+  "software": {
+    "python": "3.12.3",
+    "httpx": "0.29.0",
+    "httpcore": "1.0.9",
+    "uvicorn": "0.55.0",
+    "httptools": "0.9.0",
+    "starlette": "1.10.0"
+  },
+  "command": "/data/basal-omni-inference-opt/venv/bin/python profiling/probe_http_transport.py --output artifacts/b2/http_transport.json",
+  "results": {
+    "harness_proto_0": {
+      "accepted_socket_tcp_nodelay": [
+        0
+      ],
+      "p50_ms": 142.6675035036169,
+      "p95_ms": 143.2194642991817,
+      "p99_ms": 143.34626853051304,
+      "p50_above_hold_ms": 42.6675035036169
+    },
+    "ipproto_tcp": {
+      "accepted_socket_tcp_nodelay": [
+        1
+      ],
+      "p50_ms": 101.91310150185018,
+      "p95_ms": 102.1614839504764,
+      "p99_ms": 102.34887658087246,
+      "p50_above_hold_ms": 1.9131015018501785
+    }
+  }
+}
