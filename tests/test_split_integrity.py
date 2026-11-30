@@ -14,6 +14,7 @@ def test_draft_manifests_and_split_isolation(tmp_path: Path) -> None:
     subprocess.run(command, check=True)
     subprocess.run([*command, "--pilot"], check=True)
     subprocess.run([*command, "--followup"], check=True)
+    subprocess.run([*command, "--v2"], check=True)
     draft = json.loads((tmp_path / "basal-mm-v1.draft.json").read_bytes())
     pilot = json.loads((tmp_path / "pilot.manifest.json").read_bytes())
     assert draft["status"] == pilot["status"] == "draft"
@@ -25,11 +26,17 @@ def test_draft_manifests_and_split_isolation(tmp_path: Path) -> None:
     }
     followup = tmp_path / "followup"
     new_pilot = json.loads((followup / "pilot.manifest.json").read_bytes())
+    v2_root = tmp_path / "v2"
+    v2 = json.loads((v2_root / "basal-mm-v2.draft.json").read_bytes())
+    v2_lock = json.loads((BUILDER.parents[1] / "frozen/basal-mm-v2.lock.json").read_bytes())
+    assert v2_lock == {**v2, "status": "frozen"}
     for name, count, root, dataset in (
         ("cal_fit", 500, tmp_path, draft),
         ("val_eval", 800, tmp_path, draft),
         ("pilot", 100, tmp_path, pilot),
         ("pilot", 500, followup, new_pilot),
+        ("cal_fit", 500, v2_root, v2),
+        ("val_eval", 800, v2_root, v2),
     ):
         manifest = dataset["splits"][name]
         records = (root / f"{name}.jsonl").read_bytes()

@@ -12,12 +12,11 @@ from typing import Any
 from unittest.mock import patch
 
 import numpy as np
-from basal import engine, server
+from basal import server
 from build_dataset import sha256
 from run_bf16 import (
-    ARTIFACTS,
-    BUILD,
-    LOCK,
+    BenchmarkPaths,
+    benchmark_paths,
     header,
     localhost,
     measure_http,
@@ -37,12 +36,12 @@ from basal_opt.runners.base import DecisionSample as Sample
 async def assess(
     srv: Any,
     client: Any,
-    root: Path,
+    paths: BenchmarkPaths,
     rows: list[Sample],
     cal: StockCalibration,
     provenance: dict[str, Any],
 ) -> None:
-    baseline = json.loads((ARTIFACTS / "baseline_eval.json").read_text())
+    baseline = json.loads((paths.artifacts / "baseline_eval.json").read_text())
     if baseline["dataset"] != provenance["dataset"] or baseline["model"] != provenance["model"]:
         raise ValueError("eager reference has a different checkpoint or dataset")
     golden = baseline["golden_logits"]["val_eval"]
@@ -73,7 +72,7 @@ async def assess(
     reference, candidate = [], []
     with patch.object(srv.backend.llm, "generate", observe):
         for i, row in enumerate(rows):
-            body, _ = request_for(row, root)
+            body, _ = request_for(row, paths.production)
             await served(client, body)
             (scores,) = generated
             generated.clear()
@@ -96,8 +95,8 @@ async def assess(
             if (i + 1) % 100 == 0:
                 print(f"vLLM val_eval: {i + 1}/{len(rows)}", flush=True)
 
-    BUILD.mkdir(parents=True, exist_ok=True)
-    archive = BUILD / "vllm_bf16_val_eval_option_logprobs.npz"
+    paths.build.mkdir(parents=True, exist_ok=True)
+    archive = paths.build / "vllm_bf16_val_eval_option_logprobs.npz"
     np.savez_compressed(
         archive,
         sample_ids=[row["sample_id"] for row in rows],
@@ -114,7 +113,7 @@ async def assess(
         comparison.pop(unavailable)
     results = stratified_quality(candidate, thresholds)
     save_json(
-        ARTIFACTS / "baseline_vllm_eval.json",
+        paths.artifacts / "baseline_vllm_eval.json",
         {
             **provenance,
             "concurrency": 1,
@@ -131,12 +130,13 @@ async def assess(
 
 
 def comparison_intervals(
+    paths: BenchmarkPaths,
     rows: Sequence[Sample],
     calibration: StockCalibration,
     provenance: dict[str, Any],
 ) -> None:
-    eager = json.loads((ARTIFACTS / "baseline_eval.json").read_text())
-    vllm = json.loads((ARTIFACTS / "baseline_vllm_eval.json").read_text())
+    eager = json.loads((paths.artifacts / "baseline_eval.json").read_text())
+    vllm = json.loads((paths.artifacts / "baseline_vllm_eval.json").read_text())
     for record in (eager, vllm):
         if record["dataset"] != provenance["dataset"] or record["model"] != provenance["model"]:
             raise ValueError("comparison requires the same frozen dataset and checkpoint")
@@ -196,7 +196,7 @@ def comparison_intervals(
         return values
 
     save_json(
-        ARTIFACTS / "baseline_vllm_comparison.json",
+        paths.artifacts / "baseline_vllm_comparison.json",
         {
             **provenance,
             "concurrency": 1,
@@ -214,13 +214,14 @@ def comparison_intervals(
 async def run(args: argparse.Namespace) -> None:
     if package("vllm") != "0.31.0":
         raise RuntimeError("this probe requires vLLM 0.31.0")
-    provenance = header(args.model)
+    paths = benchmark_paths(args.data, args.dataset)
+    provenance = header(args.model, paths.lock)
     provenance.update(vllm_gpu_memory_fraction=0.90, vllm_max_model_length=1024)
     if args.bootstrap_only:
-        frozen = json.loads(LOCK.read_text())["splits"]["val_eval"]
-        rows = read_split(args.data, "val_eval", frozen)
+        frozen = json.loads(paths.lock.read_text())["splits"]["val_eval"]
+        rows = read_split(paths.production, "val_eval", frozen)
         calibration = StockCalibration.load(args.model / "CALIBRATION.json")
-        comparison_intervals(rows, calibration, provenance)
+        comparison_intervals(paths, rows, calibration, provenance)
         return
     flags = server.parser().parse_args(
         [
@@ -244,52 +245,56 @@ async def run(args: argparse.Namespace) -> None:
             "1024",
         ]
     )
-    original_args = engine.vllm_args
+    from vllm import LLM
 
-    def arguments(*positional: Any, **keyword: Any) -> tuple[dict[str, Any], dict[str, str]]:
-        original_options, env = original_args(*positional, **keyword)
-        if "worker_extension_cls" in original_options:
+    original_init = LLM.__init__
+
+    def initialize(instance: Any, *positional: Any, **keyword: Any) -> None:
+        if "worker_extension_cls" in keyword:
             raise RuntimeError("worker instrumentation would replace a model extension")
-        options = {
-            **original_options,
-            "worker_extension_cls": "basal_opt.runners.vllm_metrics.WorkerMetrics",
-        }
-        return options, env
+        original_init(
+            instance,
+            *positional,
+            **keyword,
+            worker_extension_cls="basal_opt.runners.vllm_metrics.WorkerMetrics",
+        )
 
-    with patch.object(engine, "vllm_args", arguments):
+    # Install the extension at the engine boundary, after Basal selects the model's media path.
+    with patch.object(LLM, "__init__", initialize):
         srv = server.Server(flags)
     async with localhost(srv, flags) as client:
         if args.smoke:
-            pilot = json.loads((args.data / "pilot.manifest.json").read_text())["splits"]["pilot"]
-            rows = read_split(args.data, "pilot", pilot)[:20]
+            pilot = json.loads((paths.pilot / "pilot.manifest.json").read_text())["splits"]["pilot"]
+            rows = read_split(paths.pilot, "pilot", pilot)[:20]
             for row in rows:
-                body, keys = request_for(row, args.data)
+                body, keys = request_for(row, paths.pilot)
                 result = await served(client, body)
                 if result["probabilities"].keys() != set(keys):
                     raise RuntimeError(f"wrong option keys on {row['sample_id']}")
             print(f"vLLM served {len(rows)} multimodal pilot decisions", flush=True)
             return
 
-        frozen = json.loads(LOCK.read_text())["splits"]["val_eval"]
-        rows = read_split(args.data, "val_eval", frozen)
+        frozen = json.loads(paths.lock.read_text())["splits"]["val_eval"]
+        rows = read_split(paths.production, "val_eval", frozen)
         if not args.timing_only:
             calibration = StockCalibration.load(args.model / "CALIBRATION.json")
-            await assess(srv, client, args.data, rows, calibration, provenance)
+            await assess(srv, client, paths, rows, calibration, provenance)
         rpc = srv.backend.llm.collective_rpc
         timing = await measure_http(
             client,
-            args.data,
+            paths.production,
             rows,
             lambda: set(rpc("reset_benchmark_gpu_memory")),
             lambda: sum(rpc("peak_benchmark_gpu_memory")),
         )
-        save_json(ARTIFACTS / "baseline_vllm_timing.json", {**provenance, **timing})
+        save_json(paths.artifacts / "baseline_vllm_timing.json", {**provenance, **timing})
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--data", type=Path, default=Path("benchmarks/data"))
+    parser.add_argument("--dataset", choices=("v1", "v2"), default="v1")
     phase = parser.add_mutually_exclusive_group()
     phase.add_argument("--smoke", action="store_true")
     phase.add_argument("--bootstrap-only", action="store_true")

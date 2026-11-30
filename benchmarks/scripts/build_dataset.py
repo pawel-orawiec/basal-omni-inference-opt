@@ -16,6 +16,7 @@ from basal_opt.runners.base import DecisionSample as Sample
 
 RESOLUTIONS = ((224, 224), (384, 384), (512, 384), (768, 512), (1024, 768), (1280, 720))
 SPLITS = {"pilot": (27583, 100), "cal_fit": (91417, 500), "val_eval": (58631, 800)}
+V2_SPLITS = {"cal_fit": (274871, 500), "val_eval": (628793, 800)}
 DIRECTIONS = (
     "right",
     "right and slightly down",
@@ -131,10 +132,15 @@ def render(
     )
 
 
-def build_split(root: Path, split: str, *, followup: bool = False) -> dict[str, object]:
-    if followup and split != "pilot":
-        raise ValueError("the follow-up candidate supports only independent pilot generation")
-    seed, count = (28669, 500) if followup else SPLITS[split]
+def build_split(
+    root: Path,
+    split: str,
+    *,
+    edition: str = "v1",
+) -> dict[str, object]:
+    editions = {"v1": SPLITS, "followup": {"pilot": (28669, 500)}, "v2": V2_SPLITS}
+    seed, count = editions[edition][split]
+    followup = edition != "v1"
     rng = random.Random(seed)
     image_dir = root / "images" / split
     image_dir.mkdir(parents=True, exist_ok=True)
@@ -144,7 +150,6 @@ def build_split(root: Path, split: str, *, followup: bool = False) -> dict[str, 
     with records.open("w", encoding="utf-8", newline="\n") as out:
         for index in range(count):
             image, primitive, question, options, target = render(rng, index, followup=followup)
-            edition = "followup" if followup else "v1"
             sample_id = f"mm-{edition}-{split}-{index:04d}"
             suffix = ".jpg" if (index // 20 + index) % 2 == 0 else ".png"
             path = image_dir / (sample_id + suffix)
@@ -187,26 +192,31 @@ def build_split(root: Path, split: str, *, followup: bool = False) -> dict[str, 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("benchmarks/data"))
-    parser.add_argument("--pilot", action="store_true", help="generate only the independent pilot")
-    parser.add_argument("--followup", action="store_true", help="generate the separate B0 pilot")
+    edition = parser.add_mutually_exclusive_group()
+    edition.add_argument("--pilot", action="store_true", help="generate only the original pilot")
+    edition.add_argument("--followup", action="store_true", help="generate the 500-sample B0 pilot")
+    edition.add_argument("--v2", action="store_true", help="generate v2 production splits")
     args = parser.parse_args()
     if args.followup:
         root = args.output / "followup"
         manifest = {
             "dataset": "basal-mm-followup",
             "status": "draft",
-            "splits": {"pilot": build_split(root, "pilot", followup=True)},
+            "splits": {"pilot": build_split(root, "pilot", edition="followup")},
         }
         (root / "pilot.manifest.json").write_text(
             json.dumps(manifest, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
         return
+    edition_name = "v2" if args.v2 else "v1"
+    root = args.output / "v2" if args.v2 else args.output
     names = ("pilot",) if args.pilot else ("cal_fit", "val_eval")
-    splits = {name: build_split(args.output, name) for name in names}
-    manifest = {"dataset": "basal-mm-v1", "status": "draft", "splits": splits}
-    filename = "pilot.manifest.json" if args.pilot else "basal-mm-v1.draft.json"
-    (args.output / filename).write_text(
+    splits = {name: build_split(root, name, edition=edition_name) for name in names}
+    dataset = f"basal-mm-{edition_name}"
+    manifest = {"dataset": dataset, "status": "draft", "splits": splits}
+    filename = "pilot.manifest.json" if args.pilot else f"{dataset}.draft.json"
+    (root / filename).write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
 

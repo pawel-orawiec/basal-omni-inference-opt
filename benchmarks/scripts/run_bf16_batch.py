@@ -15,8 +15,7 @@ import numpy as np
 import torch
 from basal import server
 from run_bf16 import (
-    ARTIFACTS,
-    LOCK,
+    benchmark_paths,
     capture,
     direct,
     header,
@@ -105,12 +104,13 @@ def synchronized(srv: Any, data: Sequence[Body]) -> None:
     torch.cuda.synchronize()
 
 
-def run(model: Path, root: Path) -> None:
-    provenance = header(model)
-    frozen = json.loads(LOCK.read_text())
-    rows = read_split(root, "val_eval", frozen["splits"]["val_eval"])
-    pilot = json.loads((root / "pilot.manifest.json").read_text())["splits"]["pilot"]
-    pilot_rows = read_split(root, "pilot", pilot)
+def run(model: Path, root: Path, dataset: str) -> None:
+    paths = benchmark_paths(root, dataset)
+    provenance = header(model, paths.lock)
+    frozen = json.loads(paths.lock.read_text())
+    rows = read_split(paths.production, "val_eval", frozen["splits"]["val_eval"])
+    pilot = json.loads((paths.pilot / "pilot.manifest.json").read_text())["splits"]["pilot"]
+    pilot_rows = read_split(paths.pilot, "pilot", pilot)
     flags = server.parser().parse_args(
         [
             "--model",
@@ -130,7 +130,7 @@ def run(model: Path, root: Path) -> None:
         ]
     )
     srv = server.Server(flags)
-    reference_inputs = [request_for(row, root)[0] for row in pilot_rows[:32]]
+    reference_inputs = [request_for(row, paths.pilot)[0] for row in pilot_rows[:32]]
     reference = []
     for body in reference_inputs:
         with capture(srv) as output:
@@ -138,7 +138,7 @@ def run(model: Path, root: Path) -> None:
         reference.extend(output.logits)
 
     random.Random(42).shuffle(rows)
-    bodies = [request_for(row, root)[0] for row in rows]
+    bodies = [request_for(row, paths.production)[0] for row in rows]
     results: list[dict[str, Any]] = []
     for batch_size in (1, 8, 32):
         result: dict[str, Any] = {"concurrency": 1, "batch_size": batch_size}
@@ -187,7 +187,7 @@ def run(model: Path, root: Path) -> None:
             result.update(status="out_of_memory", error=str(error))
         print(result, flush=True)
     save_json(
-        ARTIFACTS / "baseline_direct_batches.json",
+        paths.artifacts / "baseline_direct_batches.json",
         {
             **provenance,
             "direct_eager": results,
@@ -202,8 +202,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--data", type=Path, default=Path("benchmarks/data"))
+    parser.add_argument("--dataset", choices=("v1", "v2"), default="v1")
     args = parser.parse_args()
-    run(args.model, args.data)
+    run(args.model, args.data, args.dataset)
 
 
 if __name__ == "__main__":

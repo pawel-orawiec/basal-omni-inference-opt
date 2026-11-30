@@ -11,3 +11,10 @@ Use the same pinned eager endpoint, one option order, BF16 and the same default 
 ## Decision log
 
 - 2026-11-30 decision: Create a separately seeded 500-sample candidate pilot and a confidence-interval preflight after the frozen v1 miss (reduce uncertainty before a successor freeze without using the held-out dataset to select generator settings).
+
+## Successor production split
+
+The candidate pilot passed with 387/500 correct (77.4%; 95% Wilson CI 73.53%–80.85%). Freeze `basal-mm-v2` using the same candidate renderer and task mix with seed 274871 for 500 calibration decisions and seed 628793 for 800 held-out decisions. Keep the independent pilot at seed 28669. Check overlap across all three v2 inputs and all v1 inputs before evaluating. Require the original held-out Top-1 eligibility band, minimum error count, parity checks and measurement protocol. Store v2 artifacts separately, with their own lockfile hash.
+
+- 2026-11-30 finding: The RTX 3090 follow-up pilot cleared preflight at 77.4% (387/500, Wilson lower bound 73.53% and upper bound 80.85%). Results were 98/100 for 4-way, 78/100 for 8-way, 33/50 for 16-way, 72/100 for score and 106/150 for yes/no.
+- 2026-11-30 decision: Freeze a successor with independently seeded v2 calibration and held-out splits before scoring them (the follow-up pilot passed, and v1 is preserved with its missed status).

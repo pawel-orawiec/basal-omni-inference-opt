@@ -18,3 +18,12 @@ uv run python benchmarks/scripts/build_dataset.py
 ```
 
 The builder writes manifests and assets under `benchmarks/data/`. The independent RTX 3090 BF16 pilot scored 71/100. The production manifests are frozen in [basal-mm-v1.lock.json](frozen/basal-mm-v1.lock.json) and are verified against regeneration in the integrity test.
+
+## Successor edition
+
+The follow-up pilot and v2 production images use the same revised procedural renderer, with a more visible pointer, larger scratch and lights, and a 40/40/20 mix of 4-, 8-, and 16-way choice samples. The independent pilot at seed 28669 scored 77.4% on the pinned eager BF16 endpoint. Freeze `cal_fit` at seed 274871 and `val_eval` at seed 628793. They retain 500 and 800 samples respectively. The integrity test checks both revisions and both pilot sets together. [v2 lockfile](frozen/basal-mm-v2.lock.json)
+
+```bash
+uv run python benchmarks/scripts/build_dataset.py --followup
+uv run python benchmarks/scripts/build_dataset.py --v2
+```

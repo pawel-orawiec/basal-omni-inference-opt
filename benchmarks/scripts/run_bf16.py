@@ -51,6 +51,27 @@ ARTIFACTS = Path("artifacts/b0")
 BUILD = Path("build/b0")
 
 
+@dataclass(frozen=True)
+class BenchmarkPaths:
+    production: Path
+    pilot: Path
+    lock: Path
+    artifacts: Path
+    build: Path
+
+
+def benchmark_paths(base: Path, dataset: str) -> BenchmarkPaths:
+    if dataset == "v1":
+        return BenchmarkPaths(base, base, LOCK, ARTIFACTS, BUILD)
+    return BenchmarkPaths(
+        base / "v2",
+        base / "followup",
+        LOCK.with_name("basal-mm-v2.lock.json"),
+        ARTIFACTS / "v2",
+        BUILD / "v2",
+    )
+
+
 @dataclass
 class Capture:
     logits: list[tuple[float, ...]]
@@ -238,7 +259,7 @@ def save_json(path: Path, data: dict[str, Any]) -> None:
 async def evaluate(
     srv: Any,
     client: Any,
-    root: Path,
+    paths: BenchmarkPaths,
     model: Path,
     provenance: dict[str, Any],
     splits: Any,
@@ -246,7 +267,7 @@ async def evaluate(
     cal = StockCalibration.load(model / "CALIBRATION.json")
     parity = {"samples": 0, "max_abs_centered_logit_error": 0.0, "max_probability_error": 0.0}
     for row in splits["pilot"][:20]:
-        body, keys = request_for(row, root)
+        body, keys = request_for(row, paths.pilot)
         with capture(srv, fingerprint=True) as direct_output:
             probabilities = direct(srv, body)
         with capture(srv, fingerprint=True) as served_output:
@@ -273,9 +294,9 @@ async def evaluate(
             raise RuntimeError(f"direct/served logit parity failed on {row['sample_id']}")
     print(f"Direct vs HTTP parity: {parity}", flush=True)
 
-    runner: DecisionRunner = BasalDirectRunner(srv, root)
-    paths: dict[str, Any] = {}
-    BUILD.mkdir(parents=True, exist_ok=True)
+    runner: DecisionRunner = BasalDirectRunner(srv, paths.production)
+    archives: dict[str, Any] = {}
+    paths.build.mkdir(parents=True, exist_ok=True)
     for split in ("cal_fit", "val_eval"):
         rows = splits[split]
         decisions, option_ids = [], []
@@ -296,7 +317,7 @@ async def evaluate(
             if (index + 1) % 100 == 0:
                 print(f"{split}: {index + 1}/{len(rows)}", flush=True)
         counts = np.asarray([len(row.options) for row in decisions], dtype=np.int32)
-        path = BUILD / f"bf16_{split}_logits.npz"
+        path = paths.build / f"bf16_{split}_logits.npz"
         temporary = path.with_suffix(".tmp.npz")
         np.savez_compressed(
             temporary,
@@ -310,7 +331,7 @@ async def evaluate(
             ),
         )
         temporary.replace(path)
-        paths[split] = {"path": str(path), "sha256": sha256(path), "samples": len(rows)}
+        archives[split] = {"path": str(path), "sha256": sha256(path), "samples": len(rows)}
     thresholds = cal.triage_thresholds({row.decision_type for row in decisions})
     strata = stratified_quality(decisions, thresholds)
     confidence_intervals = bootstrap(
@@ -320,13 +341,13 @@ async def evaluate(
     errors = len(decisions) - round(overall.accuracy * len(decisions))
     informative = 0.70 <= overall.accuracy <= 0.93 and errors >= 50
     save_json(
-        ARTIFACTS / "baseline_eval.json",
+        paths.artifacts / "baseline_eval.json",
         {
             **provenance,
             "concurrency": 1,
             "batch_size": 1,
             "direct_http_parity": parity,
-            "golden_logits": paths,
+            "golden_logits": archives,
             "val_eval": {key: asdict(value) for key, value in strata.items()},
             "overall_bootstrap_95_ci": confidence_intervals,
             "val_eval_errors": errors,
@@ -388,7 +409,7 @@ def peak_vram(pids: set[int] | None = None) -> Iterator[list[int]]:
 async def http_timing(
     srv: Any,
     client: Any,
-    root: Path,
+    paths: BenchmarkPaths,
     rows: list[Sample],
     provenance: dict[str, Any],
 ) -> None:
@@ -406,10 +427,12 @@ async def http_timing(
         return {os.getpid()}
 
     with patch.object(srv.backend, "run_media", synchronized):
-        result = await measure_http(client, root, rows, reset, torch.cuda.max_memory_allocated)
+        result = await measure_http(
+            client, paths.production, rows, reset, torch.cuda.max_memory_allocated
+        )
     cases = result.pop("cases")
     save_json(
-        ARTIFACTS / "baseline_timing.json",
+        paths.artifacts / "baseline_timing.json",
         {
             **provenance,
             **result,
@@ -483,7 +506,7 @@ def package(name: str) -> str | None:
         return None
 
 
-def header(model: Path) -> dict[str, Any]:
+def header(model: Path, lockfile: Path = LOCK) -> dict[str, Any]:
     require_platform_architecture("rtx3090_server")
     if torch.cuda.device_count() != 1:
         raise RuntimeError("expose exactly one RTX 3090 for this benchmark")
@@ -545,12 +568,15 @@ def header(model: Path) -> dict[str, Any]:
             "dtype": "bfloat16",
             "weights_sha256": WEIGHTS_SHA,
         },
-        "dataset": {"name": "basal-mm-v1", "lockfile_sha256": sha256(LOCK)},
+        "dataset": {
+            "name": json.loads(lockfile.read_text())["dataset"],
+            "lockfile_sha256": sha256(lockfile),
+        },
         "command": join([sys.executable, *sys.argv]),
     }
 
 
-def write_inventory(model: Path, provenance: dict[str, Any]) -> None:
+def write_inventory(model: Path, provenance: dict[str, Any], artifacts: Path) -> None:
     weights = model / "model.safetensors"
     with weights.open("rb") as stream:
         (header_size,) = struct.unpack("<Q", stream.read(8))
@@ -575,7 +601,7 @@ def write_inventory(model: Path, provenance: dict[str, Any]) -> None:
     config = json.loads((model / "config.json").read_text())
     processor = json.loads((model / "processor_config.json").read_text())["image_processor"]
     save_json(
-        ARTIFACTS / "model_inventory.json",
+        artifacts / "model_inventory.json",
         {
             **provenance,
             "concurrency": None,
@@ -592,14 +618,17 @@ def write_inventory(model: Path, provenance: dict[str, Any]) -> None:
 
 
 async def run(args: argparse.Namespace) -> None:
-    provenance = header(args.model)
+    paths = benchmark_paths(args.data, args.dataset)
+    provenance = header(args.model, paths.lock)
     if args.phase == "inventory":
-        write_inventory(args.model, provenance)
+        write_inventory(args.model, provenance, paths.artifacts)
         return
-    frozen = json.loads(LOCK.read_text())
-    pilot = json.loads((args.data / "pilot.manifest.json").read_text())
-    locks = {**frozen["splits"], **pilot["splits"]}
-    splits = {name: read_split(args.data, name, lock) for name, lock in locks.items()}
+    frozen = json.loads(paths.lock.read_text())
+    pilot = json.loads((paths.pilot / "pilot.manifest.json").read_text())
+    splits = {
+        name: read_split(paths.production, name, lock) for name, lock in frozen["splits"].items()
+    }
+    splits["pilot"] = read_split(paths.pilot, "pilot", pilot["splits"]["pilot"])
     flags = server.parser().parse_args(
         [
             "--model",
@@ -623,15 +652,16 @@ async def run(args: argparse.Namespace) -> None:
     srv = server.Server(flags)
     async with localhost(srv, flags) as client:
         if args.phase in ("eval", "all"):
-            await evaluate(srv, client, args.data, args.model, provenance, splits)
+            await evaluate(srv, client, paths, args.model, provenance, splits)
         if args.phase in ("timing", "all"):
-            await http_timing(srv, client, args.data, splits["val_eval"], provenance)
+            await http_timing(srv, client, paths, splits["val_eval"], provenance)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--data", type=Path, default=Path("benchmarks/data"))
+    parser.add_argument("--dataset", choices=("v1", "v2"), default="v1")
     parser.add_argument("--phase", choices=("all", "eval", "timing", "inventory"), default="all")
     asyncio.run(run(parser.parse_args()))
 
