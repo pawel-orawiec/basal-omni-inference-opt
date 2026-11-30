@@ -41,9 +41,12 @@ def main() -> None:
     parser.add_argument("output", type=Path)
     parser.add_argument("--model", required=True, type=Path)
     parser.add_argument("--data", default=Path("benchmarks/data/v2"), type=Path)
+    parser.add_argument(
+        "--reference", default=REFERENCE, type=Path, help="B = 1 reference evaluation JSON"
+    )
     args = parser.parse_args()
 
-    reference = json.loads(REFERENCE.read_text())
+    reference = json.loads(args.reference.read_text())
     candidate = json.loads(args.candidate.read_text())
     for key in ("dataset", "model"):
         if reference[key] != candidate[key]:
@@ -100,8 +103,8 @@ def main() -> None:
         {
             **{key: candidate[key] for key in ("platform", "hardware", "software", "model")},
             "gate": "B2",
-            "comparison": "candidate vs B0 eager BF16 golden logits, val_eval, B = 1",
-            "reference_eval": str(REFERENCE),
+            "comparison": "candidate vs a B = 1 reference's golden logits, val_eval",
+            "reference_eval": str(args.reference),
             "reference_git_commit": reference["git_commit"],
             "reference_logits_sha256": reference["golden_logits"]["val_eval"]["sha256"],
             "candidate_eval": str(args.candidate),
