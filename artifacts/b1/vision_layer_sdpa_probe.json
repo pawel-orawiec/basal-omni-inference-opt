@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "gate": "B1",
+  "platform": "rtx3090_server",
+  "git_commit": "36c2e7c09af58cabad24b8ef39fcd985cef4a1e8",
+  "timestamp_utc": "2026-11-30T15:52:43.403795+00:00",
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "compute_capability": "8.6",
+    "vram_total_mb": 24576,
+    "driver_version": "580.178.04",
+    "cuda_version": "12.8",
+    "power_mode": null,
+    "gpu_power_limit_w": 420.0
+  },
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.17.0",
+    "vllm": null,
+    "tensorrt": null,
+    "basal_version": "2.8.1",
+    "basal_commit": "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
+  },
+  "model": {
+    "repo_id": "Remek/basal-omni-1.0-mini",
+    "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+    "license": "Apache-2.0",
+    "dtype": "bfloat16",
+    "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+  },
+  "dataset": {
+    "name": "basal-mm-v2",
+    "lockfile_sha256": "081065f8bed8ab872757c842874f773640e6f180669db48cd4e10a0400848fb0"
+  },
+  "command": "/data/basal-omni-inference-opt/venv/bin/python profiling/probe_vision_layer_sdpa.py --model /data/basal-omni-inference-opt/model",
+  "probe": "vision_layer_sdpa",
+  "split": "cal_fit",
+  "sample_id": "mm-v2-cal_fit-0000",
+  "layer": 0,
+  "query_shape": [
+    1,
+    12,
+    2520,
+    64
+  ],
+  "input_dtype": "torch.bfloat16",
+  "masked_keys": 216,
+  "fully_masked_query_rows": 0,
+  "error_vs_float64": {
+    "math_bf16_inputs_fp32_upcast": {
+      "max_abs": 0.015619846725853925,
+      "mean_abs": 0.0008767269306240085
+    },
+    "efficient_fp32": {
+      "max_abs": 8.468952874096658e-06,
+      "mean_abs": 2.1576089891761098e-07
+    },
+    "efficient_fp32_rounded_to_bf16": {
+      "max_abs": 0.015619846725853925,
+      "mean_abs": 0.0008767268872628587
+    },
+    "efficient_bf16": {
+      "max_abs": 0.019296361309725008,
+      "mean_abs": 0.0008789458941653194
+    },
+    "float64_rounded_to_bf16_floor": {
+      "max_abs": 0.015619846725853925,
+      "mean_abs": 0.0008767268775062143
+    }
+  },
+  "math_vs_efficient_fp32_rounded_differing_fraction": 7.957175694173202e-05
+}

@@ -1,0 +1,202 @@
+{
+  "schema_version": "1.0",
+  "gate": "B1",
+  "platform": "rtx3090_server",
+  "git_commit": "74c536fd44fc5b565e8b7ce82301e70225afe863",
+  "timestamp_utc": "2026-11-30T15:48:19.733280+00:00",
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "compute_capability": "8.6",
+    "vram_total_mb": 24576,
+    "driver_version": "580.178.04",
+    "cuda_version": "12.8",
+    "power_mode": null,
+    "gpu_power_limit_w": 420.0
+  },
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.17.0",
+    "vllm": null,
+    "tensorrt": null,
+    "basal_version": "2.8.1",
+    "basal_commit": "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
+  },
+  "model": {
+    "repo_id": "Remek/basal-omni-1.0-mini",
+    "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+    "license": "Apache-2.0",
+    "dtype": "bfloat16",
+    "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+  },
+  "dataset": {
+    "name": "basal-mm-v2",
+    "lockfile_sha256": "081065f8bed8ab872757c842874f773640e6f180669db48cd4e10a0400848fb0"
+  },
+  "command": "/data/basal-omni-inference-opt/venv/bin/python profiling/probe_vision_sdpa.py --model /data/basal-omni-inference-opt/model",
+  "probe": "vision_sdpa",
+  "split": "cal_fit",
+  "sample_ids": [
+    "mm-v2-cal_fit-0000",
+    "mm-v2-cal_fit-0001",
+    "mm-v2-cal_fit-0002",
+    "mm-v2-cal_fit-0003",
+    "mm-v2-cal_fit-0004",
+    "mm-v2-cal_fit-0005",
+    "mm-v2-cal_fit-0006",
+    "mm-v2-cal_fit-0007",
+    "mm-v2-cal_fit-0008",
+    "mm-v2-cal_fit-0009",
+    "mm-v2-cal_fit-0010",
+    "mm-v2-cal_fit-0011",
+    "mm-v2-cal_fit-0012",
+    "mm-v2-cal_fit-0013",
+    "mm-v2-cal_fit-0014",
+    "mm-v2-cal_fit-0015",
+    "mm-v2-cal_fit-0016",
+    "mm-v2-cal_fit-0017",
+    "mm-v2-cal_fit-0018",
+    "mm-v2-cal_fit-0019",
+    "mm-v2-cal_fit-0020",
+    "mm-v2-cal_fit-0021",
+    "mm-v2-cal_fit-0022",
+    "mm-v2-cal_fit-0023",
+    "mm-v2-cal_fit-0024",
+    "mm-v2-cal_fit-0025",
+    "mm-v2-cal_fit-0026",
+    "mm-v2-cal_fit-0027",
+    "mm-v2-cal_fit-0028",
+    "mm-v2-cal_fit-0029",
+    "mm-v2-cal_fit-0030",
+    "mm-v2-cal_fit-0031",
+    "mm-v2-cal_fit-0032",
+    "mm-v2-cal_fit-0033",
+    "mm-v2-cal_fit-0034",
+    "mm-v2-cal_fit-0035",
+    "mm-v2-cal_fit-0036",
+    "mm-v2-cal_fit-0037",
+    "mm-v2-cal_fit-0038",
+    "mm-v2-cal_fit-0039",
+    "mm-v2-cal_fit-0040",
+    "mm-v2-cal_fit-0041",
+    "mm-v2-cal_fit-0042",
+    "mm-v2-cal_fit-0043",
+    "mm-v2-cal_fit-0044",
+    "mm-v2-cal_fit-0045",
+    "mm-v2-cal_fit-0046",
+    "mm-v2-cal_fit-0047",
+    "mm-v2-cal_fit-0048",
+    "mm-v2-cal_fit-0049",
+    "mm-v2-cal_fit-0050",
+    "mm-v2-cal_fit-0051",
+    "mm-v2-cal_fit-0052",
+    "mm-v2-cal_fit-0053",
+    "mm-v2-cal_fit-0054",
+    "mm-v2-cal_fit-0055",
+    "mm-v2-cal_fit-0056",
+    "mm-v2-cal_fit-0057",
+    "mm-v2-cal_fit-0058",
+    "mm-v2-cal_fit-0059",
+    "mm-v2-cal_fit-0060",
+    "mm-v2-cal_fit-0061",
+    "mm-v2-cal_fit-0062",
+    "mm-v2-cal_fit-0063"
+  ],
+  "batch_size": 1,
+  "concurrency": 1,
+  "warmup_iterations": 20,
+  "timed_iterations": 200,
+  "vision_tokens_per_image": 2520,
+  "valid_vision_patches": {
+    "min": 2304,
+    "max": 2394
+  },
+  "variant_order": [
+    "math_fp32_reference",
+    "efficient_fp32",
+    "efficient_bf16"
+  ],
+  "variants_scope": "vision tower SDPA only; decoder, projection and readout unchanged",
+  "reference": "math_fp32_reference",
+  "results": {
+    "math_fp32_reference": {
+      "finite_logits": true,
+      "vision_tower_timing": {
+        "p50_ms": 116.50364685058594,
+        "p95_ms": 116.88888778686524,
+        "p99_ms": 117.16801681518555,
+        "mean_ms": 116.50135265350342
+      },
+      "vision_peak_extra_allocated_mb": 728.640625,
+      "direct_request_timing": {
+        "p50_ms": 179.23196000083408,
+        "p95_ms": 186.9195964989558,
+        "p99_ms": 187.65317568035243,
+        "mean_ms": 180.3004681400853
+      },
+      "direct_decisions_per_s": 5.54629730202944,
+      "vision_tower_timing_p50_speedup_vs_reference": 1.0,
+      "direct_request_timing_p50_speedup_vs_reference": 1.0
+    },
+    "efficient_fp32": {
+      "finite_logits": true,
+      "option_logit_parity": {
+        "kl_mean": 0.0005805734417071811,
+        "kl_p99": 0.006383865629328682,
+        "top1_flip_rate": 0.0,
+        "max_abs_raw": 0.28720664978027344,
+        "rmse_raw": 0.07082347599339686,
+        "max_abs_centered": 0.20728988647460939,
+        "rmse_centered": 0.039548876957710796
+      },
+      "vision_feature_max_abs_error": 0.4609375,
+      "vision_feature_reference_max_abs": 6.53125,
+      "vision_tower_timing": {
+        "p50_ms": 75.40291213989258,
+        "p95_ms": 75.7168041229248,
+        "p99_ms": 75.97142166137695,
+        "mean_ms": 75.42962882995606
+      },
+      "vision_peak_extra_allocated_mb": 80.03125,
+      "direct_request_timing": {
+        "p50_ms": 138.25226349945297,
+        "p95_ms": 144.61621239934175,
+        "p99_ms": 148.15124094981,
+        "mean_ms": 138.903223790021
+      },
+      "direct_decisions_per_s": 7.1992569554159,
+      "vision_tower_timing_p50_speedup_vs_reference": 1.545081529934023,
+      "direct_request_timing_p50_speedup_vs_reference": 1.2964124815326676
+    },
+    "efficient_bf16": {
+      "finite_logits": true,
+      "option_logit_parity": {
+        "kl_mean": 0.00040168702246583834,
+        "kl_p99": 0.003283394020109214,
+        "top1_flip_rate": 0.015625,
+        "max_abs_raw": 0.2657623291015625,
+        "rmse_raw": 0.07135201798794978,
+        "max_abs_centered": 0.2176910400390625,
+        "rmse_centered": 0.03692817026610087
+      },
+      "vision_feature_max_abs_error": 0.4140625,
+      "vision_feature_reference_max_abs": 6.53125,
+      "vision_tower_timing": {
+        "p50_ms": 41.84503936767578,
+        "p95_ms": 42.16028881072998,
+        "p99_ms": 42.324566230773925,
+        "mean_ms": 41.885669555664066
+      },
+      "vision_peak_extra_allocated_mb": 62.38818359375,
+      "direct_request_timing": {
+        "p50_ms": 104.41754950079485,
+        "p95_ms": 110.86873324857152,
+        "p99_ms": 111.1382978398251,
+        "mean_ms": 105.07229625492982
+      },
+      "direct_decisions_per_s": 9.517256552324387,
+      "vision_tower_timing_p50_speedup_vs_reference": 2.784168652033388,
+      "direct_request_timing_p50_speedup_vs_reference": 1.716492685929866
+    }
+  }
+}
