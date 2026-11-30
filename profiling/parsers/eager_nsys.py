@@ -81,6 +81,7 @@ def summarize(db: sqlite3.Connection, count: int) -> dict[str, Any]:
     kernels: Counter[str] = Counter()
     kernel_calls: Counter[str] = Counter()
     copy_bytes: Counter[str] = Counter()
+    stage_kernels: dict[str, Counter[str]] = defaultdict(Counter)
     spans = []
 
     def activity(left: int, right: int, correlation: int) -> tuple[str, int]:
@@ -96,10 +97,11 @@ def summarize(db: sqlite3.Connection, count: int) -> dict[str, Any]:
 
     for left, right, correlation, name in db.execute(
         "SELECT k.start,k.end,k.correlationId,s.value FROM CUPTI_ACTIVITY_KIND_KERNEL k "
-        "JOIN StringIds s ON s.id=k.shortName"
+        "JOIN StringIds s ON s.id=k.demangledName"
     ):
-        _, duration = activity(left, right, correlation)
+        stage, duration = activity(left, right, correlation)
         if duration:
+            stage_kernels[stage][name] += duration
             kernels[name] += duration
             kernel_calls[name] += 1
     for left, right, correlation, size in db.execute(
@@ -135,6 +137,13 @@ def summarize(db: sqlite3.Connection, count: int) -> dict[str, Any]:
                 "cuda_copy_bytes": copy_bytes[name],
             }
             for name in sorted(cpu.keys() | gpu_ns.keys())
+        },
+        "top_cuda_kernels_by_stage": {
+            stage: [
+                {"kernel": name, "duration_sum_ms": duration / ms}
+                for name, duration in ranking.most_common(5)
+            ]
+            for stage, ranking in sorted(stage_kernels.items())
         },
         "top_cuda_kernels": [
             {"kernel": name, "count": kernel_calls[name], "duration_sum_ms": duration / ms}
