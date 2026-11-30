@@ -42,6 +42,7 @@ from basal_opt.runners.base import DecisionOutput, DecisionRunner
 from basal_opt.runners.base import DecisionSample as Sample
 from basal_opt.runners.image_prep import IMAGE_PREP, image_prep
 from basal_opt.runners.vision_attention import VISION_ATTENTION, vision_attention
+from basal_opt.runners.vision_compile import VISION_COMPILE, vision_compile
 
 MODEL = "Remek/basal-omni-1.0-mini"
 REVISION = "7aa563b413674ddf2418ff85395aff74a12128d3"
@@ -693,6 +694,12 @@ async def run(args: argparse.Namespace) -> None:
             raise ValueError("the fused image prep row is measured on top of E0v")
         name = "e0v_prep"
         provenance.update(engine_row="E0v+prep")
+    if args.vision_compile != "off":
+        # B2 row E0v+compile (ADR-0002 Decision 4): the vision stage under torch.compile.
+        if args.vision_attention != "efficient_bf16":
+            raise ValueError("the compiled vision row is measured on top of E0v")
+        name = f"{name}_compile"
+        provenance.update(engine_row=f"{provenance['engine_row']}+compile")
     if args.listener != "harness":
         # B2 diagnostic: the same row with TCP_NODELAY on accepted connections (timing only).
         if args.dataset != "v2" or args.phase != "timing":
@@ -701,13 +708,17 @@ async def run(args: argparse.Namespace) -> None:
         paths = replace(paths, artifacts=Path("artifacts/b2"), build=Path("build/b2"))
         provenance.update(gate="B2")
     provenance.update(
-        vision_attention=args.vision_attention, image_prep=args.image_prep, listener=args.listener
+        vision_attention=args.vision_attention,
+        image_prep=args.image_prep,
+        vision_compile=args.vision_compile,
+        listener=args.listener,
     )
     srv = server.Server(flags)
     tower = srv.backend.model.model.vision_tower
     with (
         vision_attention(tower, args.vision_attention),
         image_prep(srv.backend.proc, args.image_prep) as active,
+        vision_compile(srv.backend.model.model, args.vision_compile) as compiled,
     ):
         async with localhost(srv, flags, listener=args.listener) as client:
             if args.phase in ("eval", "all"):
@@ -716,6 +727,8 @@ async def run(args: argparse.Namespace) -> None:
                 await http_timing(srv, client, paths, splits["val_eval"], provenance, name)
         if args.image_prep != "processor" and not active.calls:
             raise RuntimeError("the fused image prep was never called")
+        if args.vision_compile != "off" and not compiled.calls:
+            raise RuntimeError("the compiled vision stage was never called")
 
 
 def main() -> None:
@@ -735,6 +748,12 @@ def main() -> None:
         choices=IMAGE_PREP,
         default="processor",
         help="triton runs B2 row E0v+prep (needs --vision-attention efficient_bf16)",
+    )
+    parser.add_argument(
+        "--vision-compile",
+        choices=VISION_COMPILE,
+        default="off",
+        help="torch.compile mode for the vision stage: B2 row E0v+compile (needs efficient_bf16)",
     )
     parser.add_argument(
         "--listener",
