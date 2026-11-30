@@ -2,7 +2,7 @@
 
 Quantization, fused GPU preprocessing, and probability-calibration study for single-forward-pass multimodal typed-decision models (`basal-omni` / Gemma 4 E4B) on server Ampere (`RTX 3090`) and embedded ARM64 (`NVIDIA Jetson Orin NX 16 GB`).
 
-**Status:** B0 v1 measured on RTX 3090. The frozen split missed the accuracy floor. A separate follow-up pilot is in progress. See the [B0 results](artifacts/b0/README.md).
+**Status:** B0 v1 measured on RTX 3090. The frozen split missed the accuracy floor. A separate pilot cleared preflight and the frozen v2 reference is in progress. See the [B0 results](artifacts/b0/README.md).
 See [`docs/roadmap.md`](docs/roadmap.md) for gates and acceptance criteria, and [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for the full execution plan and engineering design space.
 
 ## B0 pilot
@@ -31,6 +31,28 @@ uv run --extra server python benchmarks/scripts/run_bf16_batch.py --model /path/
 ```
 
 The reference validates the snapshot and input hashes before inference. It writes metric JSON under `artifacts/b0/` and golden option logits under `build/b0/`. HTTP timing uses concurrency 1, 8 and 32 at batch size 1. Direct timing uses batch sizes 1, 8 and 32, subject to the direct logit parity check.
+
+### Frozen v2 and vLLM
+
+The v2 lockfile uses the renderer that passed the separate 500-sample pilot. Generate the associated data and add `--dataset v2` to the benchmark commands. Results for v2 go under `artifacts/b0/v2/`.
+
+```bash
+uv run python benchmarks/scripts/build_dataset.py --followup
+uv run python benchmarks/scripts/build_dataset.py --v2
+uv run --extra server python benchmarks/scripts/run_bf16.py --dataset v2 --model /path/to/verified/snapshot
+```
+
+The vLLM reference uses a separate CUDA 13.0 environment with PyTorch 2.13.0. Run the matching eager evaluation first so the comparison can verify its golden-logit hashes and align option token IDs.
+
+```bash
+uv venv --python 3.12 build/venv-vllm
+uv pip install --python build/venv-vllm/bin/python --torch-backend=cu130 \
+  'vllm==0.31.0' 'pillow==12.3.0' \
+  'basal[media] @ git+https://github.com/rkinas/basal.git@50ce7997520b336e214d6f916aa3e0e4ed83cdc7'
+uv pip install --python build/venv-vllm/bin/python --no-deps -e .
+build/venv-vllm/bin/python benchmarks/scripts/run_vllm_bf16.py --dataset v2 --model /path/to/verified/snapshot
+build/venv-vllm/bin/python benchmarks/scripts/run_vllm_bf16.py --dataset v2 --model /path/to/verified/snapshot --bootstrap-only
+```
 
 ## Motivation
 
