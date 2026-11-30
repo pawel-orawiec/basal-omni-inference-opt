@@ -1,0 +1,447 @@
+{
+  "schema_version": "1.0",
+  "gate": "B2",
+  "platform": "rtx3090_server",
+  "git_commit": "d839eaeaa4373b3442c9b78ffab9e9b869369122",
+  "timestamp_utc": "2026-11-30T22:35:37.537582+00:00",
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "compute_capability": "8.6",
+    "vram_total_mb": 24576,
+    "driver_version": "580.178.04",
+    "cuda_version": "12.8",
+    "power_mode": null,
+    "gpu_power_limit_w": 420.0
+  },
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.17.0",
+    "vllm": null,
+    "tensorrt": null,
+    "basal_version": "2.8.1",
+    "basal_commit": "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
+  },
+  "model": {
+    "repo_id": "Remek/basal-omni-1.0-mini",
+    "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+    "license": "Apache-2.0",
+    "dtype": "bfloat16",
+    "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+  },
+  "dataset": {
+    "name": "basal-mm-v2",
+    "lockfile_sha256": "081065f8bed8ab872757c842874f773640e6f180669db48cd4e10a0400848fb0"
+  },
+  "command": "/data/basal-omni-inference-opt/venv/bin/python profiling/probe_vision_compile.py --model /data/basal-omni-inference-opt/model --autotune",
+  "probe": "vision_compile",
+  "split": "cal_fit",
+  "sample_ids": [
+    "mm-v2-cal_fit-0000",
+    "mm-v2-cal_fit-0001",
+    "mm-v2-cal_fit-0002",
+    "mm-v2-cal_fit-0003",
+    "mm-v2-cal_fit-0004",
+    "mm-v2-cal_fit-0005",
+    "mm-v2-cal_fit-0006",
+    "mm-v2-cal_fit-0007",
+    "mm-v2-cal_fit-0008",
+    "mm-v2-cal_fit-0009",
+    "mm-v2-cal_fit-0010",
+    "mm-v2-cal_fit-0011",
+    "mm-v2-cal_fit-0012",
+    "mm-v2-cal_fit-0013",
+    "mm-v2-cal_fit-0014",
+    "mm-v2-cal_fit-0015",
+    "mm-v2-cal_fit-0016",
+    "mm-v2-cal_fit-0017",
+    "mm-v2-cal_fit-0018",
+    "mm-v2-cal_fit-0019",
+    "mm-v2-cal_fit-0020",
+    "mm-v2-cal_fit-0021",
+    "mm-v2-cal_fit-0022",
+    "mm-v2-cal_fit-0023",
+    "mm-v2-cal_fit-0024",
+    "mm-v2-cal_fit-0025",
+    "mm-v2-cal_fit-0026",
+    "mm-v2-cal_fit-0027",
+    "mm-v2-cal_fit-0028",
+    "mm-v2-cal_fit-0029",
+    "mm-v2-cal_fit-0030",
+    "mm-v2-cal_fit-0031",
+    "mm-v2-cal_fit-0032",
+    "mm-v2-cal_fit-0033",
+    "mm-v2-cal_fit-0034",
+    "mm-v2-cal_fit-0035",
+    "mm-v2-cal_fit-0036",
+    "mm-v2-cal_fit-0037",
+    "mm-v2-cal_fit-0038",
+    "mm-v2-cal_fit-0039",
+    "mm-v2-cal_fit-0040",
+    "mm-v2-cal_fit-0041",
+    "mm-v2-cal_fit-0042",
+    "mm-v2-cal_fit-0043",
+    "mm-v2-cal_fit-0044",
+    "mm-v2-cal_fit-0045",
+    "mm-v2-cal_fit-0046",
+    "mm-v2-cal_fit-0047",
+    "mm-v2-cal_fit-0048",
+    "mm-v2-cal_fit-0049",
+    "mm-v2-cal_fit-0050",
+    "mm-v2-cal_fit-0051",
+    "mm-v2-cal_fit-0052",
+    "mm-v2-cal_fit-0053",
+    "mm-v2-cal_fit-0054",
+    "mm-v2-cal_fit-0055",
+    "mm-v2-cal_fit-0056",
+    "mm-v2-cal_fit-0057",
+    "mm-v2-cal_fit-0058",
+    "mm-v2-cal_fit-0059",
+    "mm-v2-cal_fit-0060",
+    "mm-v2-cal_fit-0061",
+    "mm-v2-cal_fit-0062",
+    "mm-v2-cal_fit-0063"
+  ],
+  "batch_size": 1,
+  "concurrency": 1,
+  "vision_attention": "efficient_bf16 (E0v)",
+  "warmup_iterations": 20,
+  "timed_iterations": 200,
+  "torch_compile_reference": "e0v_compile_max_autotune",
+  "results": {
+    "e0v_eager": {
+      "compile_mode": null,
+      "first_call_s": null,
+      "vision_stage_timing": {
+        "p50_ms": 41.621103286743164,
+        "p95_ms": 41.75873718261719,
+        "p99_ms": 41.98034255981445,
+        "mean_ms": 41.63721778869629
+      },
+      "kernel_split": {
+        "kernel_ms_per_call": 40.4115394583332,
+        "launches_per_call": 1889.0,
+        "category_ms_per_call": {
+          "elementwise": 20.846193708333214,
+          "fused_attention": 7.334152916666661,
+          "gemm": 12.231192833333335
+        },
+        "top_kernels": [
+          {
+            "kernel": "fmha_cutlassF_bf16_aligned_64x64_rf_sm80(PyTorchMemEffAttention::AttentionKernel<cutlass::bfloat16_t, cutlass::arch::Sm80, true, 64, 64, 64, true, true>::Params",
+            "category": "fused_attention",
+            "launches_per_call": 16.0,
+            "ms_per_call": 7.334152916666661
+          },
+          {
+            "kernel": "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8",
+            "category": "gemm",
+            "launches_per_call": 32.0,
+            "ms_per_call": 5.566936666666679
+          },
+          {
+            "kernel": "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::clamp_kernel_impl(at::TensorIteratorBase&)::{l",
+            "category": "elementwise",
+            "launches_per_call": 224.0,
+            "ms_per_call": 4.083762791666753
+          },
+          {
+            "kernel": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFu",
+            "category": "elementwise",
+            "launches_per_call": 209.0,
+            "ms_per_call": 4.080510708333273
+          },
+          {
+            "kernel": "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_tn",
+            "category": "gemm",
+            "launches_per_call": 65.0,
+            "ms_per_call": 3.7674618333333467
+          },
+          {
+            "kernel": "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_128x128_32x6_tn_align8>(cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_128x128_32x6_tn_align8",
+            "category": "gemm",
+            "launches_per_call": 16.0,
+            "ms_per_call": 2.781356249999995
+          },
+          {
+            "kernel": "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)",
+            "category": "elementwise",
+            "launches_per_call": 113.0,
+            "ms_per_call": 2.175930250000118
+          },
+          {
+            "kernel": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::opera",
+            "category": "elementwise",
+            "launches_per_call": 213.0,
+            "ms_per_call": 2.0670281250000015
+          },
+          {
+            "kernel": "void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul> >(in",
+            "category": "elementwise",
+            "launches_per_call": 117.0,
+            "ms_per_call": 1.5050991249998324
+          },
+          {
+            "kernel": "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4, 4> >(at::native::Red",
+            "category": "elementwise",
+            "launches_per_call": 113.0,
+            "ms_per_call": 1.4573624166665968
+          },
+          {
+            "kernel": "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native",
+            "category": "elementwise",
+            "launches_per_call": 128.0,
+            "ms_per_call": 0.9094642500000796
+          },
+          {
+            "kernel": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor",
+            "category": "elementwise",
+            "launches_per_call": 16.0,
+            "ms_per_call": 0.9015589583333127
+          }
+        ]
+      },
+      "direct_request_timing": {
+        "p50_ms": 110.17126300066593,
+        "p95_ms": 116.74530459604284,
+        "p99_ms": 121.11378101253642,
+        "mean_ms": 110.9918013144852
+      },
+      "direct_decisions_per_s": 9.00967448187088,
+      "vision_stage_timing_p50_speedup_vs_eager": 1.0,
+      "direct_request_timing_p50_speedup_vs_eager": 1.0
+    },
+    "e0v_compile_default": {
+      "compile_mode": "default",
+      "first_call_s": 22.739305518996844,
+      "option_logit_parity_vs_eager": {
+        "kl_mean": 0.0007194563010877811,
+        "kl_p99": 0.00868460872190135,
+        "top1_flip_rate": 0.0,
+        "max_abs_raw": 0.2739067077636719,
+        "rmse_raw": 0.06805303507736941,
+        "max_abs_centered": 0.16502838134765624,
+        "rmse_centered": 0.04129841720597715
+      },
+      "vision_feature_max_abs_error_vs_eager": 0.265625,
+      "vision_stage_timing": {
+        "p50_ms": 23.548272132873535,
+        "p95_ms": 24.01310796737671,
+        "p99_ms": 24.497847690582276,
+        "mean_ms": 23.574089813232423
+      },
+      "kernel_split": {
+        "kernel_ms_per_call": 22.65077504166661,
+        "launches_per_call": 301.7916666666667,
+        "category_ms_per_call": {
+          "elementwise": 2.8806572916666022,
+          "fused_attention": 7.4479925833333205,
+          "gemm": 12.322125166666693
+        },
+        "top_kernels": [
+          {
+            "kernel": "fmha_cutlassF_bf16_aligned_64x64_rf_sm80(PyTorchMemEffAttention::AttentionKernel<cutlass::bfloat16_t, cutlass::arch::Sm80, true, 64, 64, 64, true, true>::Params",
+            "category": "fused_attention",
+            "launches_per_call": 16.0,
+            "ms_per_call": 7.4479925833333205
+          },
+          {
+            "kernel": "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8",
+            "category": "gemm",
+            "launches_per_call": 32.0,
+            "ms_per_call": 5.631580916666672
+          },
+          {
+            "kernel": "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_tn",
+            "category": "gemm",
+            "launches_per_call": 64.91666666666667,
+            "ms_per_call": 3.7679574166667225
+          },
+          {
+            "kernel": "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_128x128_32x6_tn_align8>(cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_128x128_32x6_tn_align8",
+            "category": "gemm",
+            "launches_per_call": 16.0,
+            "ms_per_call": 2.811672624999969
+          },
+          {
+            "kernel": "triton_poi_fused__unsafe_view_clamp_gelu_mul_10",
+            "category": "elementwise",
+            "launches_per_call": 16.0,
+            "ms_per_call": 0.9247907916666505
+          },
+          {
+            "kernel": "triton_per_fused__to_copy__unsafe_view_add_clamp_mean_mul_pow_11",
+            "category": "elementwise",
+            "launches_per_call": 15.0,
+            "ms_per_call": 0.4483114999999752
+          },
+          {
+            "kernel": "triton_per_fused__to_copy__unsafe_view_add_clamp_mean_mul_pow_12",
+            "category": "elementwise",
+            "launches_per_call": 15.0,
+            "ms_per_call": 0.3643320833333004
+          },
+          {
+            "kernel": "triton_poi_fused__to_copy__unsafe_view_add_cat_clamp_mean_mul_neg_pow_slice_split_with_sizes_unsqueeze_view_5",
+            "category": "elementwise",
+            "launches_per_call": 16.0,
+            "ms_per_call": 0.33457404166666926
+          },
+          {
+            "kernel": "triton_poi_fused__scaled_dot_product_efficient_attention__to_copy__unsafe_view_add_all_arange_bitwise_and_bitwise_not_clamp_eq_expand_ge_index_mean_mul_new_ones",
+            "category": "elementwise",
+            "launches_per_call": 5.0,
+            "ms_per_call": 0.22316587500001528
+          },
+          {
+            "kernel": "triton_per_fused__to_copy__unsafe_view_add_clamp_mean_mul_pow_view_2",
+            "category": "elementwise",
+            "launches_per_call": 31.958333333333332,
+            "ms_per_call": 0.22210570833333854
+          },
+          {
+            "kernel": "triton_poi_fused_clamp_transpose_view_8",
+            "category": "elementwise",
+            "launches_per_call": 16.0,
+            "ms_per_call": 0.12033004166667018
+          },
+          {
+            "kernel": "triton_per_fused__scaled_dot_product_efficient_attention__to_copy__unsafe_view_add_all_arange_bitwise_and_bitwise_not_clamp_eq_expand_ge_index_mean_mul_new_ones",
+            "category": "elementwise",
+            "launches_per_call": 16.0,
+            "ms_per_call": 0.0855287083333398
+          }
+        ]
+      },
+      "direct_request_timing": {
+        "p50_ms": 92.5117644983402,
+        "p95_ms": 99.16943795360565,
+        "p99_ms": 109.51659286307402,
+        "mean_ms": 93.35734428503201
+      },
+      "direct_decisions_per_s": 10.711530063953736,
+      "vision_stage_timing_p50_speedup_vs_eager": 1.7674801383257264,
+      "direct_request_timing_p50_speedup_vs_eager": 1.1908892193126699
+    },
+    "e0v_compile_max_autotune": {
+      "compile_mode": "max-autotune-no-cudagraphs",
+      "first_call_s": 24.413100546997157,
+      "option_logit_parity_vs_eager": {
+        "kl_mean": 0.0006925369983512305,
+        "kl_p99": 0.008637125368878694,
+        "top1_flip_rate": 0.0,
+        "max_abs_raw": 0.2811927795410156,
+        "rmse_raw": 0.072287967218859,
+        "max_abs_centered": 0.2357391357421875,
+        "rmse_centered": 0.04259642826339539
+      },
+      "vision_feature_max_abs_error_vs_eager": 0.25,
+      "vision_stage_timing": {
+        "p50_ms": 22.513504028320312,
+        "p95_ms": 22.674022674560547,
+        "p99_ms": 22.875122604370116,
+        "mean_ms": 22.50881381034851
+      },
+      "kernel_split": {
+        "kernel_ms_per_call": 21.728610249999985,
+        "launches_per_call": 283.5833333333333,
+        "category_ms_per_call": {
+          "elementwise": 2.675276833333285,
+          "fused_attention": 7.670654166666671,
+          "gemm": 11.382679250000026
+        },
+        "top_kernels": [
+          {
+            "kernel": "fmha_cutlassF_bf16_aligned_64x64_rf_sm80(PyTorchMemEffAttention::AttentionKernel<cutlass::bfloat16_t, cutlass::arch::Sm80, true, 64, 64, 64, true, true>::Params",
+            "category": "fused_attention",
+            "launches_per_call": 16.0,
+            "ms_per_call": 7.670654166666671
+          },
+          {
+            "kernel": "triton_tem_fused__to_copy_add_clamp_mean_mm_mul_pow_t_view_12",
+            "category": "gemm",
+            "launches_per_call": 30.0,
+            "ms_per_call": 5.223159916666668
+          },
+          {
+            "kernel": "triton_tem_fused_mm_mul_sub_t_view_1",
+            "category": "gemm",
+            "launches_per_call": 64.875,
+            "ms_per_call": 2.9019776666666743
+          },
+          {
+            "kernel": "triton_tem_fused_clamp_mm_t_view_14",
+            "category": "gemm",
+            "launches_per_call": 16.0,
+            "ms_per_call": 2.7727910416666814
+          },
+          {
+            "kernel": "triton_poi_fused__unsafe_view_clamp_gelu_mul_13",
+            "category": "elementwise",
+            "launches_per_call": 14.0,
+            "ms_per_call": 0.7852469999999834
+          },
+          {
+            "kernel": "triton_per_fused__to_copy__unsafe_view_add_clamp_mean_mul_pow_15",
+            "category": "elementwise",
+            "launches_per_call": 15.0,
+            "ms_per_call": 0.42832841666665766
+          },
+          {
+            "kernel": "triton_per_fused__to_copy__unsafe_view_add_clamp_mean_mul_pow_16",
+            "category": "elementwise",
+            "launches_per_call": 15.0,
+            "ms_per_call": 0.338445041666662
+          },
+          {
+            "kernel": "triton_poi_fused__to_copy__unsafe_view_add_cat_clamp_mean_mul_neg_pow_slice_split_with_sizes_unsqueeze_view_7",
+            "category": "elementwise",
+            "launches_per_call": 16.0,
+            "ms_per_call": 0.33676787499994615
+          },
+          {
+            "kernel": "triton_poi_fused__scaled_dot_product_efficient_attention__to_copy__unsafe_view_add_all_arange_bitwise_and_bitwise_not_clamp_eq_expand_ge_index_mean_mul_new_ones",
+            "category": "elementwise",
+            "launches_per_call": 5.0,
+            "ms_per_call": 0.21929241666665644
+          },
+          {
+            "kernel": "triton_tem_fused__to_copy__unsafe_view_add_clamp_gelu_mean_mm_mul_pow_t_view_17",
+            "category": "gemm",
+            "launches_per_call": 1.0,
+            "ms_per_call": 0.19382158333333396
+          },
+          {
+            "kernel": "triton_tem_fused__to_copy__unsafe_view_add_clamp_gelu_mean_mm_mul_pow_t_view_20",
+            "category": "gemm",
+            "launches_per_call": 1.0,
+            "ms_per_call": 0.19292412500000242
+          },
+          {
+            "kernel": "triton_per_fused__to_copy__unsafe_view_add_clamp_mean_mul_pow_view_3",
+            "category": "elementwise",
+            "launches_per_call": 31.916666666666668,
+            "ms_per_call": 0.18436658333334563
+          }
+        ]
+      },
+      "direct_request_timing": {
+        "p50_ms": 91.42199750203872,
+        "p95_ms": 99.10518834949471,
+        "p99_ms": 104.59819176110604,
+        "mean_ms": 92.57878241485741
+      },
+      "direct_decisions_per_s": 10.801611059420415,
+      "vision_stage_timing_p50_speedup_vs_eager": 1.8487172514055081,
+      "direct_request_timing_p50_speedup_vs_eager": 1.2050848374671435
+    }
+  },
+  "second_kernel_prediction": {
+    "rule": "fused hand kernel kept only if predicted vision-stage speedup over the best torch.compile mode is >= 1.25x",
+    "compiled_vision_stage_p50_ms": 22.513504028320312,
+    "compiled_elementwise_kernel_ms": 2.675276833333285,
+    "assumed_fused_floor_ms": 2.0,
+    "best_case_speedup_over_compile": 1.0309217789202365,
+    "meets_target": false
+  }
+}
