@@ -363,3 +363,4 @@ Consolidate all silicon-verified artifacts into a clean, reproducible engineerin
 ## Decision log
 
 - 2026-11-30 decision: Initialized `basal-omni-inference-opt` as a standalone, self-contained project with Gates `B0`–`B5`, two-split calibration hygiene (`cal_fit` vs `val_eval`), Ampere SM 8.6 (`W4A16` Marlin + Triton, no FP8) server scope, and physical Jetson Orin NX 16 GB (`40W` mode) edge scope.
+- 2026-11-30 deviation: Begin the independent B1 HTTP profiling slice with B0 direct batching recorded as missed, rather than delaying the verified C = 1 and C = 32 serving traces (B1 HTTP executes B = 1; the direct B = 8 and B = 32 parity and timing requirements remain open at the original limits). See [B0 evidence](../artifacts/b0/v2/README.md) and the [B1 capture spec](specs/b1-http-profiling.md).
