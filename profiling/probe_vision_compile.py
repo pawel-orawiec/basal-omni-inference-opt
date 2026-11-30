@@ -29,7 +29,7 @@ from unittest.mock import patch
 
 import numpy as np
 import torch
-from probe_vision_sdpa import decision, efficient, percentiles
+from probe_vision_sdpa import decision, percentiles
 from torch.autograd import DeviceType
 from torch.profiler import ProfilerActivity, profile
 
@@ -46,6 +46,7 @@ from run_bf16 import (  # noqa: E402
 from run_pilot import request_for  # noqa: E402
 
 from basal_opt.eval.metrics import parity  # noqa: E402
+from basal_opt.runners.vision_attention import vision_attention  # noqa: E402
 
 REFERENCE = "e0v_eager"
 MODES = {REFERENCE: None, "e0v_compile_default": "default"}
@@ -140,7 +141,7 @@ def main() -> None:
     reference: list[Any] = []
     reference_features: list[torch.Tensor] = []
     with (
-        efficient(None),
+        vision_attention(model.vision_tower, "efficient_bf16"),
         patch.object(model, "get_image_features", get_image_features),
         patch.object(gemma, "media_features", media_features),
     ):
