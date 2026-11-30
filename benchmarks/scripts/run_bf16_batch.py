@@ -34,6 +34,27 @@ from basal_opt.runners.base import DecisionSample
 Body = dict[str, object]
 
 
+def encode_request(srv: Any, body: Body) -> tuple[Any, Any]:
+    backend = srv.backend
+    messages, ids, media, _, _ = prepare(srv, body)
+    prompt = (
+        backend.tok.apply_chat_template(
+            messages,
+            tokenize=False,
+            add_generation_prompt=True,
+            enable_thinking=False,
+        )
+        + backend.prefill
+    )
+    encoding = backend.proc(
+        text=[prompt],
+        return_tensors="pt",
+        images=[media["images"]],
+        images_kwargs={"max_soft_tokens": media["max_soft_tokens"]},
+    )
+    return encoding, ids
+
+
 def batch_logits(
     srv: Any,
     bodies: Sequence[Body],
@@ -41,28 +62,11 @@ def batch_logits(
 ) -> list[tuple[float, ...]]:
     backend = srv.backend
     gemma = backend.g4
-    prompts, code_ids, encodings = [], [], []
     with torch.no_grad():
-        for body in bodies:
-            messages, ids, media, _, _ = prepare(srv, body)
-            prompt = (
-                backend.tok.apply_chat_template(
-                    messages,
-                    tokenize=False,
-                    add_generation_prompt=True,
-                    enable_thinking=False,
-                )
-                + backend.prefill
-            )
-            enc = backend.proc(
-                text=[prompt],
-                return_tensors="pt",
-                images=[media["images"]],
-                images_kwargs={"max_soft_tokens": media["max_soft_tokens"]},
-            )
-            encodings.append(enc)
-            prompts.append(enc["input_ids"][0].tolist())
-            code_ids.extend(ids)
+        encoded = [encode_request(srv, body) for body in bodies]
+        encodings = [encoding for encoding, _ in encoded]
+        prompts = [encoding["input_ids"][0].tolist() for encoding in encodings]
+        code_ids = [ids for _, groups in encoded for ids in groups]
 
         device = gemma.lm.embed_tokens.weight.device
         dtype = gemma.lm.embed_tokens.weight.dtype
