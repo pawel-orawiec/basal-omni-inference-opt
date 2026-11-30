@@ -22,6 +22,10 @@ class WorkerMetrics:
         torch.cuda.synchronize()
         return int(torch.cuda.max_memory_allocated())
 
+    def allocated_gpu_memory(self) -> int:
+        torch.cuda.synchronize()
+        return int(torch.cuda.memory_allocated())
+
     def install_vision_ranges(self) -> list[str]:
         """Wrap the vision encoder and projector in NVTX ranges and count encoder calls."""
         model = getattr(self, "model_runner").get_model()

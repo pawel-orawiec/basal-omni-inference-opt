@@ -51,5 +51,5 @@ markers = [
 ]
 
 [[tool.mypy.overrides]]
-module = ["basal.*", "httpx", "llmcompressor", "llmcompressor.*", "torch", "torch.*", "transformers", "transformers.*", "triton", "triton.*", "torchvision", "torchvision.*", "uvicorn", "vllm"]
+module = ["basal.*", "httpx", "llmcompressor", "llmcompressor.*", "torch", "torch.*", "transformers", "transformers.*", "triton", "triton.*", "torchvision", "torchvision.*", "uvicorn", "vllm", "vllm.*"]
 ignore_missing_imports = true
