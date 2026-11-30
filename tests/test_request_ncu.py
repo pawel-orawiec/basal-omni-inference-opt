@@ -18,7 +18,7 @@ def load() -> ModuleType:
 
 
 def launch(
-    parser: ModuleType, name: str, stack: str, ns: float, memory: float, sm: float
+    parser: ModuleType, name: str, stack: str, ns: float, memory: float, flop: float = 0
 ) -> dict[str, str]:
     row = dict.fromkeys(
         (*parser.TENSOR_OPS, parser.FFMA, parser.FADD, parser.FMUL, parser.TENSOR_PCT), "0"
@@ -32,7 +32,8 @@ def launch(
             parser.WRITE: "1,000,000",
             parser.DRAM_PCT: str(memory),
             parser.MEMORY_PCT: str(memory),
-            parser.SM_PCT: str(sm),
+            parser.SM_PCT: "50",
+            parser.TENSOR_OPS[0]: f"{flop:,.0f}",
         }
     )
     return row
@@ -47,10 +48,13 @@ def test_innermost_stage_and_bound_classification() -> None:
     assert parser.stage(vision) == "S4_vision_encoder"
     assert parser.stage('1  "<default domain>:b1_http_capture:none" ') == "unattributed"
     rows = [
-        launch(parser, "softmax", vision, 3000, 80, 30),
-        launch(parser, "softmax", vision, 1000, 70, 40),
-        launch(parser, "gemm", vision.replace("S4_vision_encoder", "S6_llm_prefill"), 5000, 20, 90),
-        launch(parser, "tiny", vision, 2000, 10, 5),
+        # 2 MB per launch: 3 us -> 71% of 936 GB/s, 1 us -> above peak, 3.6 us -> 59% (latency).
+        launch(parser, "softmax", vision, 3000, 80),
+        launch(parser, "softmax", vision, 1000, 70),
+        launch(
+            parser, "gemm", vision.replace("S4_vision_encoder", "S6_llm_prefill"), 5000, 20, 3e8
+        ),
+        launch(parser, "tiny", vision, 3600, 10),
     ]
     summary = parser.summarize(rows, top=2)
     assert [row["kernel"] for row in summary["top_kernels"]] == ["gemm", "softmax"]
@@ -62,8 +66,9 @@ def test_innermost_stage_and_bound_classification() -> None:
     assert summary["remaining_kernels"] == {
         "distinct_kernels": 1,
         "launches": 1,
-        "duration_fraction": pytest.approx(2 / 11),
+        "duration_fraction": pytest.approx(3.6 / 12.6),
     }
     shares = summary["stages"]["S4_vision_encoder"]["duration_fraction_by_bound"]
-    assert shares == {"latency": pytest.approx(1 / 3), "memory": pytest.approx(2 / 3)}
-    assert summary["kernel_duration_sum_us"] == pytest.approx(11.0)
+    assert shares == {"latency": pytest.approx(3.6 / 7.6), "memory": pytest.approx(4 / 7.6)}
+    assert by_name["gemm"]["roofline_compute_utilization"] == pytest.approx(3e8 / 71e12 / 5e-6)
+    assert summary["kernel_duration_sum_us"] == pytest.approx(12.6)

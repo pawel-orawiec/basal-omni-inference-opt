@@ -42,18 +42,19 @@ STAGES = (
     "S7a_option_readout",
     "S7b_temperature",
 )
-# Nominal GA102 GeForce RTX 3090 figures at boost clock (NVIDIA Ampere GA102 whitepaper). They
-# place kernels on a roofline for context only; the bound label uses measured speed-of-light values.
+# Nominal GA102 GeForce RTX 3090 figures at boost clock (NVIDIA Ampere GA102 whitepaper). GeForce
+# Ampere runs FP32-accumulate tensor math at half the FP16-accumulate rate, so ncu's tensor-pipe and
+# SM percentages understate how close BF16 GEMMs are to their ceiling; the roofline uses these.
 NOMINAL = {
     "dram_gb_per_s": 936.0,
     "fp32_tflops": 35.6,
     "bf16_tensor_fp32_accumulate_tflops": 71.0,
 }
 RULE = (
-    "Speed-of-light comparison per kernel, weighted by duration: 'memory' when the "
-    "compute-memory throughput percentage is at least the SM throughput percentage and at least "
-    "60; 'compute' when the SM throughput percentage is higher and at least 60; otherwise "
-    "'latency' (neither unit reaches 60% of its sustained peak)."
+    "Roofline utilization against the nominal peaks: compute = tensor FLOP / (peak tensor rate x "
+    "duration) + FP32 FLOP / (peak FP32 rate x duration); memory = DRAM bytes / (peak DRAM rate x "
+    "duration). The label is the larger of the two when it reaches 0.6, otherwise 'latency'. Each "
+    "launch is labelled alone for stage shares; kernel rows use their summed counters."
 )
 
 
@@ -84,11 +85,20 @@ class Totals:
         assert self.weighted is not None
         return self.weighted[name] / self.duration_ns
 
+    def utilization(self) -> tuple[float, float]:
+        seconds = self.duration_ns / 1e9
+        compute = (
+            self.tensor_flop / (NOMINAL["bf16_tensor_fp32_accumulate_tflops"] * 1e12)
+            + self.fp32_flop / (NOMINAL["fp32_tflops"] * 1e12)
+        ) / seconds
+        memory = (self.read + self.write) / (NOMINAL["dram_gb_per_s"] * 1e9) / seconds
+        return compute, memory
+
     def bound(self) -> str:
-        memory, compute = self.percent(MEMORY_PCT), self.percent(SM_PCT)
-        if max(memory, compute) < 60:
+        compute, memory = self.utilization()
+        if max(compute, memory) < 0.6:
             return "latency"
-        return "memory" if memory >= compute else "compute"
+        return "compute" if compute > memory else "memory"
 
     def summary(self, total_ns: float) -> dict[str, Any]:
         moved = self.read + self.write
@@ -110,6 +120,8 @@ class Totals:
             "fp32_flop": round(self.fp32_flop),
             "achieved_tflops": flop / seconds / 1e12,
             "flop_per_dram_byte": flop / moved if moved else None,
+            "roofline_compute_utilization": self.utilization()[0],
+            "roofline_memory_utilization": self.utilization()[1],
             "bound": self.bound(),
         }
 
@@ -128,12 +140,14 @@ def summarize(rows: list[dict[str, str]], top: int) -> dict[str, Any]:
     stages: dict[str, Totals] = defaultdict(Totals)
     kernels: dict[str, Totals] = defaultdict(Totals)
     kernel_stages: dict[str, set[str]] = defaultdict(set)
+    stage_kernels: dict[str, dict[str, Totals]] = defaultdict(lambda: defaultdict(Totals))
     bound_ns: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
     for row in rows:
         name, where = row["Kernel Name"], stage(row[NVTX])
         stages[where].add(row)
         kernels[name].add(row)
         kernel_stages[name].add(where)
+        stage_kernels[where][name].add(row)
         launch = Totals()
         launch.add(row)
         bound_ns[where][launch.bound()] += launch.duration_ns
@@ -151,6 +165,19 @@ def summarize(rows: list[dict[str, str]], top: int) -> dict[str, Any]:
                 },
             }
             for name, totals in sorted(stages.items())
+        },
+        "top_kernels_by_stage": {
+            where: [
+                {
+                    "kernel": name,
+                    "stage_duration_fraction": totals.duration_ns / stages[where].duration_ns,
+                    **totals.summary(total_ns),
+                }
+                for name, totals in sorted(
+                    by_name.items(), key=lambda item: item[1].duration_ns, reverse=True
+                )[:10]
+            ]
+            for where, by_name in sorted(stage_kernels.items())
         },
         "top_kernels": [
             {"kernel": name, "stages": sorted(kernel_stages[name]), **totals.summary(total_ns)}
