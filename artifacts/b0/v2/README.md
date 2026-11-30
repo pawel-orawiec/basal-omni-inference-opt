@@ -37,6 +37,18 @@ vLLM scored 611/800 (76.375%). It returned the same option-token sets as eager f
 
 Eager and vLLM received the same ordered warmup and timed sample IDs at each concurrency. Both processes performed evaluation before timing. vLLM used its default prefix and multimodal caches, a 0.90 GPU-memory budget, and a 1,024-token context limit. This measures steady-state service in that configuration. [vLLM timing artifact](baseline_vllm_timing.json)
 
+### Cache-cold vLLM timing
+
+The run above evaluated all 800 decisions before timing, in the same process. [B1 profiling](../../b1/README.md) showed that vLLM's default caches then skip the vision encoder for every timed image. Eager has no such cache. Each concurrency was therefore retimed in a fresh process with the same warmup and timed sequence. All 256 requests per process ran the vision encoder.
+
+| HTTP concurrency at B = 1 | p50 ms | p95 ms | p99 ms | Decisions/s | Throughput vs eager | Cache-warm decisions/s |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 138.91 | 147.03 | 152.19 | 7.17 | 1.61× | 8.09 |
+| 8 | 754.43 | 785.67 | 803.51 | 10.56 | 1.89× | 11.41 |
+| 32 | 3,086.91 | 3,130.39 | 3,135.80 | 10.26 | 1.86× | 11.36 |
+
+These cache-cold rows are the like-for-like vLLM reference for later gates. Sampled process memory stayed at 21,566 MiB. [C = 1](baseline_vllm_timing_cold_c1.json) · [C = 8](baseline_vllm_timing_cold_c8.json) · [C = 32](baseline_vllm_timing_cold_c32.json)
+
 The paired vLLM minus eager accuracy delta was +0.25 percentage points (95% bootstrap CI −0.375 to +0.875). [Paired 1,000-resample quality and parity intervals](baseline_vllm_comparison.json)
 
 ## Direct eager batch probes

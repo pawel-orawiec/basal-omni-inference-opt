@@ -2,7 +2,7 @@
 
 Quantization, fused GPU preprocessing, and probability-calibration study for single-forward-pass multimodal typed-decision models (`basal-omni` / Gemma 4 E4B) on server Ampere (`RTX 3090`) and embedded ARM64 (`NVIDIA Jetson Orin NX 16 GB`).
 
-**Status:** Frozen B0 v2 cleared the accuracy floor on RTX 3090. Eager and vLLM HTTP references are recorded. Direct batches of 8 and 32 remain open. The first B1 eager profiles are recorded. See [B0 v2](artifacts/b0/v2/README.md), [B0 v1](artifacts/b0/README.md) and [B1 eager profiling](artifacts/b1/README.md).
+**Status:** Frozen B0 v2 cleared the accuracy floor on RTX 3090. Eager and vLLM HTTP references are recorded, with vLLM also timed cache-cold. Direct batches of 8 and 32 remain open. The B1 eager and vLLM traces, full-request kernel counters and the proposed [B2 optimization plan](docs/adr/0002-server-optimization-plan.md) are recorded. See [B0 v2](artifacts/b0/v2/README.md), [B0 v1](artifacts/b0/README.md) and [B1 profiling](artifacts/b1/README.md).
 See [`docs/roadmap.md`](docs/roadmap.md) for gates and acceptance criteria, and [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for the full execution plan and engineering design space.
 
 ## B0 pilot
@@ -52,6 +52,9 @@ uv pip install --python build/venv-vllm/bin/python --torch-backend=cu130 \
 uv pip install --python build/venv-vllm/bin/python --no-deps -e .
 build/venv-vllm/bin/python benchmarks/scripts/run_vllm_bf16.py --dataset v2 --model /path/to/verified/snapshot
 build/venv-vllm/bin/python benchmarks/scripts/run_vllm_bf16.py --dataset v2 --model /path/to/verified/snapshot --bootstrap-only
+for c in 1 8 32; do  # one fresh process per concurrency: every timed image is uncached
+  build/venv-vllm/bin/python benchmarks/scripts/run_vllm_bf16.py --dataset v2 --model /path/to/verified/snapshot --cold $c
+done
 ```
 
 ## Motivation
