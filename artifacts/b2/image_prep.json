@@ -1,0 +1,174 @@
+{
+  "schema_version": "1.0",
+  "gate": "B2",
+  "platform": "rtx3090_server",
+  "git_commit": "08ee37260c970f9c970e7ad4a1e32d87277e41e3",
+  "timestamp_utc": "2026-11-30T19:17:36.861504+00:00",
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "compute_capability": "8.6",
+    "vram_total_mb": 24576,
+    "driver_version": "580.178.04",
+    "cuda_version": "12.8",
+    "power_mode": null,
+    "gpu_power_limit_w": 420.0
+  },
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.17.0",
+    "vllm": null,
+    "tensorrt": null,
+    "basal_version": "2.8.1",
+    "basal_commit": "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
+  },
+  "model": {
+    "repo_id": "Remek/basal-omni-1.0-mini",
+    "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+    "license": "Apache-2.0",
+    "dtype": "bfloat16",
+    "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+  },
+  "dataset": {
+    "name": "basal-mm-v2",
+    "lockfile_sha256": "081065f8bed8ab872757c842874f773640e6f180669db48cd4e10a0400848fb0"
+  },
+  "command": "/data/basal-omni-inference-opt/venv/bin/python benchmarks/scripts/run_b2_image_prep.py --model /data/basal-omni-inference-opt/model",
+  "work_item": "image-prep kernel",
+  "triton": "3.6.0",
+  "parity": {
+    "images": 800,
+    "batch_size": 8,
+    "limit_max_abs_error": 0.001,
+    "float32_vs_processor_max_abs_error": 0.0,
+    "float32_mismatched_values": 0,
+    "bfloat16_vs_served_bfloat16_max_abs_error": 0.0,
+    "bfloat16_mismatched_values": 0,
+    "bfloat16_vs_processor_float32_max_abs_error_diagnostic": 0.0019454360008239746,
+    "shapes_identical": true,
+    "position_id_mismatches": 0,
+    "soft_token_count_mismatches": 0,
+    "status": "passed"
+  },
+  "timing": [
+    {
+      "batch_size": 8,
+      "decode": {
+        "batch_size": 8,
+        "warmup_iterations": 20,
+        "timed_iterations": 200,
+        "p50_ms": 15.824978501768783,
+        "p95_ms": 26.99545430150465,
+        "p99_ms": 31.11104447030807,
+        "mean_ms": 16.217601480020676,
+        "images_per_second": 493.29119412976235
+      },
+      "reference_full": {
+        "batch_size": 8,
+        "warmup_iterations": 20,
+        "timed_iterations": 200,
+        "p50_ms": 62.764606500422815,
+        "p95_ms": 78.69331750189302,
+        "p99_ms": 91.67710553025245,
+        "mean_ms": 64.15261181013193,
+        "images_per_second": 124.70263913302625
+      },
+      "fused_full": {
+        "batch_size": 8,
+        "warmup_iterations": 20,
+        "timed_iterations": 200,
+        "p50_ms": 20.230247999279527,
+        "p95_ms": 32.70160459687758,
+        "p99_ms": 42.039843600141445,
+        "mean_ms": 21.246898534918728,
+        "images_per_second": 376.52554262694895
+      },
+      "reference_prep": {
+        "batch_size": 8,
+        "warmup_iterations": 20,
+        "timed_iterations": 200,
+        "p50_ms": 50.15546600043308,
+        "p95_ms": 55.916423700546126,
+        "p99_ms": 58.74203642386417,
+        "mean_ms": 50.55675612489722,
+        "images_per_second": 158.23800048081634
+      },
+      "fused_prep": {
+        "batch_size": 8,
+        "warmup_iterations": 20,
+        "timed_iterations": 200,
+        "p50_ms": 2.866075996280415,
+        "p95_ms": 3.5389810993365236,
+        "p99_ms": 3.8163919930229895,
+        "mean_ms": 2.8289314047651715,
+        "images_per_second": 2827.9229346192215
+      },
+      "speedup_full_p50": 3.102512954989879,
+      "speedup_full_throughput": 3.019387121593242,
+      "speedup_prep_p50": 17.49969856539907,
+      "speedup_prep_throughput": 17.871326268193453
+    },
+    {
+      "batch_size": 32,
+      "decode": {
+        "batch_size": 32,
+        "warmup_iterations": 20,
+        "timed_iterations": 200,
+        "p50_ms": 70.1240844973654,
+        "p95_ms": 82.76217534948954,
+        "p99_ms": 105.06243777446797,
+        "mean_ms": 68.31137842465978,
+        "images_per_second": 468.44318966997
+      },
+      "reference_full": {
+        "batch_size": 32,
+        "warmup_iterations": 20,
+        "timed_iterations": 200,
+        "p50_ms": 289.05202049645595,
+        "p95_ms": 321.6412589015817,
+        "p99_ms": 351.56946966570104,
+        "mean_ms": 288.53861661526025,
+        "images_per_second": 110.90369939171457
+      },
+      "fused_full": {
+        "batch_size": 32,
+        "warmup_iterations": 20,
+        "timed_iterations": 200,
+        "p50_ms": 106.36545949819265,
+        "p95_ms": 127.71616319623719,
+        "p99_ms": 156.07878278067798,
+        "mean_ms": 105.62052585511992,
+        "images_per_second": 302.9714133774956
+      },
+      "reference_prep": {
+        "batch_size": 32,
+        "warmup_iterations": 20,
+        "timed_iterations": 200,
+        "p50_ms": 180.519612502394,
+        "p95_ms": 190.68215550469176,
+        "p99_ms": 196.56387557573908,
+        "mean_ms": 179.32184906978364,
+        "images_per_second": 178.45008941184352
+      },
+      "fused_prep": {
+        "batch_size": 32,
+        "warmup_iterations": 20,
+        "timed_iterations": 200,
+        "p50_ms": 14.069142998778261,
+        "p95_ms": 15.177301047151559,
+        "p99_ms": 16.386492427118352,
+        "mean_ms": 13.966870834992733,
+        "images_per_second": 2291.135958659179
+      },
+      "speedup_full_p50": 2.7175365185290015,
+      "speedup_full_throughput": 2.7318422653097727,
+      "speedup_prep_p50": 12.830889025583861,
+      "speedup_prep_throughput": 12.839085518032354
+    }
+  ],
+  "timing_sequence_seed": 42,
+  "decode": "serial CPU decode with basal.media._image in both paths (identical)",
+  "torch_cpu_threads": 8,
+  "speedup_target_b8": 3.0,
+  "speedup_status_b8": "passed"
+}

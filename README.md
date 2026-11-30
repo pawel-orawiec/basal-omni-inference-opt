@@ -2,7 +2,7 @@
 
 Quantization, fused GPU preprocessing, and probability-calibration study for single-forward-pass multimodal typed-decision models (`basal-omni` / Gemma 4 E4B) on server Ampere (`RTX 3090`) and embedded ARM64 (`NVIDIA Jetson Orin NX 16 GB`).
 
-**Status:** Frozen B0 v2 cleared the accuracy floor on RTX 3090. Eager and vLLM HTTP references are recorded, with vLLM also timed cache-cold. Direct batches of 8 and 32 were closed in B2 on the faster vision path. The B1 eager and vLLM traces, full-request kernel counters and the accepted [B2 optimization plan](docs/adr/0002-server-optimization-plan.md) are recorded. See [B0 v2](artifacts/b0/v2/README.md), [B0 v1](artifacts/b0/README.md) and [B1 profiling](artifacts/b1/README.md).
+**Status:** Frozen B0 v2 cleared the accuracy floor on RTX 3090. Eager and vLLM HTTP references are recorded, with vLLM also timed cache-cold. Direct batches of 8 and 32 were closed in B2 on the faster vision path. The B2 fused Triton image prep is bit-identical to the processor and 3.10× faster at B = 8, but its DRAM-traffic criterion is missed and awaits an owner decision. The B1 eager and vLLM traces, full-request kernel counters and the accepted [B2 optimization plan](docs/adr/0002-server-optimization-plan.md) are recorded. See [B0 v2](artifacts/b0/v2/README.md), [B0 v1](artifacts/b0/README.md) and [B1 profiling](artifacts/b1/README.md).
 See [`docs/roadmap.md`](docs/roadmap.md) for gates and acceptance criteria, and [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for the full execution plan and engineering design space.
 
 ## B0 pilot

@@ -1,0 +1,191 @@
+{
+  "platform": "rtx3090_server",
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "compute_capability": "8.6",
+    "vram_total_mb": 24576,
+    "driver_version": "580.178.04",
+    "cuda_version": "12.8",
+    "power_mode": null,
+    "gpu_power_limit_w": 420.0
+  },
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.17.0",
+    "vllm": null,
+    "tensorrt": null,
+    "basal_version": "2.8.1",
+    "basal_commit": "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
+  },
+  "model": {
+    "repo_id": "Remek/basal-omni-1.0-mini",
+    "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+    "license": "Apache-2.0",
+    "dtype": "bfloat16",
+    "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+  },
+  "gate": "B2",
+  "comparison": "candidate vs a B = 1 reference's golden logits, val_eval",
+  "reference_eval": "artifacts/b2/e0v_eval.json",
+  "reference_git_commit": "77e660b9e68ddb5327fadc8f93783480d9f30c9c",
+  "reference_logits_sha256": "997d545b42947361c480c229c1ff5bec9365f867793f7b1cb77445823b2d6038",
+  "candidate_eval": "artifacts/b2/e0v_prep_eval.json",
+  "candidate_git_commit": "264d80b476667cd790004215204e764547801c3e",
+  "candidate_logits_sha256": "997d545b42947361c480c229c1ff5bec9365f867793f7b1cb77445823b2d6038",
+  "dataset": {
+    "name": "basal-mm-v2",
+    "lockfile_sha256": "081065f8bed8ab872757c842874f773640e6f180669db48cd4e10a0400848fb0"
+  },
+  "samples": 800,
+  "resamples": 1000,
+  "seed": 42,
+  "parity": {
+    "kl_mean": 0.0,
+    "kl_p99": 0.0,
+    "top1_flip_rate": 0.0,
+    "max_abs_raw": 0.0,
+    "rmse_raw": 0.0,
+    "max_abs_centered": 0.0,
+    "rmse_centered": 0.0
+  },
+  "observed": {
+    "candidate_minus_reference/accuracy": 0.0,
+    "candidate_minus_reference/macro_f1": 0.0,
+    "candidate_minus_reference/ece_uniform": 0.0,
+    "candidate_minus_reference/ece_adaptive": 0.0,
+    "candidate_minus_reference/brier": 0.0,
+    "candidate_minus_reference/top_confidence_brier": 0.0,
+    "candidate_minus_reference/nll": 0.0,
+    "candidate_minus_reference/aurc": 0.0,
+    "candidate_minus_reference/triage/0.01/coverage": 0.0,
+    "candidate_minus_reference/triage/0.01/empirical_error": 0.0,
+    "candidate_minus_reference/triage/0.01/violation": 0.0,
+    "candidate_minus_reference/triage/0.05/coverage": 0.0,
+    "candidate_minus_reference/triage/0.05/empirical_error": 0.0,
+    "candidate_minus_reference/triage/0.05/violation": 0.0,
+    "parity/kl_mean": 0.0,
+    "parity/kl_p99": 0.0,
+    "parity/top1_flip_rate": 0.0,
+    "parity/max_abs_centered": 0.0,
+    "parity/rmse_centered": 0.0
+  },
+  "paired_bootstrap_95_ci": {
+    "candidate_minus_reference/accuracy": [
+      0.0,
+      0.0
+    ],
+    "candidate_minus_reference/macro_f1": [
+      0.0,
+      0.0
+    ],
+    "candidate_minus_reference/ece_uniform": [
+      0.0,
+      0.0
+    ],
+    "candidate_minus_reference/ece_adaptive": [
+      0.0,
+      0.0
+    ],
+    "candidate_minus_reference/brier": [
+      0.0,
+      0.0
+    ],
+    "candidate_minus_reference/top_confidence_brier": [
+      0.0,
+      0.0
+    ],
+    "candidate_minus_reference/nll": [
+      0.0,
+      0.0
+    ],
+    "candidate_minus_reference/aurc": [
+      0.0,
+      0.0
+    ],
+    "candidate_minus_reference/triage/0.01/coverage": [
+      0.0,
+      0.0
+    ],
+    "candidate_minus_reference/triage/0.01/empirical_error": [
+      0.0,
+      0.0
+    ],
+    "candidate_minus_reference/triage/0.01/violation": [
+      0.0,
+      0.0
+    ],
+    "candidate_minus_reference/triage/0.05/coverage": [
+      0.0,
+      0.0
+    ],
+    "candidate_minus_reference/triage/0.05/empirical_error": [
+      0.0,
+      0.0
+    ],
+    "candidate_minus_reference/triage/0.05/violation": [
+      0.0,
+      0.0
+    ],
+    "parity/kl_mean": [
+      0.0,
+      0.0
+    ],
+    "parity/kl_p99": [
+      0.0,
+      0.0
+    ],
+    "parity/top1_flip_rate": [
+      0.0,
+      0.0
+    ],
+    "parity/max_abs_centered": [
+      0.0,
+      0.0
+    ],
+    "parity/rmse_centered": [
+      0.0,
+      0.0
+    ]
+  },
+  "b2_parity_rule": {
+    "checks": {
+      "rmse_centered": {
+        "value": 0.0,
+        "limit": 0.08,
+        "comparison": "<=",
+        "passed": true
+      },
+      "kl_mean": {
+        "value": 0.0,
+        "limit": 0.001,
+        "comparison": "<=",
+        "passed": true
+      },
+      "kl_p99": {
+        "value": 0.0,
+        "limit": 0.01,
+        "comparison": "<=",
+        "passed": true
+      },
+      "top1_change_ci_lower": {
+        "value": 0.0,
+        "limit": -0.01,
+        "comparison": ">=",
+        "passed": true
+      },
+      "ece_adaptive_change": {
+        "value": 0.0,
+        "limit": 0.01,
+        "comparison": "<=",
+        "passed": true
+      }
+    },
+    "diagnostic_max_abs_centered": {
+      "value": 0.0,
+      "b0_limit": 0.01,
+      "within_b0_limit": true
+    },
+    "status": "passed"
+  }
+}

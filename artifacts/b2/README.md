@@ -53,6 +53,60 @@ Timing used 20 warmup and 200 timed synchronized batches over the B0 shuffled re
 
 Batching adds about 18% throughput over B = 1. It saturates by B = 8, which fits a decoder whose large GEMMs already run at the tensor ceiling at B = 1. These are direct-path numbers. The HTTP server still handles one request at a time, so they are not E0 server throughput. [Batch timing](e0v_direct_batches.json)
 
+## Fused Triton image prep
+
+The kernel (`src/basal_opt/kernels/gemma4_image_prep.py`) reproduces the pinned processor: antialiased bicubic resize to the aspect-preserving 16-pixel grid, rescale by 1/255, patch layout, padding to 2,520 patches, and position IDs. PyTorch resizes `uint8` images in two passes with int16 fixed-point weights and rounds to `uint8` between them. The port uses the same weights and the same intermediate, so it is exact. It has two kernels: a horizontal pass, then a vertical pass fused with rescale, patch layout, padding, cast and position IDs.
+
+### Parity
+
+On all 800 `val_eval` images, in batches of 8, the kernel's output equals the processor's bit for bit:
+
+- the float32 output against the processor's float32 `pixel_values`;
+- the BF16 output against the server's BF16 cast of them, which is what the model receives.
+
+The maximum absolute error is 0.0 for both, against a limit of 1e-3. Shapes, position IDs and soft-token counts are identical. BF16 against float32 differs by up to 1.95e-3. That is BF16 spacing in the served input, not kernel error. [Parity and timing](image_prep.json)
+
+Served end to end on top of E0v (row E0v+prep), the 800 `val_eval` option logits are bit-identical to E0v: RMSE 0, KL 0, no flips. So the row passes the B2 rule against the B0 golden logits with exactly E0v's numbers. [Against B0](e0v_prep_comparison.json) · [Against E0v](e0v_prep_vs_e0v.json)
+
+### Batch prep timing
+
+Both paths start from the same encoded bytes in memory. They decode serially with the server's decoder, then produce the BF16 model input on the GPU. The reference path runs the processor and the server's `.to(cuda, bfloat16)` upload and cast. The fused path makes one pinned `uint8` upload, then runs the two kernels. Timing used 20 warmup and 200 timed synchronized batches over the B0 shuffled sequence, with 8 CPU threads for PyTorch.
+
+| Batch | Path | Decode p50 ms | Full p50 / p95 / p99 ms | Full speedup (p50 / throughput) | Prep-only p50 ms | Prep-only speedup |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 8 | reference | 15.82 | 62.76 / 78.69 / 91.68 | | 50.16 | |
+| 8 | fused | 15.82 | 20.23 / 32.70 / 42.04 | **3.10× / 3.02×** | 2.87 | 17.5× |
+| 32 | reference | 70.12 | 289.05 / 321.64 / 351.57 | | 180.52 | |
+| 32 | fused | 70.12 | 106.37 / 127.72 / 156.08 | 2.72× / 2.73× | 14.07 | 12.8× |
+
+The B = 8 target of ≥ 3.0× on the full path (decode, prep and upload) is met. B = 32 is reported at 2.72×. CPU decode is identical in both paths and is now most of the fused time.
+
+### GPU memory traffic
+
+The served reference launches no GPU kernels. For a CPU float32 tensor, `.to("cuda", bfloat16)` converts on the CPU and uploads BF16, so its only VRAM traffic is that upload. The figures below are for one batch of the first 8 `val_eval` images. Kernel DRAM bytes come from `ncu` with caches flushed before each kernel, and copy bytes from `nsys`. Traffic counts kernel DRAM reads and writes, plus host-to-device bytes, plus twice the device-to-device bytes.
+
+| Path | Kernels | Kernel time µs | Kernel DRAM MB | Host-to-device MB | Device-to-device MB | Traffic MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| served reference | 0 | 0 | 0 | 31.29 | 0 | 31.29 |
+| fused Triton | 2 | 263 | 55.6 | 8.38 | 0 | 63.96 |
+| unfused PyTorch GPU ops (diagnostic) | 130 | 1,973 | 911.5 | 8.08 | 57.8 | 1,034.8 |
+
+- **Gate criterion missed.** Against the served reference, "lower DRAM traffic in `ncu`" is missed: 63.96 MB against 31.29 MB. Any GPU-side prep must upload and read the `uint8` input and write the 31 MB BF16 output, so it cannot move fewer VRAM bytes than a path that works on the CPU.
+- **PCIe traffic.** The fused path cuts the upload 3.73×.
+- **Unfused diagnostic.** It moves 16.2× less traffic than the same contract run as unfused GPU ops, which is the saving fusion is meant to show.
+
+Whether the criterion should compare against the unfused GPU path is an open owner decision. [Traffic](image_prep_ncu.json)
+
+### End to end over HTTP (E0v+prep)
+
+| Concurrency | E0v p50 / p95 / p99 ms | E0v+prep p50 / p95 / p99 ms | p50 change | E0v decisions/s | E0v+prep decisions/s | vs E0 | vs E1 cache-cold |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 147.95 / 155.06 / 160.83 | 143.94 / 150.94 / 155.10 | −4.01 ms (−2.7%) | 6.73 | 6.92 | 1.55× | 97% |
+| 8 | 826.03 / 840.87 / 877.17 | 796.08 / 813.86 / 847.40 | −29.95 ms (−3.6%) | 9.66 | 10.01 | 1.79× | 95% |
+| 32 | 3,363.79 / 3,393.23 / 3,398.58 | 3,252.68 / 3,284.28 / 3,286.85 | −111.11 ms (−3.3%) | 9.48 | 9.80 | 1.78× | 96% |
+
+ADR-0002 predicted at most about 4% (≤ 6.5 ms) end to end. The measured gain is 2.7–3.6%, which confirms the prediction. Peak PyTorch allocation is 16,001,208,320 bytes, 4.3 MB above E0v, for the staging and intermediate buffers. Sampled process memory is unchanged at 15,616 MiB. [Timing](e0v_prep_timing.json)
+
 ## Reproduce
 
 ```bash
@@ -66,4 +120,16 @@ for b in 8 32; do
     "artifacts/b2/e0v_b${b}_vs_e0v_b1.json" --model /path/to/verified/snapshot \
     --reference artifacts/b2/e0v_eval.json
 done
+/path/to/server/python benchmarks/scripts/run_b2_image_prep.py --model /path/to/verified/snapshot
+profiling/rtx3090_ncu_image_prep.sh /path/to/server/python /path/to/verified/snapshot
+/path/to/server/python profiling/parsers/image_prep_ncu.py build/b2 artifacts/b2/image_prep_ncu.json
+/path/to/server/python benchmarks/scripts/run_bf16.py --dataset v2 \
+  --model /path/to/verified/snapshot --vision-attention efficient_bf16 --image-prep triton
+/path/to/server/python benchmarks/scripts/compare_b2.py artifacts/b2/e0v_prep_eval.json \
+  artifacts/b2/e0v_prep_comparison.json --model /path/to/verified/snapshot
+/path/to/server/python benchmarks/scripts/compare_b2.py artifacts/b2/e0v_prep_eval.json \
+  artifacts/b2/e0v_prep_vs_e0v.json --model /path/to/verified/snapshot \
+  --reference artifacts/b2/e0v_eval.json
+BASAL_MODEL=/path/to/verified/snapshot /path/to/server/python -m pytest -m gpu \
+  tests/test_triton_prep_parity.py
 ```

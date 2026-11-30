@@ -1,0 +1,1098 @@
+{
+  "ncu": "NVIDIA (R) Nsight Compute Command Line Profiler\nCopyright (c) 2018-2025 NVIDIA Corporation\nVersion 2025.3.1.0 (build 36398880) (public-release)",
+  "parse_command": "/data/basal-omni-inference-opt/venv/bin/python profiling/parsers/image_prep_ncu.py build/b2 artifacts/b2/image_prep_ncu.json",
+  "capture_wrapper": "profiling/rtx3090_ncu_image_prep.sh",
+  "clock_control": "none",
+  "cache_control": "all",
+  "traffic_definition": "kernel DRAM read+write + host-to-device + 2 x device-to-device",
+  "paths": {
+    "reference": {
+      "path": "reference",
+      "metadata": {
+        "schema_version": "1.0",
+        "gate": "B0",
+        "platform": "rtx3090_server",
+        "git_commit": "1b4bb36d3bff7784994bb2489f7204b50e9bbd20",
+        "timestamp_utc": "2026-11-30T19:33:23.127706+00:00",
+        "hardware": {
+          "gpu_name": "NVIDIA GeForce RTX 3090",
+          "compute_capability": "8.6",
+          "vram_total_mb": 24576,
+          "driver_version": "580.178.04",
+          "cuda_version": "12.8",
+          "power_mode": null,
+          "gpu_power_limit_w": 420.0
+        },
+        "software": {
+          "python": "3.12.3",
+          "torch": "2.11.0+cu128",
+          "transformers": "5.17.0",
+          "vllm": null,
+          "tensorrt": null,
+          "basal_version": "2.8.1",
+          "basal_commit": "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
+        },
+        "model": {
+          "repo_id": "Remek/basal-omni-1.0-mini",
+          "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+          "license": "Apache-2.0",
+          "dtype": "bfloat16",
+          "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+        },
+        "dataset": {
+          "name": "basal-mm-v2",
+          "lockfile_sha256": "081065f8bed8ab872757c842874f773640e6f180669db48cd4e10a0400848fb0"
+        },
+        "command": "/data/basal-omni-inference-opt/venv/bin/python profiling/probe_image_prep.py --model /data/basal-omni-inference-opt/model --path reference --metadata build/b2/image-prep-reference-b8.metadata.json",
+        "path": "reference",
+        "batch_size": 8,
+        "sample_ids": [
+          "mm-v2-val_eval-0000",
+          "mm-v2-val_eval-0001",
+          "mm-v2-val_eval-0002",
+          "mm-v2-val_eval-0003",
+          "mm-v2-val_eval-0004",
+          "mm-v2-val_eval-0005",
+          "mm-v2-val_eval-0006",
+          "mm-v2-val_eval-0007"
+        ],
+        "image_sizes": [
+          [
+            224,
+            224
+          ],
+          [
+            384,
+            384
+          ],
+          [
+            512,
+            384
+          ],
+          [
+            768,
+            512
+          ],
+          [
+            1024,
+            768
+          ],
+          [
+            1280,
+            720
+          ],
+          [
+            224,
+            224
+          ],
+          [
+            384,
+            384
+          ]
+        ],
+        "host_to_device_bytes": 31288320
+      },
+      "source_csv_sha256": null,
+      "kernels": [],
+      "kernel_time_ns": 0,
+      "kernel_dram_bytes": 0,
+      "counted_host_to_device_bytes": 31288320,
+      "nsys_host_to_device_bytes": 31288000.0,
+      "nsys_device_to_device_bytes": 0.0,
+      "gpu_memory_traffic_bytes": 31288000.0
+    },
+    "fused": {
+      "path": "fused",
+      "metadata": {
+        "schema_version": "1.0",
+        "gate": "B0",
+        "platform": "rtx3090_server",
+        "git_commit": "1b4bb36d3bff7784994bb2489f7204b50e9bbd20",
+        "timestamp_utc": "2026-11-30T19:33:56.230736+00:00",
+        "hardware": {
+          "gpu_name": "NVIDIA GeForce RTX 3090",
+          "compute_capability": "8.6",
+          "vram_total_mb": 24576,
+          "driver_version": "580.178.04",
+          "cuda_version": "12.8",
+          "power_mode": null,
+          "gpu_power_limit_w": 420.0
+        },
+        "software": {
+          "python": "3.12.3",
+          "torch": "2.11.0+cu128",
+          "transformers": "5.17.0",
+          "vllm": null,
+          "tensorrt": null,
+          "basal_version": "2.8.1",
+          "basal_commit": "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
+        },
+        "model": {
+          "repo_id": "Remek/basal-omni-1.0-mini",
+          "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+          "license": "Apache-2.0",
+          "dtype": "bfloat16",
+          "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+        },
+        "dataset": {
+          "name": "basal-mm-v2",
+          "lockfile_sha256": "081065f8bed8ab872757c842874f773640e6f180669db48cd4e10a0400848fb0"
+        },
+        "command": "/data/basal-omni-inference-opt/venv/bin/python profiling/probe_image_prep.py --model /data/basal-omni-inference-opt/model --path fused --metadata build/b2/image-prep-fused-b8.metadata.json",
+        "path": "fused",
+        "batch_size": 8,
+        "sample_ids": [
+          "mm-v2-val_eval-0000",
+          "mm-v2-val_eval-0001",
+          "mm-v2-val_eval-0002",
+          "mm-v2-val_eval-0003",
+          "mm-v2-val_eval-0004",
+          "mm-v2-val_eval-0005",
+          "mm-v2-val_eval-0006",
+          "mm-v2-val_eval-0007"
+        ],
+        "image_sizes": [
+          [
+            224,
+            224
+          ],
+          [
+            384,
+            384
+          ],
+          [
+            512,
+            384
+          ],
+          [
+            768,
+            512
+          ],
+          [
+            1024,
+            768
+          ],
+          [
+            1280,
+            720
+          ],
+          [
+            224,
+            224
+          ],
+          [
+            384,
+            384
+          ]
+        ],
+        "host_to_device_bytes": 8380416
+      },
+      "source_csv_sha256": "dcb27a8bc36ebc72cac57da37e9d9ef02447d81f9e101c6638b66470dc4a963a",
+      "kernels": [
+        {
+          "kernel": "_horizontal",
+          "time_ns": 138848.0,
+          "dram_read_bytes": 8297216.0,
+          "dram_write_bytes": 9236224.0
+        },
+        {
+          "kernel": "_vertical_patches",
+          "time_ns": 124384.0,
+          "dram_read_bytes": 9877632.0,
+          "dram_write_bytes": 28172416.0
+        }
+      ],
+      "kernel_time_ns": 263232.0,
+      "kernel_dram_bytes": 55583488.0,
+      "counted_host_to_device_bytes": 8380416,
+      "nsys_host_to_device_bytes": 8380000.000000001,
+      "nsys_device_to_device_bytes": 0.0,
+      "gpu_memory_traffic_bytes": 63963488.0
+    },
+    "unfused_gpu": {
+      "path": "unfused_gpu",
+      "metadata": {
+        "schema_version": "1.0",
+        "gate": "B0",
+        "platform": "rtx3090_server",
+        "git_commit": "1b4bb36d3bff7784994bb2489f7204b50e9bbd20",
+        "timestamp_utc": "2026-11-30T19:34:29.275289+00:00",
+        "hardware": {
+          "gpu_name": "NVIDIA GeForce RTX 3090",
+          "compute_capability": "8.6",
+          "vram_total_mb": 24576,
+          "driver_version": "580.178.04",
+          "cuda_version": "12.8",
+          "power_mode": null,
+          "gpu_power_limit_w": 420.0
+        },
+        "software": {
+          "python": "3.12.3",
+          "torch": "2.11.0+cu128",
+          "transformers": "5.17.0",
+          "vllm": null,
+          "tensorrt": null,
+          "basal_version": "2.8.1",
+          "basal_commit": "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
+        },
+        "model": {
+          "repo_id": "Remek/basal-omni-1.0-mini",
+          "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+          "license": "Apache-2.0",
+          "dtype": "bfloat16",
+          "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+        },
+        "dataset": {
+          "name": "basal-mm-v2",
+          "lockfile_sha256": "081065f8bed8ab872757c842874f773640e6f180669db48cd4e10a0400848fb0"
+        },
+        "command": "/data/basal-omni-inference-opt/venv/bin/python profiling/probe_image_prep.py --model /data/basal-omni-inference-opt/model --path unfused_gpu --metadata build/b2/image-prep-unfused_gpu-b8.metadata.json",
+        "path": "unfused_gpu",
+        "batch_size": 8,
+        "sample_ids": [
+          "mm-v2-val_eval-0000",
+          "mm-v2-val_eval-0001",
+          "mm-v2-val_eval-0002",
+          "mm-v2-val_eval-0003",
+          "mm-v2-val_eval-0004",
+          "mm-v2-val_eval-0005",
+          "mm-v2-val_eval-0006",
+          "mm-v2-val_eval-0007"
+        ],
+        "image_sizes": [
+          [
+            224,
+            224
+          ],
+          [
+            384,
+            384
+          ],
+          [
+            512,
+            384
+          ],
+          [
+            768,
+            512
+          ],
+          [
+            1024,
+            768
+          ],
+          [
+            1280,
+            720
+          ],
+          [
+            224,
+            224
+          ],
+          [
+            384,
+            384
+          ]
+        ],
+        "host_to_device_bytes": 8079360
+      },
+      "source_csv_sha256": "06fb316b54271c24f543114ac8e510fcdfe1b0f27053eec0a6eff55ae88a6753",
+      "kernels": [
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 4544.0,
+          "dram_read_bytes": 182912.0,
+          "dram_write_bytes": 9216.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 3360.0,
+          "dram_read_bytes": 612608.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void unnamed>::upsample_gen2d_aa_out_frame<float, float, upsample_antialias::BicubicFilterFunctor>(T2, T2, torch::GenericPackedTensorAccessor<torch::TensorAccessor<c10::ArrayRef<long>, const T1, 3, torch::DefaultPtrTraits, long>, detail::IndexBoundsCheck<4, long>, const T1, 4, torch::DefaultPtrTraits, long>, torch::GenericPackedTensorAccessor<torch::TensorAccessor<c10::ArrayRef<long>, T1, 3, torch::DefaultPtrTraits, long>, detail::IndexBoundsCheck<4, long>, T1, 4, torch::DefaultPtrTraits, long>, const T3 &)",
+          "time_ns": 74432.0,
+          "dram_read_bytes": 630912.0,
+          "dram_write_bytes": 3955456.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 15680.0,
+          "dram_read_bytes": 7088768.0,
+          "dram_write_bytes": 4002560.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, unnamed>::launch_clamp_scalar(TensorIteratorBase &, c10::Scalar, c10::Scalar, detail::ClampLimits)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 14528.0,
+          "dram_read_bytes": 7085952.0,
+          "dram_write_bytes": 3949056.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, round_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 2)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 14752.0,
+          "dram_read_bytes": 7083648.0,
+          "dram_write_bytes": 3950976.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 1)]::operator ()() const::[lambda(unsigned char) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 12768.0,
+          "dram_read_bytes": 7114368.0,
+          "dram_write_bytes": 487168.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 13600.0,
+          "dram_read_bytes": 1803392.0,
+          "dram_write_bytes": 3905536.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, AUnaryFunctor<float, float, float, binary_internal::MulFunctor<float>>, std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 14336.0,
+          "dram_read_bytes": 7083392.0,
+          "dram_write_bytes": 3838080.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 15776.0,
+          "dram_read_bytes": 7089280.0,
+          "dram_write_bytes": 3976960.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, FillFunctor<float>, std::array<char *, 1>>(int, T2, T3)",
+          "time_ns": 7968.0,
+          "dram_read_bytes": 4352.0,
+          "dram_write_bytes": 4621184.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, bfloat16_copy_kernel_cuda(TensorIteratorBase &)::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 11616.0,
+          "dram_read_bytes": 7746688.0,
+          "dram_write_bytes": 736000.0
+        },
+        {
+          "kernel": "void <unnamed>::elementwise_kernel_with_index<int, arange_cuda_out(const c10::Scalar &, const c10::Scalar &, const c10::Scalar &, Tensor &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 4)]::operator ()() const::[lambda(long) (instance 1)]>(T1, T2, function_traits<T2>::result_type *)",
+          "time_ns": 1664.0,
+          "dram_read_bytes": 2688.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void <unnamed>::elementwise_kernel_with_index<int, arange_cuda_out(const c10::Scalar &, const c10::Scalar &, const c10::Scalar &, Tensor &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 4)]::operator ()() const::[lambda(long) (instance 1)]>(T1, T2, function_traits<T2>::result_type *)",
+          "time_ns": 1632.0,
+          "dram_read_bytes": 3072.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void unnamed>::CatArrayBatchedCopy<unnamed>::OpaqueType<8>, unsigned int, 3, 64, 64>(T1 *, unnamed>::CatArrInputTensorMetadata<T1, T2, T4, T5>, unnamed>::TensorSizeStride<T2, 4>, int, T2)",
+          "time_ns": 3808.0,
+          "dram_read_bytes": 6656.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<2, FillFunctor<long>, std::array<char *, 1>>(int, T2, T3)",
+          "time_ns": 1792.0,
+          "dram_read_bytes": 4352.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 4416.0,
+          "dram_read_bytes": 474624.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 5280.0,
+          "dram_read_bytes": 1780352.0,
+          "dram_write_bytes": 128.0
+        },
+        {
+          "kernel": "void unnamed>::upsample_gen2d_aa_out_frame<float, float, upsample_antialias::BicubicFilterFunctor>(T2, T2, torch::GenericPackedTensorAccessor<torch::TensorAccessor<c10::ArrayRef<long>, const T1, 3, torch::DefaultPtrTraits, long>, detail::IndexBoundsCheck<4, long>, const T1, 4, torch::DefaultPtrTraits, long>, torch::GenericPackedTensorAccessor<torch::TensorAccessor<c10::ArrayRef<long>, T1, 3, torch::DefaultPtrTraits, long>, detail::IndexBoundsCheck<4, long>, T1, 4, torch::DefaultPtrTraits, long>, const T3 &)",
+          "time_ns": 76128.0,
+          "dram_read_bytes": 1799424.0,
+          "dram_write_bytes": 3984512.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 15808.0,
+          "dram_read_bytes": 7091072.0,
+          "dram_write_bytes": 3995264.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, unnamed>::launch_clamp_scalar(TensorIteratorBase &, c10::Scalar, c10::Scalar, detail::ClampLimits)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 14624.0,
+          "dram_read_bytes": 7085824.0,
+          "dram_write_bytes": 3932544.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, round_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 2)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 14560.0,
+          "dram_read_bytes": 7083648.0,
+          "dram_write_bytes": 3912064.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 1)]::operator ()() const::[lambda(unsigned char) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 12768.0,
+          "dram_read_bytes": 7113472.0,
+          "dram_write_bytes": 434048.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 13408.0,
+          "dram_read_bytes": 1809408.0,
+          "dram_write_bytes": 3924736.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, AUnaryFunctor<float, float, float, binary_internal::MulFunctor<float>>, std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 13952.0,
+          "dram_read_bytes": 7083008.0,
+          "dram_write_bytes": 3815680.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 15872.0,
+          "dram_read_bytes": 7088768.0,
+          "dram_write_bytes": 4043904.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, FillFunctor<float>, std::array<char *, 1>>(int, T2, T3)",
+          "time_ns": 8000.0,
+          "dram_read_bytes": 4480.0,
+          "dram_write_bytes": 4610304.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, bfloat16_copy_kernel_cuda(TensorIteratorBase &)::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 11808.0,
+          "dram_read_bytes": 7747072.0,
+          "dram_write_bytes": 785536.0
+        },
+        {
+          "kernel": "void <unnamed>::elementwise_kernel_with_index<int, arange_cuda_out(const c10::Scalar &, const c10::Scalar &, const c10::Scalar &, Tensor &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 4)]::operator ()() const::[lambda(long) (instance 1)]>(T1, T2, function_traits<T2>::result_type *)",
+          "time_ns": 1664.0,
+          "dram_read_bytes": 3072.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void <unnamed>::elementwise_kernel_with_index<int, arange_cuda_out(const c10::Scalar &, const c10::Scalar &, const c10::Scalar &, Tensor &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 4)]::operator ()() const::[lambda(long) (instance 1)]>(T1, T2, function_traits<T2>::result_type *)",
+          "time_ns": 1664.0,
+          "dram_read_bytes": 2816.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void unnamed>::CatArrayBatchedCopy<unnamed>::OpaqueType<8>, unsigned int, 3, 64, 64>(T1 *, unnamed>::CatArrInputTensorMetadata<T1, T2, T4, T5>, unnamed>::TensorSizeStride<T2, 4>, int, T2)",
+          "time_ns": 3648.0,
+          "dram_read_bytes": 6656.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<2, FillFunctor<long>, std::array<char *, 1>>(int, T2, T3)",
+          "time_ns": 1664.0,
+          "dram_read_bytes": 4608.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 5984.0,
+          "dram_read_bytes": 621952.0,
+          "dram_write_bytes": 256.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 5984.0,
+          "dram_read_bytes": 2369408.0,
+          "dram_write_bytes": 2176.0
+        },
+        {
+          "kernel": "void unnamed>::upsample_gen2d_aa_out_frame<float, float, upsample_antialias::BicubicFilterFunctor>(T2, T2, torch::GenericPackedTensorAccessor<torch::TensorAccessor<c10::ArrayRef<long>, const T1, 3, torch::DefaultPtrTraits, long>, detail::IndexBoundsCheck<4, long>, const T1, 4, torch::DefaultPtrTraits, long>, torch::GenericPackedTensorAccessor<torch::TensorAccessor<c10::ArrayRef<long>, T1, 3, torch::DefaultPtrTraits, long>, detail::IndexBoundsCheck<4, long>, T1, 4, torch::DefaultPtrTraits, long>, const T3 &)",
+          "time_ns": 73152.0,
+          "dram_read_bytes": 2389376.0,
+          "dram_write_bytes": 4443648.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 16352.0,
+          "dram_read_bytes": 7365632.0,
+          "dram_write_bytes": 4320256.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, unnamed>::launch_clamp_scalar(TensorIteratorBase &, c10::Scalar, c10::Scalar, detail::ClampLimits)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 15104.0,
+          "dram_read_bytes": 7362560.0,
+          "dram_write_bytes": 4259072.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, round_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 2)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 15200.0,
+          "dram_read_bytes": 7360256.0,
+          "dram_write_bytes": 4227200.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 1)]::operator ()() const::[lambda(unsigned char) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 12672.0,
+          "dram_read_bytes": 7391744.0,
+          "dram_write_bytes": 513920.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 13248.0,
+          "dram_read_bytes": 1871744.0,
+          "dram_write_bytes": 4198016.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, AUnaryFunctor<float, float, float, binary_internal::MulFunctor<float>>, std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 15072.0,
+          "dram_read_bytes": 7359872.0,
+          "dram_write_bytes": 4131840.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 16160.0,
+          "dram_read_bytes": 7365248.0,
+          "dram_write_bytes": 4378752.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, FillFunctor<float>, std::array<char *, 1>>(int, T2, T3)",
+          "time_ns": 7840.0,
+          "dram_read_bytes": 4352.0,
+          "dram_write_bytes": 4590336.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, bfloat16_copy_kernel_cuda(TensorIteratorBase &)::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 11616.0,
+          "dram_read_bytes": 7746688.0,
+          "dram_write_bytes": 840960.0
+        },
+        {
+          "kernel": "void <unnamed>::elementwise_kernel_with_index<int, arange_cuda_out(const c10::Scalar &, const c10::Scalar &, const c10::Scalar &, Tensor &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 4)]::operator ()() const::[lambda(long) (instance 1)]>(T1, T2, function_traits<T2>::result_type *)",
+          "time_ns": 1568.0,
+          "dram_read_bytes": 2688.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void <unnamed>::elementwise_kernel_with_index<int, arange_cuda_out(const c10::Scalar &, const c10::Scalar &, const c10::Scalar &, Tensor &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 4)]::operator ()() const::[lambda(long) (instance 1)]>(T1, T2, function_traits<T2>::result_type *)",
+          "time_ns": 1568.0,
+          "dram_read_bytes": 2688.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void unnamed>::CatArrayBatchedCopy<unnamed>::OpaqueType<8>, unsigned int, 3, 64, 64>(T1 *, unnamed>::CatArrInputTensorMetadata<T1, T2, T4, T5>, unnamed>::TensorSizeStride<T2, 4>, int, T2)",
+          "time_ns": 3520.0,
+          "dram_read_bytes": 6656.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<2, FillFunctor<long>, std::array<char *, 1>>(int, T2, T3)",
+          "time_ns": 1696.0,
+          "dram_read_bytes": 4352.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 9184.0,
+          "dram_read_bytes": 1211776.0,
+          "dram_write_bytes": 1595520.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 16896.0,
+          "dram_read_bytes": 10283904.0,
+          "dram_write_bytes": 2190464.0
+        },
+        {
+          "kernel": "void unnamed>::upsample_gen2d_aa_out_frame<float, float, upsample_antialias::BicubicFilterFunctor>(T2, T2, torch::GenericPackedTensorAccessor<torch::TensorAccessor<c10::ArrayRef<long>, const T1, 3, torch::DefaultPtrTraits, long>, detail::IndexBoundsCheck<4, long>, const T1, 4, torch::DefaultPtrTraits, long>, torch::GenericPackedTensorAccessor<torch::TensorAccessor<c10::ArrayRef<long>, T1, 3, torch::DefaultPtrTraits, long>, detail::IndexBoundsCheck<4, long>, T1, 4, torch::DefaultPtrTraits, long>, const T3 &)",
+          "time_ns": 71296.0,
+          "dram_read_bytes": 4750336.0,
+          "dram_write_bytes": 4189312.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 15872.0,
+          "dram_read_bytes": 7199616.0,
+          "dram_write_bytes": 4162688.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, unnamed>::launch_clamp_scalar(TensorIteratorBase &, c10::Scalar, c10::Scalar, detail::ClampLimits)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 14880.0,
+          "dram_read_bytes": 7196672.0,
+          "dram_write_bytes": 4065152.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, round_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 2)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 14784.0,
+          "dram_read_bytes": 7194240.0,
+          "dram_write_bytes": 4049664.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 1)]::operator ()() const::[lambda(unsigned char) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 12512.0,
+          "dram_read_bytes": 7224320.0,
+          "dram_write_bytes": 416768.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 13248.0,
+          "dram_read_bytes": 1830272.0,
+          "dram_write_bytes": 4016000.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, AUnaryFunctor<float, float, float, binary_internal::MulFunctor<float>>, std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 14752.0,
+          "dram_read_bytes": 7193728.0,
+          "dram_write_bytes": 4020992.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 15872.0,
+          "dram_read_bytes": 7200000.0,
+          "dram_write_bytes": 4182656.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, FillFunctor<float>, std::array<char *, 1>>(int, T2, T3)",
+          "time_ns": 7840.0,
+          "dram_read_bytes": 4736.0,
+          "dram_write_bytes": 4615424.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, bfloat16_copy_kernel_cuda(TensorIteratorBase &)::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 11616.0,
+          "dram_read_bytes": 7747072.0,
+          "dram_write_bytes": 735488.0
+        },
+        {
+          "kernel": "void <unnamed>::elementwise_kernel_with_index<int, arange_cuda_out(const c10::Scalar &, const c10::Scalar &, const c10::Scalar &, Tensor &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 4)]::operator ()() const::[lambda(long) (instance 1)]>(T1, T2, function_traits<T2>::result_type *)",
+          "time_ns": 1568.0,
+          "dram_read_bytes": 2688.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void <unnamed>::elementwise_kernel_with_index<int, arange_cuda_out(const c10::Scalar &, const c10::Scalar &, const c10::Scalar &, Tensor &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 4)]::operator ()() const::[lambda(long) (instance 1)]>(T1, T2, function_traits<T2>::result_type *)",
+          "time_ns": 1600.0,
+          "dram_read_bytes": 2816.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void unnamed>::CatArrayBatchedCopy<unnamed>::OpaqueType<8>, unsigned int, 3, 64, 64>(T1 *, unnamed>::CatArrInputTensorMetadata<T1, T2, T4, T5>, unnamed>::TensorSizeStride<T2, 4>, int, T2)",
+          "time_ns": 3520.0,
+          "dram_read_bytes": 6656.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<2, FillFunctor<long>, std::array<char *, 1>>(int, T2, T3)",
+          "time_ns": 1728.0,
+          "dram_read_bytes": 4480.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 16448.0,
+          "dram_read_bytes": 2392448.0,
+          "dram_write_bytes": 6267392.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 42752.0,
+          "dram_read_bytes": 28280448.0,
+          "dram_write_bytes": 7066880.0
+        },
+        {
+          "kernel": "void unnamed>::upsample_gen2d_aa_out_frame<float, float, upsample_antialias::BicubicFilterFunctor>(T2, T2, torch::GenericPackedTensorAccessor<torch::TensorAccessor<c10::ArrayRef<long>, const T1, 3, torch::DefaultPtrTraits, long>, detail::IndexBoundsCheck<4, long>, const T1, 4, torch::DefaultPtrTraits, long>, torch::GenericPackedTensorAccessor<torch::TensorAccessor<c10::ArrayRef<long>, T1, 3, torch::DefaultPtrTraits, long>, detail::IndexBoundsCheck<4, long>, T1, 4, torch::DefaultPtrTraits, long>, const T3 &)",
+          "time_ns": 109856.0,
+          "dram_read_bytes": 9474560.0,
+          "dram_write_bytes": 4736768.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 16480.0,
+          "dram_read_bytes": 7365632.0,
+          "dram_write_bytes": 4351488.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, unnamed>::launch_clamp_scalar(TensorIteratorBase &, c10::Scalar, c10::Scalar, detail::ClampLimits)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 15360.0,
+          "dram_read_bytes": 7362688.0,
+          "dram_write_bytes": 4236672.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, round_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 2)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 15232.0,
+          "dram_read_bytes": 7360000.0,
+          "dram_write_bytes": 4276864.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 1)]::operator ()() const::[lambda(unsigned char) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 12608.0,
+          "dram_read_bytes": 7389952.0,
+          "dram_write_bytes": 426752.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 13376.0,
+          "dram_read_bytes": 1871488.0,
+          "dram_write_bytes": 4185216.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, AUnaryFunctor<float, float, float, binary_internal::MulFunctor<float>>, std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 14976.0,
+          "dram_read_bytes": 7359872.0,
+          "dram_write_bytes": 4158592.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 16160.0,
+          "dram_read_bytes": 7365248.0,
+          "dram_write_bytes": 4327040.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, FillFunctor<float>, std::array<char *, 1>>(int, T2, T3)",
+          "time_ns": 7744.0,
+          "dram_read_bytes": 4608.0,
+          "dram_write_bytes": 4586496.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, bfloat16_copy_kernel_cuda(TensorIteratorBase &)::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 11648.0,
+          "dram_read_bytes": 7746944.0,
+          "dram_write_bytes": 785408.0
+        },
+        {
+          "kernel": "void <unnamed>::elementwise_kernel_with_index<int, arange_cuda_out(const c10::Scalar &, const c10::Scalar &, const c10::Scalar &, Tensor &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 4)]::operator ()() const::[lambda(long) (instance 1)]>(T1, T2, function_traits<T2>::result_type *)",
+          "time_ns": 1568.0,
+          "dram_read_bytes": 2688.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void <unnamed>::elementwise_kernel_with_index<int, arange_cuda_out(const c10::Scalar &, const c10::Scalar &, const c10::Scalar &, Tensor &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 4)]::operator ()() const::[lambda(long) (instance 1)]>(T1, T2, function_traits<T2>::result_type *)",
+          "time_ns": 1536.0,
+          "dram_read_bytes": 2816.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void unnamed>::CatArrayBatchedCopy<unnamed>::OpaqueType<8>, unsigned int, 3, 64, 64>(T1 *, unnamed>::CatArrInputTensorMetadata<T1, T2, T4, T5>, unnamed>::TensorSizeStride<T2, 4>, int, T2)",
+          "time_ns": 3552.0,
+          "dram_read_bytes": 6656.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<2, FillFunctor<long>, std::array<char *, 1>>(int, T2, T3)",
+          "time_ns": 1664.0,
+          "dram_read_bytes": 4480.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 19168.0,
+          "dram_read_bytes": 2798080.0,
+          "dram_write_bytes": 7904384.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 50208.0,
+          "dram_read_bytes": 33163904.0,
+          "dram_write_bytes": 8676608.0
+        },
+        {
+          "kernel": "void unnamed>::upsample_gen2d_aa_out_frame<float, float, upsample_antialias::BicubicFilterFunctor>(T2, T2, torch::GenericPackedTensorAccessor<torch::TensorAccessor<c10::ArrayRef<long>, const T1, 3, torch::DefaultPtrTraits, long>, detail::IndexBoundsCheck<4, long>, const T1, 4, torch::DefaultPtrTraits, long>, torch::GenericPackedTensorAccessor<torch::TensorAccessor<c10::ArrayRef<long>, T1, 3, torch::DefaultPtrTraits, long>, detail::IndexBoundsCheck<4, long>, T1, 4, torch::DefaultPtrTraits, long>, const T3 &)",
+          "time_ns": 112544.0,
+          "dram_read_bytes": 11096832.0,
+          "dram_write_bytes": 4763648.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 16384.0,
+          "dram_read_bytes": 7310464.0,
+          "dram_write_bytes": 4259712.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, unnamed>::launch_clamp_scalar(TensorIteratorBase &, c10::Scalar, c10::Scalar, detail::ClampLimits)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 15008.0,
+          "dram_read_bytes": 7307520.0,
+          "dram_write_bytes": 4132096.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, round_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 2)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 14560.0,
+          "dram_read_bytes": 7304704.0,
+          "dram_write_bytes": 4155648.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 1)]::operator ()() const::[lambda(unsigned char) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 12576.0,
+          "dram_read_bytes": 7334656.0,
+          "dram_write_bytes": 422912.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 12864.0,
+          "dram_read_bytes": 1857408.0,
+          "dram_write_bytes": 4121856.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, AUnaryFunctor<float, float, float, binary_internal::MulFunctor<float>>, std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 14816.0,
+          "dram_read_bytes": 7304320.0,
+          "dram_write_bytes": 4160640.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 16256.0,
+          "dram_read_bytes": 7310336.0,
+          "dram_write_bytes": 4299136.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, FillFunctor<float>, std::array<char *, 1>>(int, T2, T3)",
+          "time_ns": 7904.0,
+          "dram_read_bytes": 4480.0,
+          "dram_write_bytes": 4639616.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, bfloat16_copy_kernel_cuda(TensorIteratorBase &)::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 11584.0,
+          "dram_read_bytes": 7746816.0,
+          "dram_write_bytes": 753152.0
+        },
+        {
+          "kernel": "void <unnamed>::elementwise_kernel_with_index<int, arange_cuda_out(const c10::Scalar &, const c10::Scalar &, const c10::Scalar &, Tensor &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 4)]::operator ()() const::[lambda(long) (instance 1)]>(T1, T2, function_traits<T2>::result_type *)",
+          "time_ns": 1568.0,
+          "dram_read_bytes": 2688.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void <unnamed>::elementwise_kernel_with_index<int, arange_cuda_out(const c10::Scalar &, const c10::Scalar &, const c10::Scalar &, Tensor &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 4)]::operator ()() const::[lambda(long) (instance 1)]>(T1, T2, function_traits<T2>::result_type *)",
+          "time_ns": 1536.0,
+          "dram_read_bytes": 2816.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void unnamed>::CatArrayBatchedCopy<unnamed>::OpaqueType<8>, unsigned int, 3, 64, 64>(T1 *, unnamed>::CatArrInputTensorMetadata<T1, T2, T4, T5>, unnamed>::TensorSizeStride<T2, 4>, int, T2)",
+          "time_ns": 3552.0,
+          "dram_read_bytes": 6656.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<2, FillFunctor<long>, std::array<char *, 1>>(int, T2, T3)",
+          "time_ns": 1728.0,
+          "dram_read_bytes": 4480.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 3808.0,
+          "dram_read_bytes": 182656.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 3552.0,
+          "dram_read_bytes": 612224.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void unnamed>::upsample_gen2d_aa_out_frame<float, float, upsample_antialias::BicubicFilterFunctor>(T2, T2, torch::GenericPackedTensorAccessor<torch::TensorAccessor<c10::ArrayRef<long>, const T1, 3, torch::DefaultPtrTraits, long>, detail::IndexBoundsCheck<4, long>, const T1, 4, torch::DefaultPtrTraits, long>, torch::GenericPackedTensorAccessor<torch::TensorAccessor<c10::ArrayRef<long>, T1, 3, torch::DefaultPtrTraits, long>, detail::IndexBoundsCheck<4, long>, T1, 4, torch::DefaultPtrTraits, long>, const T3 &)",
+          "time_ns": 70112.0,
+          "dram_read_bytes": 630912.0,
+          "dram_write_bytes": 3984256.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 15744.0,
+          "dram_read_bytes": 7089024.0,
+          "dram_write_bytes": 4000640.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, unnamed>::launch_clamp_scalar(TensorIteratorBase &, c10::Scalar, c10::Scalar, detail::ClampLimits)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 14560.0,
+          "dram_read_bytes": 7086080.0,
+          "dram_write_bytes": 3881472.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, round_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 2)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 14688.0,
+          "dram_read_bytes": 7083776.0,
+          "dram_write_bytes": 3954176.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 1)]::operator ()() const::[lambda(unsigned char) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 12128.0,
+          "dram_read_bytes": 7113600.0,
+          "dram_write_bytes": 354560.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 12704.0,
+          "dram_read_bytes": 1802624.0,
+          "dram_write_bytes": 3897472.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, AUnaryFunctor<float, float, float, binary_internal::MulFunctor<float>>, std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 14432.0,
+          "dram_read_bytes": 7083520.0,
+          "dram_write_bytes": 3927936.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 15648.0,
+          "dram_read_bytes": 7089280.0,
+          "dram_write_bytes": 4033792.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, FillFunctor<float>, std::array<char *, 1>>(int, T2, T3)",
+          "time_ns": 7712.0,
+          "dram_read_bytes": 4736.0,
+          "dram_write_bytes": 4648448.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, bfloat16_copy_kernel_cuda(TensorIteratorBase &)::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 11520.0,
+          "dram_read_bytes": 7747072.0,
+          "dram_write_bytes": 767232.0
+        },
+        {
+          "kernel": "void <unnamed>::elementwise_kernel_with_index<int, arange_cuda_out(const c10::Scalar &, const c10::Scalar &, const c10::Scalar &, Tensor &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 4)]::operator ()() const::[lambda(long) (instance 1)]>(T1, T2, function_traits<T2>::result_type *)",
+          "time_ns": 1664.0,
+          "dram_read_bytes": 2688.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void <unnamed>::elementwise_kernel_with_index<int, arange_cuda_out(const c10::Scalar &, const c10::Scalar &, const c10::Scalar &, Tensor &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 4)]::operator ()() const::[lambda(long) (instance 1)]>(T1, T2, function_traits<T2>::result_type *)",
+          "time_ns": 1568.0,
+          "dram_read_bytes": 2816.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void unnamed>::CatArrayBatchedCopy<unnamed>::OpaqueType<8>, unsigned int, 3, 64, 64>(T1 *, unnamed>::CatArrInputTensorMetadata<T1, T2, T4, T5>, unnamed>::TensorSizeStride<T2, 4>, int, T2)",
+          "time_ns": 3616.0,
+          "dram_read_bytes": 6656.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<2, FillFunctor<long>, std::array<char *, 1>>(int, T2, T3)",
+          "time_ns": 1664.0,
+          "dram_read_bytes": 4224.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 4128.0,
+          "dram_read_bytes": 474624.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 5088.0,
+          "dram_read_bytes": 1779584.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void unnamed>::upsample_gen2d_aa_out_frame<float, float, upsample_antialias::BicubicFilterFunctor>(T2, T2, torch::GenericPackedTensorAccessor<torch::TensorAccessor<c10::ArrayRef<long>, const T1, 3, torch::DefaultPtrTraits, long>, detail::IndexBoundsCheck<4, long>, const T1, 4, torch::DefaultPtrTraits, long>, torch::GenericPackedTensorAccessor<torch::TensorAccessor<c10::ArrayRef<long>, T1, 3, torch::DefaultPtrTraits, long>, detail::IndexBoundsCheck<4, long>, T1, 4, torch::DefaultPtrTraits, long>, const T3 &)",
+          "time_ns": 71648.0,
+          "dram_read_bytes": 1798656.0,
+          "dram_write_bytes": 3976064.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 15936.0,
+          "dram_read_bytes": 7089792.0,
+          "dram_write_bytes": 4098432.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, unnamed>::launch_clamp_scalar(TensorIteratorBase &, c10::Scalar, c10::Scalar, detail::ClampLimits)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 14656.0,
+          "dram_read_bytes": 7085824.0,
+          "dram_write_bytes": 3910272.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, round_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 2)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 14560.0,
+          "dram_read_bytes": 7083776.0,
+          "dram_write_bytes": 3913856.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 1)]::operator ()() const::[lambda(unsigned char) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 12512.0,
+          "dram_read_bytes": 7113472.0,
+          "dram_write_bytes": 390912.0
+        },
+        {
+          "kernel": "void unrolled_elementwise_kernel<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)], std::array<char *, 2>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, memory::LoadWithCast<1>, memory::StoreWithCast<1>>(int, T1, T2, T4, T5, T6, T7)",
+          "time_ns": 12704.0,
+          "dram_read_bytes": 1802496.0,
+          "dram_write_bytes": 3906816.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, AUnaryFunctor<float, float, float, binary_internal::MulFunctor<float>>, std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 14272.0,
+          "dram_read_bytes": 7083264.0,
+          "dram_write_bytes": 3864320.0
+        },
+        {
+          "kernel": "void elementwise_kernel<128, 2, void gpu_kernel_impl_nocast<direct_copy_kernel_cuda(TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 7)]::operator ()() const::[lambda(float) (instance 1)]>(TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+          "time_ns": 15616.0,
+          "dram_read_bytes": 7089920.0,
+          "dram_write_bytes": 3989120.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, FillFunctor<float>, std::array<char *, 1>>(int, T2, T3)",
+          "time_ns": 7776.0,
+          "dram_read_bytes": 4224.0,
+          "dram_write_bytes": 4617472.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<4, bfloat16_copy_kernel_cuda(TensorIteratorBase &)::[lambda(float) (instance 1)], std::array<char *, 2>>(int, T2, T3)",
+          "time_ns": 11712.0,
+          "dram_read_bytes": 7746816.0,
+          "dram_write_bytes": 803840.0
+        },
+        {
+          "kernel": "void <unnamed>::elementwise_kernel_with_index<int, arange_cuda_out(const c10::Scalar &, const c10::Scalar &, const c10::Scalar &, Tensor &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 4)]::operator ()() const::[lambda(long) (instance 1)]>(T1, T2, function_traits<T2>::result_type *)",
+          "time_ns": 1568.0,
+          "dram_read_bytes": 2688.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void <unnamed>::elementwise_kernel_with_index<int, arange_cuda_out(const c10::Scalar &, const c10::Scalar &, const c10::Scalar &, Tensor &)::[lambda() (instance 1)]::operator ()() const::[lambda() (instance 4)]::operator ()() const::[lambda(long) (instance 1)]>(T1, T2, function_traits<T2>::result_type *)",
+          "time_ns": 1536.0,
+          "dram_read_bytes": 2688.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void unnamed>::CatArrayBatchedCopy<unnamed>::OpaqueType<8>, unsigned int, 3, 64, 64>(T1 *, unnamed>::CatArrInputTensorMetadata<T1, T2, T4, T5>, unnamed>::TensorSizeStride<T2, 4>, int, T2)",
+          "time_ns": 3616.0,
+          "dram_read_bytes": 6528.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void vectorized_elementwise_kernel<2, FillFunctor<long>, std::array<char *, 1>>(int, T2, T3)",
+          "time_ns": 1728.0,
+          "dram_read_bytes": 4352.0,
+          "dram_write_bytes": 0.0
+        },
+        {
+          "kernel": "void unnamed>::CatArrayBatchedCopy_vectorized<unnamed>::OpaqueType<2>, unsigned int, 1, 128, 1, 16, 8>(char *, unnamed>::CatArrInputTensorMetadata<T1, T2, T4, T5>, unnamed>::TensorSizeStride<T2, 4>, int, T2)",
+          "time_ns": 71456.0,
+          "dram_read_bytes": 30979584.0,
+          "dram_write_bytes": 27883136.0
+        },
+        {
+          "kernel": "void unnamed>::CatArrayBatchedCopy_vectorized<unnamed>::OpaqueType<8>, unsigned int, 1, 128, 1, 16, 2>(char *, unnamed>::CatArrInputTensorMetadata<T1, T2, T4, T5>, unnamed>::TensorSizeStride<T2, 4>, int, T2)",
+          "time_ns": 2784.0,
+          "dram_read_bytes": 325888.0,
+          "dram_write_bytes": 0.0
+        }
+      ],
+      "kernel_time_ns": 1973056.0,
+      "kernel_dram_bytes": 911079296.0,
+      "counted_host_to_device_bytes": 8079360,
+      "nsys_host_to_device_bytes": 8079000.000000001,
+      "nsys_device_to_device_bytes": 57807000.0,
+      "gpu_memory_traffic_bytes": 1034772296.0
+    }
+  },
+  "versus_served_reference": {
+    "kernel_dram_lower": false,
+    "host_to_device_ratio_reference_over_fused": 3.733651551312649,
+    "traffic_ratio_reference_over_fused": 0.48915406239259496
+  },
+  "versus_unfused_gpu_diagnostic": {
+    "kernel_dram_ratio_unfused_over_fused": 16.391186101886948,
+    "traffic_ratio_unfused_over_fused": 16.177546415229887
+  }
+}
