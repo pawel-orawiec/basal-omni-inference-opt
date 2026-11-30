@@ -55,7 +55,8 @@ FLOOR_MS = 2.0  # ADR-0002: lowest DRAM-floor estimate for the fused chain, per 
 TARGET = 1.25
 CATEGORIES = (
     ("fused_attention", re.compile(r"fmha|attention_kernel|flash", re.I)),
-    ("gemm", re.compile(r"gemm|cutlass|ampere_.*_tn|sm80_xmma", re.I)),
+    # Inductor's Triton GEMM templates (max-autotune) are named `triton_tem_*`.
+    ("gemm", re.compile(r"gemm|cutlass|ampere_.*_tn|sm80_xmma|triton_tem_", re.I)),
 )
 
 

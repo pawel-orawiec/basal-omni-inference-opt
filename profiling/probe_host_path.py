@@ -31,12 +31,14 @@ import inspect
 import json
 import pstats
 import random
+import socket
 import sys
 import time
 from collections import defaultdict
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from unittest.mock import patch
 
@@ -47,6 +49,7 @@ from basal import server
 from starlette import responses as starlette_responses
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks" / "scripts"))
+import run_bf16  # noqa: E402
 from profile_eager import eager_server  # noqa: E402
 from run_bf16 import benchmark_paths, header, localhost, prepare, read_split, save_json  # noqa: E402
 from run_pilot import request_for  # noqa: E402
@@ -302,6 +305,28 @@ async def run(args: argparse.Namespace) -> None:
             }
             print(row, json.dumps(results[row]["http_residuals"]), f"gap {gap:.2f} ms", flush=True)
     with vision_attention(tower, "efficient_bf16"):
+        # The harness listener is `socket.socket()` (protocol 0), so asyncio leaves Nagle on for
+        # accepted connections. The same E0v HTTP pass with an IPPROTO_TCP listener isolates it.
+        tcp = SimpleNamespace(
+            socket=lambda: socket.socket(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP)
+        )
+        nodelay = Stages()
+        with patch.object(run_bf16, "socket", tcp):
+            await http_pass(srv, flags, bodies, args.warmup, nodelay)
+        nodelay_summary = summary(nodelay.rows)
+        results["E0v_ipproto_tcp_listener"] = {
+            "vision_attention": "efficient_bf16",
+            "listener": "socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)",
+            "http_stages": nodelay_summary,
+            "http_residuals": residuals(nodelay_summary, nodelay.rows),
+            "http_minus_direct_p50_ms": nodelay_summary["http_request_total"]["p50_ms"]
+            - results["E0v"]["direct_stages"]["direct_request_total"]["p50_ms"],
+        }
+        print(
+            "E0v_ipproto_tcp_listener",
+            json.dumps(results["E0v_ipproto_tcp_listener"]["http_residuals"]),
+            flush=True,
+        )
         profile_rows = await loop_profile(srv, flags, bodies[: args.profiled], args.top)
     metadata.update(
         gate="B2",
@@ -313,6 +338,7 @@ async def run(args: argparse.Namespace) -> None:
         batch_size=1,
         warmup_requests=args.warmup,
         timed_requests=args.timed,
+        listener="socket.socket() as in the B0 harness, except E0v_ipproto_tcp_listener",
         rows=results,
         event_loop_profile={
             "row": "E0v",
