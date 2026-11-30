@@ -1,0 +1,38 @@
+# B2 server optimization on the RTX 3090
+
+Execute [ADR-0002](../adr/0002-server-optimization-plan.md) on the pinned BF16 checkpoint and the frozen v2 benchmark. Every row runs on `rtx3090_server` and follows Rule 1 timing (≥ 20 warmups, ≥ 200 timed, synchronized, p50/p95/p99 and decisions/s) at C = 1, 8 and 32 unless stated. Each engine is timed cache-cold: a fresh process per concurrency, with images it has not served before. Evidence goes to `artifacts/b2/`.
+
+## Rows
+
+| Row | Path | Source |
+| --- | --- | --- |
+| E0 | Pinned eager BF16 over HTTP | B0, unchanged |
+| E0v | E0 with the vision tower's SDPA on the memory-efficient kernel in BF16; the decoder keeps the upstream kernel restriction | ADR-0002 Decision 1 |
+| E1 | vLLM 0.31.0 BF16, cache-cold | B0 `--cold` timings |
+| E2 | W4A16 (INT4 weights, group 128, Marlin-compatible) decoder linears; vision tower, projector, PLE, norms and tied embedding in BF16 | B2a |
+| E2-ple | E2 plus a PLE ablation (offload or INT8), recorded separately | B2a |
+
+## Work items, in order
+
+1. **E0v.** Patch only the vision tower's attention kernel selection, inside this repository's runner, without editing the pinned upstream package. Run the full `val_eval` quality and parity evaluation, then HTTP and direct B = 1 timing.
+2. **Direct batches on E0v.** Rerun the B0 direct B = 8 and B = 32 probes on E0v under the batch-parity rule below. If they pass, time them; this closes the open B0 item.
+3. **Fused Triton image-prep kernel (B2b).** Reproduce the pinned processor contract (bicubic resize, 1/255 rescale, no mean/std, 16-pixel patches, position IDs). Pass `max_abs_error ≤ 1e-3` and identical patch and grid shapes on 100% of `val_eval` images. Reach ≥ 3.0× batch prep speedup at B = 8 (B = 32 reported) and show lower DRAM traffic in `ncu`. Report the end-to-end effect against the ADR prediction of ≤ 4%.
+4. **W4A16 (B2a).** Draw calibration activations from `cal_fit` only, 128–256 samples covering every decision type. Record the tool, recipe and licence. Serve it, then run the full `val_eval` metrics (otherwise the status is `unverified`) and the timing matrix against E0, E0v and E1. Report peak VRAM against E0. Run the PLE ablation if the VRAM target is missed or marginal.
+5. **Optional second kernel.** Measure `torch.compile` on the E0v vision tower first. Write a Triton kernel for the vision RMSNorm, clamp, residual and cast chain only if it predicts at least a further 1.25× on the vision stage over that reference. It must pass Rule 2 parity and Nsight verification.
+6. **Host request profile.** Sample the CPU path of an E0 / E0v HTTP request to explain the ≈ 44 ms outside the backend. This is measurement only.
+7. **Close-out.** Mark each ADR-0002 prediction confirmed or refuted and each B2 gate point met or missed, with full numbers.
+
+## Batch and kernel parity rule (pending owner approval)
+
+B1 showed that any change that is not bit-identical (another attention kernel, a batched GEMM shape) moves centered option logits by about 0.2. The cause is single-ulp BF16 rounding amplified through 58 layers. A 0.01 max limit therefore rejects every such change, including numerically better ones. The proposal applies to BF16 paths that compute the same function as the B = 1 reference (E0v, direct batches, kernel or fusion swaps):
+
+- Report the 0.01 centered max as a diagnostic. It is not pass/fail.
+- **Parity (Rule 2), on all 800 `val_eval` decisions against the B = 1 golden logits:** centered-logit RMSE ≤ 0.08, mean KL ≤ 1e-3 and p99 KL ≤ 1e-2. That envelope just covers the accepted vLLM BF16 reference (0.061, 7.1e-4, 6.6e-3).
+- **Quality (Rule 3), non-inferior to E0:** the paired-bootstrap 95% lower bound of the Top-1 change is ≥ −1.0 percentage point, and adaptive ECE rises by no more than 0.01. Brier, NLL and certified-threshold coverage and error are reported.
+
+Quantized rows are not equivalent computations. They are judged by full Rule 3 metrics, and their calibration is B3's subject.
+
+## Decision log
+
+- 2026-11-30 decision: Create the B2 spec from accepted ADR-0002. Order the work: E0v, direct batches on E0v, image-prep kernel, W4A16, optional second kernel, host profile. The cheapest and most certain changes come first, so later rows are measured on top of them.
+- 2026-11-30 question: Proposed replacement of the 0.01 batch-parity limit for equivalent BF16 paths: RMSE ≤ 0.08, mean KL ≤ 1e-3 and p99 KL ≤ 1e-2 on full `val_eval`, plus Top-1 and ECE non-inferiority. The owner decides through the B2 Plan Brief. Until then, the B0 0.01 limit stands.
