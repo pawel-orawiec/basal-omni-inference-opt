@@ -15,6 +15,7 @@ vLLM profiles memory and sizes its KV cache.
 The patch never edits the installed vLLM package; it wraps a method of the loaded class.
 """
 
+import gc
 import os
 from typing import Any
 
@@ -86,6 +87,7 @@ def replace_ple(model: nn.Module, variant: str) -> dict[str, Any]:
     table = tables.pop()
     weight = table.weight
     shape = list(weight.shape)
+    weight_bytes = weight.numel() * weight.element_size()
     layers = int(getattr(model.config.text_config, "num_hidden_layers"))
     before = torch.cuda.memory_allocated()
     replacement: nn.Module
@@ -102,13 +104,20 @@ def replace_ple(model: nn.Module, variant: str) -> dict[str, Any]:
                 setattr(parent, name, replacement)
                 references += 1
     del table, weight, replacement
+    # vLLM attaches a bound `weight_loader` to the parameter, a reference cycle that only the
+    # cycle collector frees.
+    gc.collect()
     torch.cuda.synchronize()
     torch.cuda.empty_cache()
+    freed = torch.cuda.memory_allocated() - before
+    if variant == "offload" and freed > -weight_bytes // 2:
+        raise RuntimeError(f"the BF16 PLE table was not freed ({freed} bytes changed)")
     return {
         "variant": variant,
         "table_shape": shape,
         "references_replaced": references,
-        "allocated_bytes_change": int(torch.cuda.memory_allocated() - before),
+        "table_bytes_bf16": int(weight_bytes),
+        "allocated_bytes_change": int(freed),
     }
 
 
