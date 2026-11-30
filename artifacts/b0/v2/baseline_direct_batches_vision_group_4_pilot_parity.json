@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0",
+  "gate": "B0",
+  "platform": "rtx3090_server",
+  "git_commit": "92fdfd02c2ccfff9b770ac8feb4c1011ca343c03",
+  "timestamp_utc": "2026-11-30T15:09:19.947172+00:00",
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "compute_capability": "8.6",
+    "vram_total_mb": 24576,
+    "driver_version": "580.178.04",
+    "cuda_version": "12.8",
+    "power_mode": null,
+    "gpu_power_limit_w": 420.0
+  },
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.17.0",
+    "vllm": null,
+    "tensorrt": null,
+    "basal_version": "2.8.1",
+    "basal_commit": "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
+  },
+  "model": {
+    "repo_id": "Remek/basal-omni-1.0-mini",
+    "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+    "license": "Apache-2.0",
+    "dtype": "bfloat16",
+    "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+  },
+  "dataset": {
+    "name": "basal-mm-v2",
+    "lockfile_sha256": "081065f8bed8ab872757c842874f773640e6f180669db48cd4e10a0400848fb0"
+  },
+  "command": "/data/basal-omni-inference-opt/venv/bin/python benchmarks/scripts/run_bf16_batch.py --dataset v2 --model /data/basal-omni-inference-opt/model --vision-group-size 4 --parity-only",
+  "direct_eager": [
+    {
+      "concurrency": 1,
+      "batch_size": 8,
+      "vision_group_size": 4,
+      "decoder_batch_size": 8,
+      "parity_samples": 32,
+      "max_abs_centered_logit_error": 0.19171905517578125,
+      "parity": {
+        "kl_mean": 0.00017964266932221637,
+        "kl_p99": 0.0015934686871503865,
+        "top1_flip_rate": 0.0,
+        "max_abs_raw": 0.3889293670654297,
+        "rmse_raw": 0.07469460068236498,
+        "max_abs_centered": 0.19171905517578125,
+        "rmse_centered": 0.035228673137324217
+      },
+      "pilot_torch_peak_allocated_bytes": 18967580672,
+      "status": "missed_parity"
+    },
+    {
+      "concurrency": 1,
+      "batch_size": 32,
+      "vision_group_size": 4,
+      "decoder_batch_size": 32,
+      "parity_samples": 32,
+      "max_abs_centered_logit_error": 0.17620582580566407,
+      "parity": {
+        "kl_mean": 0.00021975843713208088,
+        "kl_p99": 0.0019204622363148604,
+        "top1_flip_rate": 0.0,
+        "max_abs_raw": 0.36170196533203125,
+        "rmse_raw": 0.0824140153064797,
+        "max_abs_centered": 0.17620582580566407,
+        "rmse_centered": 0.03872419452574368
+      },
+      "pilot_torch_peak_allocated_bytes": 19000283136,
+      "status": "missed_parity"
+    }
+  ],
+  "pilot_manifest_sha256": "768e63266161d38d2e073f759b7b90c82a6192aaa4e84a2f78fbd75e163e3dff",
+  "pilot_sample_ids": [
+    "mm-followup-pilot-0000",
+    "mm-followup-pilot-0001",
+    "mm-followup-pilot-0002",
+    "mm-followup-pilot-0003",
+    "mm-followup-pilot-0004",
+    "mm-followup-pilot-0005",
+    "mm-followup-pilot-0006",
+    "mm-followup-pilot-0007",
+    "mm-followup-pilot-0008",
+    "mm-followup-pilot-0009",
+    "mm-followup-pilot-0010",
+    "mm-followup-pilot-0011",
+    "mm-followup-pilot-0012",
+    "mm-followup-pilot-0013",
+    "mm-followup-pilot-0014",
+    "mm-followup-pilot-0015",
+    "mm-followup-pilot-0016",
+    "mm-followup-pilot-0017",
+    "mm-followup-pilot-0018",
+    "mm-followup-pilot-0019",
+    "mm-followup-pilot-0020",
+    "mm-followup-pilot-0021",
+    "mm-followup-pilot-0022",
+    "mm-followup-pilot-0023",
+    "mm-followup-pilot-0024",
+    "mm-followup-pilot-0025",
+    "mm-followup-pilot-0026",
+    "mm-followup-pilot-0027",
+    "mm-followup-pilot-0028",
+    "mm-followup-pilot-0029",
+    "mm-followup-pilot-0030",
+    "mm-followup-pilot-0031"
+  ],
+  "max_centered_error_limit": 0.01,
+  "nvml_poll_interval_s": null,
+  "request_sequence_seed": null,
+  "sequence_cycles_over": null
+}

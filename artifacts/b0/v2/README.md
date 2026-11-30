@@ -46,3 +46,16 @@ At B = 1 and C = 1, the synchronized direct path ran 20 warmup and 200 timed ite
 B = 8 missed the 0.01 centered-logit parity limit at 0.19172 on 32 pilot samples. B = 32 ran out of VRAM when requesting another 9.09 GiB. Both probes stopped before timing. [Direct batch artifact](baseline_direct_batches.json)
 
 A diagnostic replay located the B = 32 allocation in vision scaled-dot-product attention. At B = 8, using serial vision alone left 0.13451 max centered error. Serializing both vision and decoder blocks while keeping the batched token/PLE projection left 0.06603, above the 0.01 limit. The evidence shows drift across more than one batched stage.
+
+### Grouped vision pilot
+
+With vision groups of four, both full decoder batches fit on the RTX 3090. Their max centered errors still exceeded the 0.01 limit, so both cases stopped before timing.
+
+| Vision group | Decoder batch | Peak PyTorch allocation | Max centered error | Pilot Top-1 flips |
+| ---: | ---: | ---: | ---: | ---: |
+| 4 | 8 | 17.66 GiB | 0.19172 | 0/32 |
+| 4 | 32 | 17.70 GiB | 0.17621 | 0/32 |
+
+These are pilot allocation peaks and parity metrics. The [generated probe](baseline_direct_batches_vision_group_4_pilot_parity.json) identifies the exact samples and records raw error, RMSE, KL and the reproduction command.
+
+In a follow-up B = 8 isolation run, executing vision, embedding and decoder linear layers one row at a time while retaining batched attention left 0.04454 max centered error across the 32 pilot samples. A single repeated-input case with no sequence padding reached 0.00792, which suggests input shape matters and represents one input only.
