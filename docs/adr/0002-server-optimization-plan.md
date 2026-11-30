@@ -1,6 +1,6 @@
 # ADR 0002 — Server optimization plan for Gate B2
 
-**Status:** Proposed from B1 evidence. The predictions below are for Gate B2 to confirm or refute. They are not B2 results.
+**Status:** Accepted by the owner on 2026-11-30, from B1 evidence. The predictions below are for Gate B2 to confirm or refute. They are not B2 results.
 
 Everything here is from the pinned BF16 checkpoint on the RTX 3090 (`rtx3090_server`) with the frozen v2 benchmark: one image and one decision per request, a prompt of about 400 tokens, and 2,520 vision patch tokens per image. Sources: the [B1 evidence summary](../../artifacts/b1/README.md), the [B0 v2 baselines](../../artifacts/b0/v2/README.md) and the [B1 decision log](../specs/b1-http-profiling.md).
 
