@@ -40,6 +40,7 @@ from basal_opt.eval.calibration import StockCalibration
 from basal_opt.eval.metrics import Decision, Metric, Quality, bootstrap, quality, stratified_quality
 from basal_opt.runners.base import DecisionOutput, DecisionRunner
 from basal_opt.runners.base import DecisionSample as Sample
+from basal_opt.runners.image_prep import IMAGE_PREP, image_prep
 from basal_opt.runners.vision_attention import VISION_ATTENTION, vision_attention
 
 MODEL = "Remek/basal-omni-1.0-mini"
@@ -663,15 +664,26 @@ async def run(args: argparse.Namespace) -> None:
         name = "e0v"
         paths = replace(paths, artifacts=Path("artifacts/b2"), build=Path("build/b2"))
         provenance.update(gate="B2", engine_row="E0v")
-    provenance["vision_attention"] = args.vision_attention
+    if args.image_prep != "processor":
+        # B2 work item 3 end to end: E0v with the fused Triton image prep.
+        if args.vision_attention != "efficient_bf16":
+            raise ValueError("the fused image prep row is measured on top of E0v")
+        name = "e0v_prep"
+        provenance.update(engine_row="E0v+prep")
+    provenance.update(vision_attention=args.vision_attention, image_prep=args.image_prep)
     srv = server.Server(flags)
     tower = srv.backend.model.model.vision_tower
-    with vision_attention(tower, args.vision_attention):
+    with (
+        vision_attention(tower, args.vision_attention),
+        image_prep(srv.backend.proc, args.image_prep) as active,
+    ):
         async with localhost(srv, flags) as client:
             if args.phase in ("eval", "all"):
                 await evaluate(srv, client, paths, args.model, provenance, splits, name)
             if args.phase in ("timing", "all"):
                 await http_timing(srv, client, paths, splits["val_eval"], provenance, name)
+        if args.image_prep != "processor" and not active.calls:
+            raise RuntimeError("the fused image prep was never called")
 
 
 def main() -> None:
@@ -685,6 +697,12 @@ def main() -> None:
         choices=VISION_ATTENTION,
         default="upstream",
         help="efficient_bf16 runs B2 row E0v and writes to artifacts/b2 and build/b2",
+    )
+    parser.add_argument(
+        "--image-prep",
+        choices=IMAGE_PREP,
+        default="processor",
+        help="triton runs B2 row E0v+prep (needs --vision-attention efficient_bf16)",
     )
     asyncio.run(run(parser.parse_args()))
 
