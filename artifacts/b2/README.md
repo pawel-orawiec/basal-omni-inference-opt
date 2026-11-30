@@ -30,7 +30,7 @@ Against the B0 golden logits, centered-logit RMSE was 0.0402, mean KL 4.17e-4 an
 
 Peak PyTorch allocation fell from 16,680,584,704 to 15,996,885,504 bytes (−684 MB, −4.1%). Sampled process memory fell from 16,266 to 15,616 MiB. Eager E0v reaches 91–94% of cache-cold vLLM BF16 throughput. vLLM reserves memory up to its 0.90 budget, so its 21,566 MiB process figure is not a like-for-like memory comparison. [Timing](e0v_timing.json)
 
-ADR-0002 predicted an HTTP C = 1 p50 of about 150 ms and up to about 0.67 GB less peak allocation. Both are confirmed. The direct-path probe measured 104 ms for the same change, so about 44 ms per request still sits in HTTP request handling outside the backend.
+ADR-0002 predicted an HTTP C = 1 p50 of about 150 ms and up to about 0.67 GB less peak allocation. Both are confirmed. The direct-path probe measured 104 ms for the same change, so about 44 ms per request sits outside the backend. [Host request path](#host-request-path-and-the-harness-tcp-stall) traces it to a TCP stall in the harness listener.
 
 ## Direct batches of 8 and 32 on E0v
 
@@ -107,6 +107,160 @@ Whether the criterion should compare against the unfused GPU path is an open own
 
 ADR-0002 predicted at most about 4% (≤ 6.5 ms) end to end. The measured gain is 2.7–3.6%, which confirms the prediction. Peak PyTorch allocation is 16,001,208,320 bytes, 4.3 MB above E0v, for the staging and intermediate buffers. Sampled process memory is unchanged at 15,616 MiB. [Timing](e0v_prep_timing.json)
 
+## W4A16 on vLLM (E2) and the per-layer embedding ablation
+
+E2 serves the pinned checkpoint with every decoder linear layer quantized to INT4 weights (symmetric, group 128, GPTQ), BF16 activations, on vLLM 0.31.0 with Marlin kernels. The vision and audio towers, their projectors, the per-layer embedding (PLE) path and the tied `lm_head` stay in BF16. Quantization calibration used 256 `cal_fit` samples. A recipe was chosen on the other 244 `cal_fit` samples by mean KL to E0v; `val_eval` was not used for either step. The E2-ple rows replace the 5.6 GB BF16 PLE table inside the vLLM worker after the weights load: `offload` keeps it in pinned host memory and copies only the looked-up rows, and `int8` keeps it on the GPU with one scale per token and decoder layer.
+
+### Recipe selection on `cal_fit`
+
+| Recipe | Quantized linears | Checkpoint | Mean KL to E0v | p99 KL | Top-1 flips | Top-1 (E0v 75.41%) | NLL (E0v 0.6710) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| GPTQ, all decoder layers (chosen) | 258 | 10.11 GB | 6.27e-3 | 0.040 | 4.9% | 74.59% | 0.6790 |
+| GPTQ, layers 0, 1, 40, 41 in BF16 | 234 | 10.66 GB | 7.99e-3 | 0.093 | 4.9% | 73.36% | 0.6849 |
+| RTN, data-free | 258 | 10.11 GB | 0.117 | 0.748 | 19.7% | 75.82% | 0.6500 |
+
+The pre-declared rule picks the lowest mean KL. RTN's better label metrics on these 244 samples come with 19× GPTQ's KL, so the rule does not pick it. [Calibration split](w4a16_calibration.json) · [GPTQ build](w4a16_build_gptq.json) · [Edges build](w4a16_build_gptq-edges.json) · [RTN build](w4a16_build_rtn.json) · [GPTQ selection](w4a16-gptq_selection.json) · [Edges selection](w4a16-gptq-edges_selection.json) · [RTN selection](w4a16-rtn_selection.json)
+
+### Quality on `val_eval`
+
+| `val_eval` metric | E0 eager BF16 | E2 W4A16 (= E2-ple-offload) | E2-ple-int8 |
+| --- | ---: | ---: | ---: |
+| Top-1 | 76.125% | 75.875% (−0.25 pp; CI −1.625 to +1.0) | 76.500% (+0.375 pp; CI −0.75 to +1.625) |
+| Macro-F1 | 0.6020 | 0.6034 | 0.6186 |
+| Uniform / adaptive ECE | 0.0557 / 0.0487 | 0.0406 / 0.0404 | 0.0460 / 0.0440 |
+| Multiclass Brier | 0.3132 | 0.3152 (CI includes zero) | 0.3154 (CI includes zero) |
+| NLL | 0.5845 | 0.5899 (+0.0055; CI −0.0024 to +0.0134) | 0.5907 (+0.0062; CI −0.0019 to +0.0140) |
+| Stock 1% target: accepted / empirical error | 119 / 0.00% | 115 / 0.00% | 118 / 0.00% |
+| Stock 5% target: accepted / empirical error | 449 / 6.24% | 433 / 4.62% | 434 / 4.61% |
+| Mean KL / p99 KL to E0 | — | 6.37e-3 / 0.090 | 6.58e-3 / 0.084 |
+| Top-1 flips against E0 | — | 4.5% | 4.25% |
+
+All 800 decisions were scored, so every quantized row has full Rule 3 metrics. Paired intervals for Top-1, ECE, Brier and NLL include zero. The KL to E0 is about 15× the BF16 equivalent-path drift of E0v (4.17e-4), so the BF16 parity envelope is reported only as a diagnostic for these rows. E2-ple-offload's option logits are bit-identical to E2's on all 800 decisions. [E2 evaluation](e2_eval.json) · [E2 vs E0](e2_vs_e0.json) · [E2 vs E0v](e2_vs_e0v.json) · [Offload evaluation](e2-ple-offload_eval.json) · [Offload vs E0](e2-ple-offload_vs_e0.json) · [INT8 evaluation](e2-ple-int8_eval.json) · [INT8 vs E0](e2-ple-int8_vs_e0.json)
+
+### Speed over HTTP
+
+These rows are cache-cold, B = 1, with vLLM's default 0.90 memory budget, like E1.
+
+| Concurrency | E2 p50 / p95 / p99 ms | E2 decisions/s | E2-ple-offload decisions/s | E2-ple-int8 decisions/s | E1 cache-cold decisions/s | E0 decisions/s | E2 vs E0 (throughput / p50) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 130.98 / 139.91 / 144.01 | 7.58 | 7.51 | 7.59 | 7.17 | 4.46 | 1.70× / 1.71× |
+| 8 | 702.99 / 723.70 / 739.98 | 11.34 | 11.28 | 11.47 | 10.56 | 5.58 | 2.03× / 2.03× |
+| 32 | 2,818.79 / 2,860.47 / 2,870.17 | 11.26 | 11.02 | 11.21 | 10.26 | 5.52 | 2.04× / 2.05× |
+
+Against E0, E2-ple-offload reaches 1.68× / 2.02× / 1.997× throughput (p50 1.69× / 2.02× / 2.006×), and E2-ple-int8 reaches 1.70× / 2.05× / 2.03×. Most of the gain comes from the engine: E1 is already 1.61× / 1.89× / 1.86× E0. 4-bit weights add 6–10% on top. [E2 C = 1](e2_timing_cold_c1.json) · [C = 8](e2_timing_cold_c8.json) · [C = 32](e2_timing_cold_c32.json) · [Offload C = 1](e2-ple-offload_timing_cold_c1.json) · [C = 8](e2-ple-offload_timing_cold_c8.json) · [C = 32](e2-ple-offload_timing_cold_c32.json) · [INT8 C = 1](e2-ple-int8_timing_cold_c1.json) · [C = 8](e2-ple-int8_timing_cold_c8.json) · [C = 32](e2-ple-int8_timing_cold_c32.json)
+
+### Peak GPU memory
+
+Memory rows replace the 0.90 budget with an explicit 2 GiB KV pool, which holds 36,631 tokens: 35.8 requests at the full 1,024-token context. The number is the worker's peak PyTorch allocation during the timed C = 32 cache-cold run, the same definition as E0's 16,680,584,704 bytes. The 35% target is a peak of at most 10,842,380,057 bytes.
+
+| Row | Peak allocation (bytes) | Change vs E0 | Sampled process peak | Decisions/s at C = 32 |
+| --- | ---: | ---: | ---: | ---: |
+| E1 BF16 vLLM | 19,382,668,288 | +16.2% | 19,576 MiB | 10.34 |
+| E2 W4A16 | 13,623,846,400 | −18.3% | 14,208 MiB | 11.11 |
+| E2-ple-int8 | 10,850,448,896 | −34.95% (misses by 8.07 MB) | 11,562 MiB | 11.11 |
+| E2-ple-offload | 7,986,507,264 | −52.1% | 8,832 MiB | 11.08 |
+
+4-bit weights save 5.76 GB against E1, as ADR-0002 estimated, but vLLM's KV pool, graph pools and buffers add about 2.7 GB over eager. That leaves E2 alone at −18.3%. The BF16 PLE table (5.64 GB) is the largest remaining block. Moving it to host memory passes the gate, and INT8 halves it, which falls 8 MB short. vLLM resets the peak counter after startup profiling, so the brief load-time transient, while the BF16 table is on the GPU before it is replaced, is not part of these numbers. [E1](e1_timing_cold_c32_memory.json) · [E2](e2_timing_cold_c32_memory.json) · [Offload](e2-ple-offload_timing_cold_c32_memory.json) · [INT8](e2-ple-int8_timing_cold_c32_memory.json)
+
+### B2a status
+
+| B2a point | E2 | E2-ple-offload | E2-ple-int8 |
+| --- | --- | --- | --- |
+| ≥ 2.0× throughput or latency vs E0, C = 1 | missed (1.70×) | missed (1.68×) | missed (1.70×) |
+| ≥ 2.0×, C = 8 | met (2.03×) | met (2.02×) | met (2.05×) |
+| ≥ 2.0×, C = 32 | met (2.04×) | met by p50 only (2.006×; throughput 1.997×) | met (2.03×) |
+| ≥ 35% peak VRAM reduction | missed (18.3%) | met (52.1%) | missed (34.95%) |
+| Full Rule 3 `val_eval` metrics | recorded | recorded (bit-identical to E2) | recorded |
+
+The eager rows below (E0v+compile and E0v+compile+ple-offload) are judged in the [B2 status across all rows](#b2-status-across-all-rows) table at the end.
+
+## Second kernel: `torch.compile` reference for the vision stage
+
+The candidate for a hand-written second kernel was the vision RMSNorm, clamp, residual and cast chain. ADR-0002 keeps such a kernel only if it predicts at least a further 1.25× on the vision stage over `torch.compile`. The probe ran on 64 `cal_fit` inputs at B = 1, with 20 warmup and 200 timed CUDA-event iterations per mode.
+
+| Vision stage (E0v) | p50 / p95 / p99 ms | Kernel launches | Elementwise / GEMM / attention ms | Direct request p50 | Parity vs eager (mean / p99 KL, Top-1 flips) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Eager | 41.62 / 41.76 / 41.98 | 1,889 | 20.85 / 12.23 / 7.33 | 110.17 ms | — |
+| `torch.compile` default | 23.55 / 24.01 / 24.50 | 302 | 2.88 / 12.32 / 7.45 | 92.51 ms | 7.2e-4 / 8.7e-3, 0 of 64 |
+| `torch.compile` max-autotune-no-cudagraphs | 22.51 / 22.67 / 22.88 | 284 | 2.68 / 11.38 / 7.67 | 91.42 ms | 6.9e-4 / 8.6e-3, 0 of 64 |
+
+The compiler fuses the chain from 20.85 to 2.68 ms of kernel time, and the stage becomes 1.85× faster, inside ADR-0002's predicted 22–25 ms. A hand kernel that brought the remaining 2.68 ms down to the 2.0 ms floor estimate would make the stage at most 1.03× faster. That is below the 1.25× bar, so no second kernel is written. [Probe](vision_compile.json)
+
+### E0v+compile: the eager server with the compiled vision stage
+
+Row E0v+compile serves E0v with `get_image_features` under `torch.compile` mode `default`. It stays BF16 eager with no quantization.
+
+| E0v+compile vs E0, 800 `val_eval` decisions | Value | B2 rule |
+| --- | ---: | ---: |
+| Centered logit RMSE | 0.0447 | ≤ 0.08 |
+| Mean / p99 KL | 6.49e-4 / 8.88e-3 | ≤ 1e-3 / ≤ 1e-2 |
+| Top-1 change (95% CI) | 0 pp (−0.625 to +0.75) | lower bound ≥ −1 pp |
+| Adaptive ECE change | −0.0103 | ≤ +0.01 |
+| Status | passed | |
+
+Top-1 76.125%, macro-F1 0.6005, ECE 0.0508 / 0.0384 (uniform / adaptive), Brier 0.3140, NLL 0.5858. It also passes against E0v (mean KL 6.77e-4, Top-1 flip rate 1.1%).
+
+| Listener | C = 1 p50 / p95 / p99 ms | Decisions/s at C = 1 / 8 / 32 | Throughput vs E0, same listener |
+| --- | ---: | ---: | ---: |
+| Harness (recorded) | 129.95 / 137.02 / 141.99 | 7.66 / 11.64 / 11.38 | 1.72× / 2.09× / 2.06× |
+| TCP_NODELAY (diagnostic) | 88.75 / 96.37 / 101.10 | 11.14 / 11.45 / 11.38 | 2.04× / 2.07× / 2.06× |
+
+It is the fastest row at every concurrency. Peak PyTorch allocation is 16,014,917,632 bytes (−4.0% vs E0), so it misses the 35% point. [Eval](e0v_compile_eval.json) · [vs E0](e0v_compile_comparison.json) · [vs E0v](e0v_compile_vs_e0v.json) · [Timing](e0v_compile_timing.json) · [TCP_NODELAY timing](e0v_compile_ipproto_tcp_timing.json)
+
+### E0v+compile+ple-offload: the same row with the per-layer embeddings in host memory
+
+This row adds upstream basal's eager `--ple-offload on`. The 5.64 GB per-layer embedding table stays in pinned host memory, and each forward copies only its own rows to the GPU. The option logits on all 800 decisions are bit-identical to E0v+compile, so its quality and its B2 parity result against E0 are the same: passed.
+
+| Listener | C = 1 p50 / p95 / p99 ms | Decisions/s at C = 1 / 8 / 32 | Throughput vs E0, same listener | Peak PyTorch allocation |
+| --- | ---: | ---: | ---: | ---: |
+| Harness (recorded) | 131.05 / 148.83 / 154.28 | 7.48 / 11.26 / 10.72 | 1.68× / 2.02× / 1.94× | 10,377,772,544 (−37.8%) |
+| TCP_NODELAY (diagnostic) | 90.20 / 97.79 / 101.90 | 10.97 / 11.30 / 11.21 | 2.01× / 2.04× / 2.03× | 10,368,597,504 (−37.8%) |
+
+The 35% point is met with 465 MB of margin. Against E0v+compile, the host row copy costs 2–6% of throughput and lengthens the p95 tail at C = 8 / 32. [Eval](e0v_compile_ple-offload_eval.json) · [vs E0](e0v_compile_ple-offload_comparison.json) · [vs E0v+compile](e0v_compile_ple-offload_vs_e0v_compile.json) · [Timing](e0v_compile_ple-offload_timing.json) · [TCP_NODELAY timing](e0v_compile_ple-offload_ipproto_tcp_timing.json)
+
+## Host request path and the harness TCP stall
+
+ADR-0002 put about 44 ms of the E0 C = 1 HTTP latency outside the backend. The host-path probe timed every stage of the 224 B0 timing requests at C = 1, B = 1, with the backend call synchronized.
+
+| Row | HTTP p50 | ASGI app p50 | Direct p50 | HTTP − direct | Client and transport | Handling outside the backend |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| E0 | 222.86 ms | 180.76 ms | 179.50 ms | 43.36 ms | 41.82 ms | < 3 ms |
+| E0v | 147.86 ms | 105.50 ms | 104.01 ms | 43.85 ms | 41.86 ms | < 3 ms |
+| E0v, `IPPROTO_TCP` listener | 107.26 ms | 105.71 ms | 104.01 ms | 3.25 ms | 1.44 ms | < 3 ms |
+
+Inside the server, validation, image decode (2.1–2.4 ms, also paid on the direct path), prompt rendering, scheduling and the response together take under 3 ms. The rest is a TCP stall in the in-process harness. `run_bf16.localhost` binds its listener with `socket.socket()`, whose protocol number is 0. asyncio sets `TCP_NODELAY` only on `IPPROTO_TCP` sockets, so accepted connections keep Nagle's algorithm, and the response body waits for the client's delayed ACK. A CPU-only probe with the same uvicorn and httpx settings reproduces it: +42.67 ms with the harness listener (`TCP_NODELAY` 0) and +1.91 ms with an `IPPROTO_TCP` listener (`TCP_NODELAY` 1).
+
+Every recorded HTTP row used the harness listener, so the comparisons are like-for-like, and the gate numbers above are as recorded. The stall adds about 40 ms to every C = 1 request. At C = 8 and 32 other requests' GPU work hides it, so E0 throughput is unchanged there (5.54 / 5.52 decisions/s with `TCP_NODELAY`). The [TCP_NODELAY timing rows](#tcp_nodelay-diagnostic-timing) show the ratios without it. [Host path](host_path.json) · [Transport probe](http_transport.json)
+
+### TCP_NODELAY diagnostic timing
+
+These rows use the same configurations and request sequence as the recorded ones, with `--listener ipproto_tcp`. vLLM rows are cache-cold. They are diagnostics; the recorded rows above stay the gate numbers until the owner decides otherwise.
+
+| Row | C = 1 p50 / p95 / p99 ms | Decisions/s at C = 1 / 8 / 32 | Throughput vs E0, same listener | p50 vs E0, same listener |
+| --- | ---: | ---: | ---: | ---: |
+| E0 | 181.94 / 189.40 / 194.36 | 5.47 / 5.54 / 5.52 | 1 | 1 |
+| E0v | 106.80 / 114.18 / 118.32 | 9.29 / 9.56 / 9.48 | 1.70× / 1.73× / 1.72× | 1.70× / 1.73× / 1.72× |
+| E1 | 98.15 / 106.84 / 112.39 | 10.10 / 10.34 / 10.25 | 1.85× / 1.86× / 1.86× | 1.85× / 1.87× / 1.87× |
+| E2 | 91.59 / 104.17 / 119.02 | 10.71 / 11.32 / 11.12 | 1.96× / 2.04× / 2.01× | 1.99× / 2.04× / 2.02× |
+| E2-ple-offload | 91.70 / 100.92 / 106.23 | 10.77 / 11.05 / 10.98 | 1.97× / 1.99× / 1.99× | 1.98× / 1.99× / 2.00× |
+
+Removing the stall takes the same ~40 ms off every C = 1 request, so the C = 1 ratios rise from about 1.70× to about 1.97×. They still stay below 2.0×. [E0](baseline_ipproto_tcp_timing.json) · [E0v](e0v_ipproto_tcp_timing.json) · [E1 C = 1](e1_timing_cold_c1_ipproto_tcp.json) · [C = 8](e1_timing_cold_c8_ipproto_tcp.json) · [C = 32](e1_timing_cold_c32_ipproto_tcp.json) · [E2 C = 1](e2_timing_cold_c1_ipproto_tcp.json) · [C = 8](e2_timing_cold_c8_ipproto_tcp.json) · [C = 32](e2_timing_cold_c32_ipproto_tcp.json) · [Offload C = 1](e2-ple-offload_timing_cold_c1_ipproto_tcp.json) · [C = 8](e2-ple-offload_timing_cold_c8_ipproto_tcp.json) · [C = 32](e2-ple-offload_timing_cold_c32_ipproto_tcp.json)
+
+## B2 status across all rows
+
+Speed is E0 throughput ratio at C = 1 / 8 / 32 on the recorded harness listener. Fresh-process repeats and TCP_NODELAY figures are shown beside it, and the recorded run decides the gate unless the owner rules otherwise. Memory is peak PyTorch allocation against E0's 16,680,584,704 bytes. Every row passed the B2 parity rule or has full Rule 3 metrics.
+
+| Row | Weights | Speed, recorded | Speed, repeats | Speed, TCP_NODELAY | Memory cut | B2a points met |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| E0v | BF16 | 1.51× / 1.73× / 1.72× | — | 1.70× / 1.73× / 1.72× | 4.1% | none |
+| E0v+compile | BF16 | 1.72× / 2.09× / 2.06× | 1.71× / 2.07–2.09× / 2.05–2.06× | 2.04× / 2.07× / 2.06× | 4.0% | C = 8, 32 |
+| E0v+compile+ple-offload | BF16, PLE on host | 1.68× / 2.02× / 1.94× | 1.70× / 2.06–2.07× / 2.04× | 2.01× / 2.04× / 2.03× | 37.8% | C = 8, memory |
+| E2 | W4A16 | 1.70× / 2.03× / 2.04× | — | 1.96× / 2.04× / 2.01× | 18.3% | C = 8, 32 |
+| E2-ple-offload | W4A16, PLE on host | 1.68× / 2.02× / 2.00× | — | 1.97× / 1.99× / 1.99× | 52.1% | C = 8, C = 32 by p50, memory |
+| E2-ple-int8 | W4A16, INT8 PLE | 1.70× / 2.05× / 2.03× | — | — | 34.95% | C = 8, 32 |
+
+No row meets every point on the recorded listener: C = 1 stays at 1.68–1.72×, and the remaining ≈ 40 ms per request is the harness TCP stall. On the TCP_NODELAY listener, E0v+compile+ple-offload meets every point at every concurrency, and it stays BF16 with logits identical to E0v+compile. [Repeats](e0v_compile_repeat1_timing.json) · [2](e0v_compile_repeat2_timing.json) · [PLE repeats](e0v_compile_ple-offload_repeat1_timing.json) · [2](e0v_compile_ple-offload_repeat2_timing.json)
+
 ## Reproduce
 
 ```bash
@@ -132,4 +286,76 @@ profiling/rtx3090_ncu_image_prep.sh /path/to/server/python /path/to/verified/sna
   --reference artifacts/b2/e0v_eval.json
 BASAL_MODEL=/path/to/verified/snapshot /path/to/server/python -m pytest -m gpu \
   tests/test_triton_prep_parity.py
+
+# W4A16: quantization env (llm-compressor 0.15.0) and the separate vLLM 0.31.0 env
+/path/to/server/python benchmarks/scripts/build_w4a16_calibration.py \
+  --model /path/to/verified/snapshot --output /path/to/quant/calibration/cal_fit_256.pt
+for r in gptq gptq-edges rtn; do
+  /path/to/quant/python benchmarks/scripts/build_w4a16.py --model /path/to/verified/snapshot \
+    --calibration /path/to/quant/calibration/cal_fit_256.pt --recipe "$r" \
+    --output "/path/to/quant/w4a16-$r" --artifact "artifacts/b2/w4a16_build_$r.json"
+  /path/to/vllm/python benchmarks/scripts/run_vllm_w4a16.py --model /path/to/verified/snapshot \
+    --checkpoint "/path/to/quant/w4a16-$r" --build "artifacts/b2/w4a16_build_$r.json" \
+    --row "w4a16-$r" --select
+done
+W4="--model /path/to/verified/snapshot --checkpoint /path/to/quant/w4a16-gptq \
+  --build artifacts/b2/w4a16_build_gptq.json"
+for p in bf16 offload int8; do
+  row=$([ "$p" = bf16 ] && echo e2 || echo "e2-ple-$p")
+  /path/to/vllm/python benchmarks/scripts/run_vllm_w4a16.py $W4 --row "$row" --ple "$p" --eval
+  /path/to/server/python benchmarks/scripts/compare_b2.py "artifacts/b2/${row}_eval.json" \
+    "artifacts/b2/${row}_vs_e0.json" --model /path/to/verified/snapshot
+  for c in 1 8 32; do
+    /path/to/vllm/python benchmarks/scripts/run_vllm_w4a16.py $W4 --row "$row" --ple "$p" --cold "$c"
+  done
+  /path/to/vllm/python benchmarks/scripts/run_vllm_w4a16.py $W4 --row "$row" --ple "$p" \
+    --cold 32 --kv-cache-bytes 2147483648
+done
+/path/to/server/python benchmarks/scripts/compare_b2.py artifacts/b2/e2_eval.json \
+  artifacts/b2/e2_vs_e0v.json --model /path/to/verified/snapshot --reference artifacts/b2/e0v_eval.json
+/path/to/vllm/python benchmarks/scripts/run_vllm_w4a16.py --model /path/to/verified/snapshot \
+  --row e1 --cold 32 --kv-cache-bytes 2147483648
+
+# Second-kernel decision, E0v+compile and the host request path
+/path/to/server/python profiling/probe_vision_compile.py --model /path/to/verified/snapshot --autotune
+E0VC="--dataset v2 --model /path/to/verified/snapshot --vision-attention efficient_bf16 \
+  --vision-compile default"
+/path/to/server/python benchmarks/scripts/run_bf16.py $E0VC
+/path/to/server/python benchmarks/scripts/compare_b2.py artifacts/b2/e0v_compile_eval.json \
+  artifacts/b2/e0v_compile_comparison.json --model /path/to/verified/snapshot
+/path/to/server/python benchmarks/scripts/compare_b2.py artifacts/b2/e0v_compile_eval.json \
+  artifacts/b2/e0v_compile_vs_e0v.json --model /path/to/verified/snapshot \
+  --reference artifacts/b2/e0v_eval.json
+/path/to/server/python benchmarks/scripts/run_bf16.py $E0VC --ple-offload on
+/path/to/server/python benchmarks/scripts/compare_b2.py \
+  artifacts/b2/e0v_compile_ple-offload_eval.json \
+  artifacts/b2/e0v_compile_ple-offload_comparison.json --model /path/to/verified/snapshot
+/path/to/server/python benchmarks/scripts/compare_b2.py \
+  artifacts/b2/e0v_compile_ple-offload_eval.json \
+  artifacts/b2/e0v_compile_ple-offload_vs_e0v_compile.json --model /path/to/verified/snapshot \
+  --reference artifacts/b2/e0v_compile_eval.json
+for n in 1 2; do
+  /path/to/server/python benchmarks/scripts/run_bf16.py $E0VC --phase timing --repeat "$n"
+  /path/to/server/python benchmarks/scripts/run_bf16.py $E0VC --phase timing --ple-offload on \
+    --repeat "$n"
+done
+/path/to/server/python profiling/probe_host_path.py --model /path/to/verified/snapshot
+/path/to/server/python profiling/probe_http_transport.py --output artifacts/b2/http_transport.json
+
+# TCP_NODELAY diagnostic timing (timing only, written next to the recorded rows)
+S="--dataset v2 --model /path/to/verified/snapshot --phase timing --listener ipproto_tcp"
+/path/to/server/python benchmarks/scripts/run_bf16.py $S
+/path/to/server/python benchmarks/scripts/run_bf16.py $S --vision-attention efficient_bf16
+/path/to/server/python benchmarks/scripts/run_bf16.py $S --vision-attention efficient_bf16 \
+  --vision-compile default
+/path/to/server/python benchmarks/scripts/run_bf16.py $S --vision-attention efficient_bf16 \
+  --vision-compile default --ple-offload on
+for c in 1 8 32; do
+  /path/to/vllm/python benchmarks/scripts/run_vllm_w4a16.py --model /path/to/verified/snapshot \
+    --row e1 --cold "$c" --listener ipproto_tcp
+  /path/to/vllm/python benchmarks/scripts/run_vllm_w4a16.py $W4 --row e2 --cold "$c" \
+    --listener ipproto_tcp
+  /path/to/vllm/python benchmarks/scripts/run_vllm_w4a16.py $W4 --row e2-ple-offload \
+    --ple offload --cold "$c" --listener ipproto_tcp
+done
 ```
