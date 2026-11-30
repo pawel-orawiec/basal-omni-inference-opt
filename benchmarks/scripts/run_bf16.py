@@ -192,8 +192,28 @@ def read_split(root: Path, name: str, lock: dict[str, Any]) -> list[Sample]:
     return rows
 
 
+LISTENERS = ("harness", "ipproto_tcp")
+
+
+def listener_socket(kind: str = "harness") -> socket.socket:
+    """The local server's listening socket.
+
+    `harness` is the B0 listener, `socket.socket()` with protocol number 0. asyncio sets
+    `TCP_NODELAY` only on sockets whose protocol is `IPPROTO_TCP`, so connections accepted from it
+    keep Nagle's algorithm; every recorded HTTP row used it. `ipproto_tcp` gets `TCP_NODELAY` on
+    accepted connections, as a server binding its own host and port does (B2 diagnostic rows).
+    """
+    if kind == "harness":
+        return socket.socket()
+    if kind == "ipproto_tcp":
+        return socket.socket(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP)
+    raise ValueError(f"unknown listener {kind!r}")
+
+
 @asynccontextmanager
-async def localhost(srv: Any, flags: Any, timeout: float = 120) -> AsyncIterator[Any]:
+async def localhost(
+    srv: Any, flags: Any, timeout: float = 120, listener: str = "harness"
+) -> AsyncIterator[Any]:
     config = uvicorn.Config(
         server.served_app(srv, flags),
         host="127.0.0.1",
@@ -202,10 +222,10 @@ async def localhost(srv: Any, flags: Any, timeout: float = 120) -> AsyncIterator
         http="httptools",
     )
     httpd = uvicorn.Server(config)
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        port = listener.getsockname()[1]
-        task = asyncio.create_task(httpd.serve(sockets=[listener]))
+    with listener_socket(listener) as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+        task = asyncio.create_task(httpd.serve(sockets=[sock]))
         try:
             while not httpd.started:
                 if task.done():
@@ -673,14 +693,23 @@ async def run(args: argparse.Namespace) -> None:
             raise ValueError("the fused image prep row is measured on top of E0v")
         name = "e0v_prep"
         provenance.update(engine_row="E0v+prep")
-    provenance.update(vision_attention=args.vision_attention, image_prep=args.image_prep)
+    if args.listener != "harness":
+        # B2 diagnostic: the same row with TCP_NODELAY on accepted connections (timing only).
+        if args.dataset != "v2" or args.phase != "timing":
+            raise ValueError("listener diagnostics time the frozen v2 benchmark only")
+        name = f"{name}_{args.listener}"
+        paths = replace(paths, artifacts=Path("artifacts/b2"), build=Path("build/b2"))
+        provenance.update(gate="B2")
+    provenance.update(
+        vision_attention=args.vision_attention, image_prep=args.image_prep, listener=args.listener
+    )
     srv = server.Server(flags)
     tower = srv.backend.model.model.vision_tower
     with (
         vision_attention(tower, args.vision_attention),
         image_prep(srv.backend.proc, args.image_prep) as active,
     ):
-        async with localhost(srv, flags) as client:
+        async with localhost(srv, flags, listener=args.listener) as client:
             if args.phase in ("eval", "all"):
                 await evaluate(srv, client, paths, args.model, provenance, splits, name)
             if args.phase in ("timing", "all"):
@@ -706,6 +735,12 @@ def main() -> None:
         choices=IMAGE_PREP,
         default="processor",
         help="triton runs B2 row E0v+prep (needs --vision-attention efficient_bf16)",
+    )
+    parser.add_argument(
+        "--listener",
+        choices=LISTENERS,
+        default="harness",
+        help="ipproto_tcp times a B2 diagnostic row with TCP_NODELAY (writes to artifacts/b2)",
     )
     asyncio.run(run(parser.parse_args()))
 

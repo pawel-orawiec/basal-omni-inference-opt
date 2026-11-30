@@ -29,6 +29,7 @@ import numpy as np
 from basal import server
 from build_dataset import sha256
 from run_bf16 import (
+    LISTENERS,
     BenchmarkPaths,
     benchmark_paths,
     header,
@@ -284,7 +285,8 @@ async def run(args: argparse.Namespace) -> None:
     (base["startup_peak_allocated_bytes"],) = rpc("peak_benchmark_gpu_memory")
     (base["steady_allocated_bytes"],) = rpc("allocated_gpu_memory")
     calibration = StockCalibration.load(args.model / "CALIBRATION.json")
-    async with localhost(srv, flags, timeout=600) as client:
+    base["listener"] = args.listener
+    async with localhost(srv, flags, timeout=600, listener=args.listener) as client:
         if args.select:
             await select(srv, client, paths, calibration, base)
             return
@@ -308,6 +310,8 @@ async def run(args: argparse.Namespace) -> None:
         if encoder_calls != requests:
             raise RuntimeError(f"{encoder_calls} vision encoder calls for {requests} requests")
         suffix = "_memory" if args.kv_cache_bytes else ""
+        if args.listener != "harness":
+            suffix += f"_{args.listener}"
         save_json(
             ARTIFACTS / f"{args.row}_timing_cold_c{args.cold}{suffix}.json",
             {
@@ -328,6 +332,12 @@ def main() -> None:
     parser.add_argument("--ple", choices=("bf16", "offload", "int8"), default="bf16")
     parser.add_argument("--kv-cache-bytes", type=int, help="explicit KV pool instead of 0.90")
     parser.add_argument("--data", type=Path, default=Path("benchmarks/data"))
+    parser.add_argument(
+        "--listener",
+        choices=LISTENERS,
+        default="harness",
+        help="ipproto_tcp: B2 diagnostic timing with TCP_NODELAY on accepted connections",
+    )
     phase = parser.add_mutually_exclusive_group(required=True)
     phase.add_argument("--select", action="store_true")
     phase.add_argument("--eval", action="store_true")
