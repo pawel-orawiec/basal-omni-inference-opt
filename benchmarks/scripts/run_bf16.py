@@ -17,7 +17,7 @@ import threading
 import time
 from collections.abc import AsyncIterator, Callable, Iterable, Iterator, Sequence
 from contextlib import asynccontextmanager, contextmanager
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from importlib.metadata import PackageNotFoundError, distribution, version
 from pathlib import Path
@@ -40,6 +40,7 @@ from basal_opt.eval.calibration import StockCalibration
 from basal_opt.eval.metrics import Decision, Metric, Quality, bootstrap, quality, stratified_quality
 from basal_opt.runners.base import DecisionOutput, DecisionRunner
 from basal_opt.runners.base import DecisionSample as Sample
+from basal_opt.runners.vision_attention import VISION_ATTENTION, vision_attention
 
 MODEL = "Remek/basal-omni-1.0-mini"
 REVISION = "7aa563b413674ddf2418ff85395aff74a12128d3"
@@ -263,7 +264,10 @@ async def evaluate(
     model: Path,
     provenance: dict[str, Any],
     splits: Any,
+    name: str = "baseline",
 ) -> None:
+    """Write `<name>_eval.json` and the golden logit archives (`bf16_*` for the baseline)."""
+    archive = "bf16" if name == "baseline" else name
     cal = StockCalibration.load(model / "CALIBRATION.json")
     parity = {"samples": 0, "max_abs_centered_logit_error": 0.0, "max_probability_error": 0.0}
     for row in splits["pilot"][:20]:
@@ -317,7 +321,7 @@ async def evaluate(
             if (index + 1) % 100 == 0:
                 print(f"{split}: {index + 1}/{len(rows)}", flush=True)
         counts = np.asarray([len(row.options) for row in decisions], dtype=np.int32)
-        path = paths.build / f"bf16_{split}_logits.npz"
+        path = paths.build / f"{archive}_{split}_logits.npz"
         temporary = path.with_suffix(".tmp.npz")
         np.savez_compressed(
             temporary,
@@ -341,7 +345,7 @@ async def evaluate(
     errors = len(decisions) - round(overall.accuracy * len(decisions))
     informative = 0.70 <= overall.accuracy <= 0.93 and errors >= 50
     save_json(
-        paths.artifacts / "baseline_eval.json",
+        paths.artifacts / f"{name}_eval.json",
         {
             **provenance,
             "concurrency": 1,
@@ -412,6 +416,7 @@ async def http_timing(
     paths: BenchmarkPaths,
     rows: list[Sample],
     provenance: dict[str, Any],
+    name: str = "baseline",
 ) -> None:
     original = srv.backend.run_media
 
@@ -432,7 +437,7 @@ async def http_timing(
         )
     cases = result.pop("cases")
     save_json(
-        paths.artifacts / "baseline_timing.json",
+        paths.artifacts / f"{name}_timing.json",
         {
             **provenance,
             **result,
@@ -650,12 +655,23 @@ async def run(args: argparse.Namespace) -> None:
             "127.0.0.1",
         ]
     )
+    name = "baseline"
+    if args.vision_attention != "upstream":
+        # B2 row E0v (ADR-0002 Decision 1): same harness, B2 output locations.
+        if args.dataset != "v2":
+            raise ValueError("B2 rows use the frozen v2 benchmark")
+        name = "e0v"
+        paths = replace(paths, artifacts=Path("artifacts/b2"), build=Path("build/b2"))
+        provenance.update(gate="B2", engine_row="E0v")
+    provenance["vision_attention"] = args.vision_attention
     srv = server.Server(flags)
-    async with localhost(srv, flags) as client:
-        if args.phase in ("eval", "all"):
-            await evaluate(srv, client, paths, args.model, provenance, splits)
-        if args.phase in ("timing", "all"):
-            await http_timing(srv, client, paths, splits["val_eval"], provenance)
+    tower = srv.backend.model.model.vision_tower
+    with vision_attention(tower, args.vision_attention):
+        async with localhost(srv, flags) as client:
+            if args.phase in ("eval", "all"):
+                await evaluate(srv, client, paths, args.model, provenance, splits, name)
+            if args.phase in ("timing", "all"):
+                await http_timing(srv, client, paths, splits["val_eval"], provenance, name)
 
 
 def main() -> None:
@@ -664,6 +680,12 @@ def main() -> None:
     parser.add_argument("--data", type=Path, default=Path("benchmarks/data"))
     parser.add_argument("--dataset", choices=("v1", "v2"), default="v1")
     parser.add_argument("--phase", choices=("all", "eval", "timing", "inventory"), default="all")
+    parser.add_argument(
+        "--vision-attention",
+        choices=VISION_ATTENTION,
+        default="upstream",
+        help="efficient_bf16 runs B2 row E0v and writes to artifacts/b2 and build/b2",
+    )
     asyncio.run(run(parser.parse_args()))
 
 
