@@ -5,15 +5,14 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
-import os
+from collections.abc import Sequence
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
 import numpy as np
-import torch
-from basal import server
+from basal import engine, server
 from build_dataset import sha256
 from run_bf16 import (
     ARTIFACTS,
@@ -23,6 +22,7 @@ from run_bf16 import (
     localhost,
     measure_http,
     package,
+    quality_values,
     read_split,
     save_json,
     served,
@@ -30,19 +30,8 @@ from run_bf16 import (
 from run_pilot import request_for
 
 from basal_opt.eval.calibration import StockCalibration
-from basal_opt.eval.metrics import Decision, parity, stratified_quality
+from basal_opt.eval.metrics import Decision, Metric, bootstrap, parity, quality, stratified_quality
 from basal_opt.runners.base import DecisionSample as Sample
-
-
-def reset_worker(_: Any) -> int:
-    torch.cuda.synchronize()
-    torch.cuda.reset_peak_memory_stats()
-    return os.getpid()
-
-
-def worker_peak(_: Any) -> int:
-    torch.cuda.synchronize()
-    return int(torch.cuda.max_memory_allocated())
 
 
 async def assess(
@@ -141,11 +130,98 @@ async def assess(
     print(f"vLLM val_eval Top-1 {results['overall'].accuracy:.2%}, parity {comparison}", flush=True)
 
 
+def comparison_intervals(
+    rows: Sequence[Sample],
+    calibration: StockCalibration,
+    provenance: dict[str, Any],
+) -> None:
+    eager = json.loads((ARTIFACTS / "baseline_eval.json").read_text())
+    vllm = json.loads((ARTIFACTS / "baseline_vllm_eval.json").read_text())
+    for record in (eager, vllm):
+        if record["dataset"] != provenance["dataset"] or record["model"] != provenance["model"]:
+            raise ValueError("comparison requires the same frozen dataset and checkpoint")
+    eager_logits = eager["golden_logits"]["val_eval"]
+    vllm_logits = vllm["option_logprobs"]
+    for artifact in (eager_logits, vllm_logits):
+        if sha256(Path(artifact["path"])) != artifact["sha256"]:
+            raise ValueError(f"logit archive checksum mismatch for {artifact['path']}")
+    expected_ids = [row["sample_id"] for row in rows]
+    with (
+        np.load(eager_logits["path"], allow_pickle=False) as ref,
+        np.load(vllm_logits["path"], allow_pickle=False) as candidate,
+    ):
+        if (
+            ref["sample_ids"].tolist() != expected_ids
+            or candidate["sample_ids"].tolist() != expected_ids
+            or not np.array_equal(ref["offsets"], candidate["offsets"])
+            or not np.array_equal(ref["option_token_ids"], candidate["option_token_ids"])
+        ):
+            raise ValueError("eager and vLLM option positions are not aligned")
+        pairs = []
+        for i, row in enumerate(rows):
+            start, end = ref["offsets"][i : i + 2]
+            kind, options = row["decision_type"], tuple(row["options"])
+            temperature = calibration.temperature(kind, len(options))
+            target = row["ground_truth_index"]
+            pairs.append(
+                (
+                    Decision(
+                        kind, options, target, tuple(ref["option_logits"][start:end]), temperature
+                    ),
+                    Decision(
+                        kind,
+                        options,
+                        target,
+                        tuple(candidate["option_logprobs"][start:end]),
+                        temperature,
+                    ),
+                )
+            )
+
+    thresholds = calibration.triage_thresholds({row["decision_type"] for row in rows})
+
+    def measure(paired: Sequence[tuple[Decision, Decision]]) -> dict[str, Metric]:
+        ref, test = zip(*paired, strict=True)
+        ref_values = quality_values(quality(ref, thresholds))
+        test_values = quality_values(quality(test, thresholds))
+        values: dict[str, Metric] = {}
+        for key, first in ref_values.items():
+            second = test_values[key]
+            values[f"vllm_minus_eager/{key}"] = (
+                None if first is None or second is None else second - first
+            )
+        for key, value in parity(ref, test).items():
+            if not key.endswith("_raw"):
+                values[f"parity/{key}"] = value
+        return values
+
+    save_json(
+        ARTIFACTS / "baseline_vllm_comparison.json",
+        {
+            **provenance,
+            "concurrency": 1,
+            "batch_size": 1,
+            "resamples": 1000,
+            "seed": 42,
+            "eager_logits_sha256": eager_logits["sha256"],
+            "vllm_logprobs_sha256": vllm_logits["sha256"],
+            "observed": measure(pairs),
+            "paired_bootstrap_95_ci": bootstrap(pairs, measure),
+        },
+    )
+
+
 async def run(args: argparse.Namespace) -> None:
     if package("vllm") != "0.31.0":
         raise RuntimeError("this probe requires vLLM 0.31.0")
     provenance = header(args.model)
     provenance.update(vllm_gpu_memory_fraction=0.90, vllm_max_model_length=1024)
+    if args.bootstrap_only:
+        frozen = json.loads(LOCK.read_text())["splits"]["val_eval"]
+        rows = read_split(args.data, "val_eval", frozen)
+        calibration = StockCalibration.load(args.model / "CALIBRATION.json")
+        comparison_intervals(rows, calibration, provenance)
+        return
     flags = server.parser().parse_args(
         [
             "--model",
@@ -168,7 +244,20 @@ async def run(args: argparse.Namespace) -> None:
             "1024",
         ]
     )
-    srv = server.Server(flags)
+    original_args = engine.vllm_args
+
+    def arguments(*positional: Any, **keyword: Any) -> tuple[dict[str, Any], dict[str, str]]:
+        original_options, env = original_args(*positional, **keyword)
+        if "worker_extension_cls" in original_options:
+            raise RuntimeError("worker instrumentation would replace a model extension")
+        options = {
+            **original_options,
+            "worker_extension_cls": "basal_opt.runners.vllm_metrics.WorkerMetrics",
+        }
+        return options, env
+
+    with patch.object(engine, "vllm_args", arguments):
+        srv = server.Server(flags)
     async with localhost(srv, flags) as client:
         if args.smoke:
             pilot = json.loads((args.data / "pilot.manifest.json").read_text())["splits"]["pilot"]
@@ -183,15 +272,16 @@ async def run(args: argparse.Namespace) -> None:
 
         frozen = json.loads(LOCK.read_text())["splits"]["val_eval"]
         rows = read_split(args.data, "val_eval", frozen)
-        calibration = StockCalibration.load(args.model / "CALIBRATION.json")
-        await assess(srv, client, args.data, rows, calibration, provenance)
+        if not args.timing_only:
+            calibration = StockCalibration.load(args.model / "CALIBRATION.json")
+            await assess(srv, client, args.data, rows, calibration, provenance)
         rpc = srv.backend.llm.collective_rpc
         timing = await measure_http(
             client,
             args.data,
             rows,
-            lambda: set(rpc(reset_worker)),
-            lambda: sum(rpc(worker_peak)),
+            lambda: set(rpc("reset_benchmark_gpu_memory")),
+            lambda: sum(rpc("peak_benchmark_gpu_memory")),
         )
         save_json(ARTIFACTS / "baseline_vllm_timing.json", {**provenance, **timing})
 
@@ -200,7 +290,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--data", type=Path, default=Path("benchmarks/data"))
-    parser.add_argument("--smoke", action="store_true")
+    phase = parser.add_mutually_exclusive_group()
+    phase.add_argument("--smoke", action="store_true")
+    phase.add_argument("--bootstrap-only", action="store_true")
+    phase.add_argument("--timing-only", action="store_true")
     asyncio.run(run(parser.parse_args()))
 
 

@@ -32,3 +32,7 @@ The safetensors header lists 2,076 BF16 tensors occupying 15,882,203,604 bytes, 
 | Audio projector | 3,932,160 | 7,864,320 |
 
 The Hugging Face API reports 7,941,100,874 BF16 elements, 928 fewer than the raw header count. The table uses tensor shapes and offsets from the pinned file. These are storage sizes. Runtime VRAM must be measured separately.
+
+## vLLM runtime check
+
+Basal 2.8.1's media route ran the pinned checkpoint on the RTX 3090 with [vLLM 0.31.0](https://pypi.org/project/vllm/0.31.0/), PyTorch 2.13.0+cu130, a 0.90 GPU-memory budget, and a 1,024-token context limit. vLLM selected Triton attention for Gemma 4's mixed 256/512 head dimensions because FA4 is unavailable on this GPU. All 800 frozen evaluation requests returned the same option-token sets as eager. Its normalized option log-probabilities permit centered-score parity. Absolute logits remain specific to the eager readout. [Evaluation artifact](../../artifacts/b0/baseline_vllm_eval.json)
