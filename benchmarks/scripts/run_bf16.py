@@ -15,7 +15,7 @@ import subprocess
 import sys
 import threading
 import time
-from collections.abc import AsyncIterator, Iterator, Sequence
+from collections.abc import AsyncIterator, Callable, Iterator, Sequence
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
@@ -324,7 +324,7 @@ async def evaluate(
     )
 
 
-def process_vram() -> int:
+def process_vram(pids: set[int]) -> int:
     output = subprocess.check_output(
         [
             "nvidia-smi",
@@ -333,23 +333,27 @@ def process_vram() -> int:
         ],
         text=True,
     )
+    memory = {}
     for row in output.splitlines():
         pid, used = map(str.strip, row.split(","))
-        if int(pid) == os.getpid():
-            return int(used)
-    raise RuntimeError("nvidia-smi could not see the baseline CUDA process")
+        if int(pid) in pids:
+            memory[int(pid)] = int(used)
+    if pids != memory.keys():
+        raise RuntimeError(f"nvidia-smi could not see benchmark CUDA PIDs {pids - memory.keys()}")
+    return sum(memory.values())
 
 
 @contextmanager
-def peak_vram() -> Iterator[list[int]]:
-    peak = [process_vram()]
+def peak_vram(pids: set[int] | None = None) -> Iterator[list[int]]:
+    monitored = {os.getpid()} if pids is None else pids
+    peak = [process_vram(monitored)]
     stop = threading.Event()
     errors: list[Exception] = []
 
     def sample() -> None:
         while not stop.wait(0.1):
             try:
-                peak[0] = max(peak[0], process_vram())
+                peak[0] = max(peak[0], process_vram(monitored))
             except Exception as error:
                 errors.append(error)
                 return
@@ -361,7 +365,7 @@ def peak_vram() -> Iterator[list[int]]:
     finally:
         stop.set()
         worker.join()
-        peak[0] = max(peak[0], process_vram())
+        peak[0] = max(peak[0], process_vram(monitored))
         if errors:
             raise RuntimeError("NVML process-memory sampling failed") from errors[0]
 
@@ -381,63 +385,80 @@ async def http_timing(
         torch.cuda.synchronize()
         return result
 
+    def reset() -> set[int]:
+        torch.cuda.synchronize()
+        torch.cuda.reset_peak_memory_stats()
+        return {os.getpid()}
+
+    with patch.object(srv.backend, "run_media", synchronized):
+        result = await measure_http(client, root, rows, reset, torch.cuda.max_memory_allocated)
+    cases = result.pop("cases")
+    save_json(
+        ARTIFACTS / "baseline_timing.json",
+        {
+            **provenance,
+            **result,
+            "http_eager": cases,
+        },
+    )
+
+
+async def measure_http(
+    client: Any,
+    root: Path,
+    rows: list[Sample],
+    reset_memory: Callable[[], set[int]],
+    peak_allocated: Callable[[], int],
+) -> dict[str, Any]:
     sequence = list(rows)
     random.Random(42).shuffle(sequence)
     warmups, runs = 32, 224  # divisible by every tested concurrency
     bodies = [request_for(row, root)[0] for row in sequence[: warmups + runs]]
     results = []
-    with patch.object(srv.backend, "run_media", synchronized):
-        for concurrency in (1, 8, 32):
+    for concurrency in (1, 8, 32):
 
-            async def one(body: dict[str, object]) -> float:
-                start = time.perf_counter()
-                await served(client, body)
-                return (time.perf_counter() - start) * 1000
+        async def one(body: dict[str, object]) -> float:
+            start = time.perf_counter()
+            await served(client, body)
+            return (time.perf_counter() - start) * 1000
 
-            async def phase(selected: list[dict[str, object]]) -> list[float]:
-                work = iter(selected)
+        async def phase(selected: list[dict[str, object]]) -> list[float]:
+            work = iter(selected)
 
-                async def lane() -> list[float]:
-                    return [await one(body) for body in work]
+            async def lane() -> list[float]:
+                return [await one(body) for body in work]
 
-                lanes = await asyncio.gather(*(lane() for _ in range(concurrency)))
-                return [latency for batch in lanes for latency in batch]
+            lanes = await asyncio.gather(*(lane() for _ in range(concurrency)))
+            return [latency for batch in lanes for latency in batch]
 
-            await phase(bodies[:warmups])
-            torch.cuda.synchronize()
-            torch.cuda.reset_peak_memory_stats()
-            with peak_vram() as peak:
-                start = time.perf_counter()
-                latency = await phase(bodies[warmups:])
-                torch.cuda.synchronize()
-                elapsed = time.perf_counter() - start
-            percentiles = np.percentile(latency, [50, 95, 99])
-            row = {
-                "concurrency": concurrency,
-                "batch_size": 1,
-                "warmup_requests": warmups,
-                "timed_requests": len(latency),
-                **{
-                    key: float(value)
-                    for key, value in zip(("p50_ms", "p95_ms", "p99_ms"), percentiles)
-                },
-                "decisions_per_second": len(latency) / elapsed,
-                "torch_peak_allocated_bytes": torch.cuda.max_memory_allocated(),
-                "nvml_sampled_peak_process_mib": peak[0],
-            }
-            results.append(row)
-            print(row, flush=True)
-    save_json(
-        ARTIFACTS / "baseline_timing.json",
-        {
-            **provenance,
-            "http_eager": results,
-            "nvml_poll_interval_s": 0.1,
-            "request_sequence_seed": 42,
-            "warmup_sample_ids": [row["sample_id"] for row in sequence[:warmups]],
-            "timed_sample_ids": [row["sample_id"] for row in sequence[warmups : warmups + runs]],
-        },
-    )
+        await phase(bodies[:warmups])
+        pids = reset_memory()
+        with peak_vram(pids) as peak:
+            start = time.perf_counter()
+            latency = await phase(bodies[warmups:])
+            elapsed = time.perf_counter() - start
+        percentiles = np.percentile(latency, [50, 95, 99])
+        row = {
+            "concurrency": concurrency,
+            "batch_size": 1,
+            "warmup_requests": warmups,
+            "timed_requests": len(latency),
+            **{
+                key: float(value) for key, value in zip(("p50_ms", "p95_ms", "p99_ms"), percentiles)
+            },
+            "decisions_per_second": len(latency) / elapsed,
+            "torch_peak_allocated_bytes": peak_allocated(),
+            "nvml_sampled_peak_process_mib": peak[0],
+        }
+        results.append(row)
+        print(row, flush=True)
+    return {
+        "cases": results,
+        "nvml_poll_interval_s": 0.1,
+        "request_sequence_seed": 42,
+        "warmup_sample_ids": [row["sample_id"] for row in sequence[:warmups]],
+        "timed_sample_ids": [row["sample_id"] for row in sequence[warmups : warmups + runs]],
+    }
 
 
 def package(name: str) -> str | None:
@@ -457,12 +478,12 @@ def header(model: Path) -> dict[str, Any]:
     fields = subprocess.check_output(
         [
             "nvidia-smi",
-            "--query-gpu=uuid,memory.total,driver_version",
+            "--query-gpu=uuid,memory.total,driver_version,power.limit",
             "--format=csv,noheader,nounits",
         ],
         text=True,
     ).splitlines()
-    _, total, driver = next(
+    _, total, driver, watts = next(
         tuple(map(str.strip, line.split(","))) for line in fields if str(gpu.uuid) in line
     )
     if int(total) != 24576:
@@ -491,6 +512,7 @@ def header(model: Path) -> dict[str, Any]:
             "driver_version": driver,
             "cuda_version": torch.version.cuda,
             "power_mode": None,
+            "gpu_power_limit_w": float(watts),
         },
         "software": {
             "python": sys.version.split()[0],
