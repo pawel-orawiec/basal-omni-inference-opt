@@ -82,7 +82,7 @@ async def run(args: argparse.Namespace) -> None:
     srv, flags = vllm_server(args.model)
     rpc = srv.backend.llm.collective_rpc
     (installed,) = rpc("install_vision_ranges")
-    if "vision_tower" not in installed:
+    if "vision_tower.encoder" not in installed:
         raise RuntimeError(f"vision tower not found in the vLLM model: {installed}")
 
     def calls() -> int:

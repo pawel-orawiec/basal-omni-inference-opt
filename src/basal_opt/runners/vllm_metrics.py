@@ -5,7 +5,11 @@ from typing import Any
 
 import torch
 
-VISION_RANGES = (("vision_tower", "S4_vision_encoder"), ("embed_vision", "S5a_image_projection"))
+# vLLM calls the tower's patch embedder and encoder directly, never `vision_tower.forward`.
+VISION_RANGES = (
+    ("vision_tower.encoder", "S4_vision_encoder"),
+    ("embed_vision", "S5a_image_projection"),
+)
 
 
 class WorkerMetrics:
@@ -19,12 +23,14 @@ class WorkerMetrics:
         return int(torch.cuda.max_memory_allocated())
 
     def install_vision_ranges(self) -> list[str]:
-        """Wrap the eager vision tower and projector in NVTX ranges and count tower calls."""
+        """Wrap the vision encoder and projector in NVTX ranges and count encoder calls."""
         model = getattr(self, "model_runner").get_model()
         self.vision_tower_calls = 0
         installed = []
         for attribute, label in VISION_RANGES:
-            module = getattr(model, attribute, None)
+            module = model
+            for part in attribute.split("."):
+                module = getattr(module, part, None)
             if module is None:
                 continue
 
