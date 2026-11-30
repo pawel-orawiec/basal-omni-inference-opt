@@ -24,3 +24,15 @@ The RTX 3090 server ran with a 420 W power limit. The HTTP cases used batch size
 | 1 | 223.93 | 230.97 | 235.78 | 4.46 | 16,680,584,704 | 16,266 |
 | 8 | 1,430.08 | 1,452.68 | 1,482.04 | 5.58 | 16,680,584,704 | 16,266 |
 | 32 | 5,789.51 | 5,817.60 | 5,823.68 | 5.52 | 16,680,584,704 | 16,266 |
+
+## vLLM BF16
+
+vLLM scored 611/800 (76.375%). It returned the same option-token sets as eager for all 800 decisions and flipped Top-1 on seven. Centered logit RMSE was 0.06116, mean KL was 0.000709 and p99 KL was 0.006559. Uniform/adaptive ECE were 0.05225/0.04888. With the stock eager thresholds, the 1% target accepted 117 decisions with zero errors. The 5% target accepted 450 with 25 errors (5.56%). [Full vLLM evaluation](baseline_vllm_eval.json)
+
+| HTTP concurrency at B = 1 | p50 ms | p95 ms | p99 ms | Decisions/s | Throughput vs eager | Sampled process MiB |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 130.00 | 139.02 | 144.03 | 8.09 | 1.81× | 21,566 |
+| 8 | 698.02 | 718.05 | 745.59 | 11.41 | 2.04× | 21,566 |
+| 32 | 2,816.22 | 2,841.00 | 2,843.61 | 11.36 | 2.06× | 21,566 |
+
+Eager and vLLM received the same ordered warmup and timed sample IDs at each concurrency. Both processes performed evaluation before timing. vLLM used its default prefix and multimodal caches, a 0.90 GPU-memory budget, and a 1,024-token context limit. This measures steady-state service in that configuration. [vLLM timing artifact](baseline_vllm_timing.json)
