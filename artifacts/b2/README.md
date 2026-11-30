@@ -28,7 +28,7 @@ Against the B0 golden logits, centered-logit RMSE was 0.0402, mean KL 4.17e-4 an
 | 8 | 1,430.08 / 1,452.68 / 1,482.04 | 826.03 / 840.87 / 877.17 | 5.58 | 9.66 | 1.73× | 10.56 |
 | 32 | 5,789.51 / 5,817.60 / 5,823.68 | 3,363.79 / 3,393.23 / 3,398.58 | 5.52 | 9.48 | 1.72× | 10.26 |
 
-Peak PyTorch allocation fell from 16,680,584,704 to 15,996,885,504 bytes (−684 MB, −4.1%). Sampled process memory fell from 16,266 to 15,616 MiB. Eager E0v reaches 91–94% of cache-cold vLLM BF16 throughput, using 5,950 MiB less process memory. [Timing](e0v_timing.json)
+Peak PyTorch allocation fell from 16,680,584,704 to 15,996,885,504 bytes (−684 MB, −4.1%). Sampled process memory fell from 16,266 to 15,616 MiB. Eager E0v reaches 91–94% of cache-cold vLLM BF16 throughput. vLLM reserves memory up to its 0.90 budget, so its 21,566 MiB process figure is not a like-for-like memory comparison. [Timing](e0v_timing.json)
 
 ADR-0002 predicted an HTTP C = 1 p50 of about 150 ms and up to about 0.67 GB less peak allocation. Both are confirmed. The direct-path probe measured 104 ms for the same change, so about 44 ms per request still sits in HTTP request handling outside the backend.
 
