@@ -89,7 +89,7 @@ async def run(args: argparse.Namespace) -> None:
         (count,) = rpc("vision_tower_call_count")
         return int(count)
 
-    async with localhost(srv, flags) as client:
+    async with localhost(srv, flags, listener="harness") as client:
         await phase(client, warmup, args.concurrency)
         before = calls()
         rpc("start_cuda_profiler")

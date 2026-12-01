@@ -312,6 +312,9 @@ async def run(args: argparse.Namespace) -> None:
         suffix = "_memory" if args.kv_cache_bytes else ""
         if args.listener != "harness":
             suffix += f"_{args.listener}"
+        if args.repeat:
+            # B2 variance check: a fresh-process repeat beside the recorded row, never replacing it.
+            suffix += f"_repeat{args.repeat}"
         save_json(
             ARTIFACTS / f"{args.row}_timing_cold_c{args.cold}{suffix}.json",
             {
@@ -337,6 +340,12 @@ def main() -> None:
         choices=LISTENERS,
         default="harness",
         help="ipproto_tcp: B2 diagnostic timing with TCP_NODELAY on accepted connections",
+    )
+    parser.add_argument(
+        "--repeat",
+        default=0,
+        type=int,
+        help="N > 0 with --cold writes a repeat as <row>_timing_cold_c<C>..._repeatN (variance)",
     )
     phase = parser.add_mutually_exclusive_group(required=True)
     phase.add_argument("--select", action="store_true")

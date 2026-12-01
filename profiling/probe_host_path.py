@@ -180,7 +180,7 @@ async def http_pass(
     srv: Any, flags: Any, bodies: list[dict[str, Any]], warmup: int, stages: Stages
 ) -> None:
     with instrumented(srv, stages):
-        async with localhost(srv, flags) as client:
+        async with localhost(srv, flags, listener="harness") as client:
             for step, body in enumerate(bodies):
                 encode = time.perf_counter()
                 json.dumps(body)
@@ -224,7 +224,7 @@ async def loop_profile(
 ) -> list[dict[str, Any]]:
     """cProfile of the event-loop thread (client, uvicorn, request handling) over `bodies`."""
     profiler = cProfile.Profile()
-    async with localhost(srv, flags) as client:
+    async with localhost(srv, flags, listener="harness") as client:
         await client.post("/v1/basal", json=bodies[0])
         profiler.enable()
         for body in bodies:

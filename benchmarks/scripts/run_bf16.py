@@ -196,13 +196,15 @@ def read_split(root: Path, name: str, lock: dict[str, Any]) -> list[Sample]:
 LISTENERS = ("harness", "ipproto_tcp")
 
 
-def listener_socket(kind: str = "harness") -> socket.socket:
+def listener_socket(kind: str = "ipproto_tcp") -> socket.socket:
     """The local server's listening socket.
 
     `harness` is the B0 listener, `socket.socket()` with protocol number 0. asyncio sets
     `TCP_NODELAY` only on sockets whose protocol is `IPPROTO_TCP`, so connections accepted from it
-    keep Nagle's algorithm; every recorded HTTP row used it. `ipproto_tcp` gets `TCP_NODELAY` on
-    accepted connections, as a server binding its own host and port does (B2 diagnostic rows).
+    keep Nagle's algorithm (a ~40 ms delayed-ACK stall per response); every B0-B2 recorded HTTP
+    row used it, and those scripts pass it explicitly. `ipproto_tcp` gets `TCP_NODELAY` on
+    accepted connections, as a server binding its own host and port does. It is the default
+    from B3 on (owner decision, 2026-12-01).
     """
     if kind == "harness":
         return socket.socket()
@@ -213,7 +215,7 @@ def listener_socket(kind: str = "harness") -> socket.socket:
 
 @asynccontextmanager
 async def localhost(
-    srv: Any, flags: Any, timeout: float = 120, listener: str = "harness"
+    srv: Any, flags: Any, timeout: float = 120, listener: str = "ipproto_tcp"
 ) -> AsyncIterator[Any]:
     config = uvicorn.Config(
         server.served_app(srv, flags),

@@ -130,7 +130,7 @@ async def run(args: argparse.Namespace) -> None:
     srv, flags = eager_server(args.model)
     with ExitStack() as stack:
         attach(stack, srv)
-        async with localhost(srv, flags, args.http_timeout) as client:
+        async with localhost(srv, flags, args.http_timeout, listener="harness") as client:
             await phase(client, warmup, args.concurrency)
             torch.cuda.synchronize()
             torch.cuda.profiler.start()

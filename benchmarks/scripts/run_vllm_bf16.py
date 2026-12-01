@@ -262,7 +262,7 @@ async def run(args: argparse.Namespace) -> None:
     # Install the extension at the engine boundary, after Basal selects the model's media path.
     with patch.object(LLM, "__init__", initialize):
         srv = server.Server(flags)
-    async with localhost(srv, flags) as client:
+    async with localhost(srv, flags, listener="harness") as client:
         if args.smoke:
             pilot = json.loads((paths.pilot / "pilot.manifest.json").read_text())["splits"]["pilot"]
             rows = read_split(paths.pilot, "pilot", pilot)[:20]
