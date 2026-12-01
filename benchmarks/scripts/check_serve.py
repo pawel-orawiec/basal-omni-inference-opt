@@ -37,6 +37,14 @@ def free_port() -> int:
         return int(probe.getsockname()[1])
 
 
+def healthy(port: int) -> bool:
+    try:
+        response = httpx.get(f"http://127.0.0.1:{port}/health", trust_env=False, timeout=5)
+    except httpx.TransportError:  # the port is briefly closed between placeholder and uvicorn
+        return False
+    return bool(response.status_code == 200)
+
+
 def softmax(values: np.ndarray) -> np.ndarray:
     shifted = np.exp(values - values.max())
     return np.asarray(shifted / shifted.sum())
@@ -83,7 +91,7 @@ def main() -> None:
         threading.Thread(target=lambda: log.extend(stream), daemon=True).start()
         # basal's start-up placeholder answers 503 until uvicorn takes the port; a kept-alive
         # connection to it dies at the handover, so wait with one-shot requests first.
-        while httpx.get(f"http://127.0.0.1:{port}/health", trust_env=False).status_code != 200:
+        while not healthy(port):
             if time.monotonic() > deadline:
                 raise RuntimeError("launcher did not leave its start-up placeholder in time")
             time.sleep(0.5)
