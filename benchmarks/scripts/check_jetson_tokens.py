@@ -64,7 +64,8 @@ def check_split(
         text=True,
         check=True,
     )
-    lines = result.stdout.splitlines()
+    # The runtime's logger also writes to stdout ("[hh:mm:ss.mmm] [INFO] ..."); ID lines are digits.
+    lines = [line for line in result.stdout.splitlines() if not line.startswith("[")]
     if len(lines) != len(rows):
         raise RuntimeError(f"encoder returned {len(lines)} lines for {len(rows)} prompts")
     mismatches = []
