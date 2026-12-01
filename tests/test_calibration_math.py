@@ -102,3 +102,22 @@ def test_stock_calibration_uses_type_and_bucket(tmp_path: Path) -> None:
         "score": None,
         "choice": None,
     }
+
+
+def test_calibration_engine_must_match(tmp_path: Path) -> None:
+    path = tmp_path / "CALIBRATION.vllm.json"
+    path.write_text(
+        json.dumps(
+            {
+                "prompt": 2,
+                "engine": "vllm",
+                "fitted_on": {"orders": 1},
+                "temperature_per_prim": {"noul": 1.5},
+                "temperature_per_bucket": {},
+                "thresholds": {},
+            }
+        )
+    )
+    with pytest.raises(ValueError, match="engine"):
+        StockCalibration.load(path)
+    assert StockCalibration.load(path, engine="vllm").temperature("yes/no", 2) == 1.5

@@ -38,10 +38,17 @@ class StockCalibration:
     thresholds: dict[float, dict[str, float | None]]
 
     @classmethod
-    def load(cls, path: Path) -> StockCalibration:
+    def load(cls, path: Path, engine: str = "eager") -> StockCalibration:
+        """A format-2, one-order calibration file for `engine` (the stock file is `eager`)."""
         data = _object(json.loads(path.read_text(encoding="utf-8")), "calibration")
-        if data.get("prompt") != 2 or data.get("orders") != 1 or data.get("engine") != "eager":
-            raise ValueError("expected stock format-2, one-order eager calibration")
+        fitted = data.get("fitted_on")
+        orders = fitted.get("orders") if isinstance(fitted, dict) else None
+        if data.get("prompt") != 2 or data.get("orders", orders) != 1:
+            raise ValueError("expected a format-2, one-order calibration")
+        if data.get("engine") != engine:
+            raise ValueError(
+                f"expected a calibration for engine {engine}, got {data.get('engine')}"
+            )
         temperatures = {
             name: _temperature(value, name)
             for name, value in _object(data["temperature_per_prim"], "temperature_per_prim").items()
