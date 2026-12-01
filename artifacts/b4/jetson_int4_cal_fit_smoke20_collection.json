@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "gate": "B4",
+  "platform": "jetson_edge_verified",
+  "git_commit": "d19ec99e0dd932cf4ee8521198e4931ebd968664",
+  "git_dirty": false,
+  "timestamp_utc": "2026-12-01T12:28:21.462346+00:00",
+  "command": "/home/pawelo/basal-b4/repo/../venv/bin/python benchmarks/scripts/run_jetson.py --runtime /home/pawelo/basal-b4/trt-edgellm-0.10.0/build --engines /home/pawelo/basal-b4/engines-w4a16 --inputs /home/pawelo/basal-b4/inputs --split cal_fit --limit 20 --output build/b4/jetson_int4_cal_fit_smoke20.npz --artifact artifacts/b4/jetson_int4_cal_fit_smoke20_collection.json",
+  "runtime_command": "/home/pawelo/basal-b4/trt-edgellm-0.10.0/build/examples/llm/llm_inference --engineDir=/home/pawelo/basal-b4/engines-w4a16/llm --multimodalEngineDir=/home/pawelo/basal-b4/engines-w4a16 --inputFile=/tmp/tmp_pqtsih_/in.json --outputFile=/tmp/tmp_pqtsih_/out.json",
+  "hardware": {
+    "soc": "Jetson Orin NX 16 GB (SM 8.7)",
+    "device_tree_model": "NVIDIA Jetson Orin NX Engineering Reference Developer Kit Super",
+    "l4t": "# R36 (release), REVISION: 4.3, GCID: 38968081, BOARD: generic, EABI: aarch64, DATE: Wed Jan  8 01:49:37 UTC 2025",
+    "jetpack": "6.2",
+    "cuda": "12.6.11",
+    "tensorrt": "10.3.0.30-1+cuda12.5",
+    "mem_total": "16031652 kB",
+    "machine": "aarch64",
+    "kernel": "5.15.148-tegra"
+  },
+  "power": {
+    "nvpmodel": "40W",
+    "nvpmodel_id": "4"
+  },
+  "software": {
+    "python": "3.10.12",
+    "tensorrt_edgellm": "0.10.0 + patches/trt-edgellm-0.10.0",
+    "runtime_dir": "/home/pawelo/basal-b4/trt-edgellm-0.10.0/build"
+  },
+  "model": {
+    "repo_id": "Remek/basal-omni-1.0-mini",
+    "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+    "license": "Apache-2.0",
+    "dtype": "bfloat16",
+    "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+  },
+  "dataset": {
+    "name": "basal-mm-v2",
+    "lockfile_sha256": "081065f8bed8ab872757c842874f773640e6f180669db48cd4e10a0400848fb0"
+  },
+  "engine_row": "jetson_int4",
+  "engines": {
+    "llm/config.json": "2c55614575f0413c6d8de1712b42ef1f38632a86924445836fbb3d03307c5a07",
+    "llm/embedding.safetensors": "1c14cbf72e94d9b05083d4f1ae7d701230245adc1db9f78fb5381e7191fb7fb0",
+    "llm/llm.engine": "cf364c9fe6a61cfacd2e02e3c2acb23dd17f082241443de95be4e0be447992ad",
+    "llm/ple_embedding.safetensors": "51f9b91865c9bd6dc620789e850759ecde978e0cee58ea54e7d2e17089471568",
+    "llm/processed_chat_template.json": "31d337222de97c609753e09cc2c964d43bbfbd6abd614e628c4eeb9965d3200b",
+    "llm/tokenizer.json": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+    "llm/tokenizer_config.json": "2cd8ebfa6e4a2bc45fe54ba404aabf094b6d967bad7268bb9e5669fe546c3e80",
+    "llm/vocab_map.safetensors": "cb47cc323c7e4990ab8621bc1b262d10a00d7cea780516a9ffddbe79e54529a4",
+    "visual/config.json": "8b19bf77fc6a9cc0405fb98f23e80be77783fb3073a3a84bb94c022b166eb9db",
+    "visual/preprocessor_config.json": "8ceca74cfdcf831125b3e1bfa3cceffa7b91977a1db68be6b0155d0ce8e8f8b3",
+    "visual/visual.engine": "f5b25f75afe2cfa5b4559977f3afbe9ae39a66c194504454456b0e51931e199d"
+  },
+  "served_checkpoint": {
+    "path": "/data/basal-omni-inference-opt/quant/w4a16-gptq-autogptq",
+    "precision": "W4A16",
+    "format": "AutoGPTQ repack of the B2 GPTQ build",
+    "export_record": "artifacts/b4/w4a16_export.json",
+    "export_git_commit": "b0ed5f30412e3f5668daa91d296c133d34a67bbd",
+    "repack_record": "artifacts/b4/w4a16_repack_autogptq.json",
+    "build_record": "artifacts/b2/w4a16_build_gptq.json",
+    "calibration_split": "cal_fit",
+    "weights_sha256": {
+      "model.safetensors": "42af0e2a55ec2820b30b7bcace768b88fbaf29d8534b9991de65769e27ce047b"
+    }
+  },
+  "split": "cal_fit",
+  "samples": 20,
+  "smoke_limit": 20,
+  "batch_size": 1,
+  "input_manifest_sha256": "dc6be4af35214b4adfdbaccdc8eec7e7a20aace52e9f1b34d610da0b2c340e23",
+  "readout": "log-probabilities over the 255 option codes (reduced output vocabulary)",
+  "max_abs_code_logsumexp": 2.7788955341001564e-07,
+  "wall_seconds_untimed": 41.95440353092272,
+  "option_logprobs": {
+    "path": "build/b4/jetson_int4_cal_fit_smoke20.npz",
+    "sha256": "568101a607d936f7215e4c39272e9417eab8b73a87ba140999bfe693eea695ea"
+  }
+}
