@@ -27,6 +27,9 @@ LINES = [
     "cpu@50.1C soc2@48.2C tj@52.4C VDD_IN 21456mW/20000mW VDD_CPU_GPU_CV 9000mW/8000mW",
     "not a sample line",
     "12-01-2026 14:00:02 RAM 9125/15655MB GR3D_FREQ 3%@918 tj@51C",
+    # JetPack 6.2 without root: no GPU clock after the load.
+    "12-01-2026 14:00:03 RAM 12525/15656MB (lfb 13x2MB) SWAP 1433/7828MB (cached 1MB) "
+    "CPU [4%@1267,4%@1267] GR3D_FREQ 99% cv0@75.25C cpu@81.218C tj@81.2C VDD_IN 19876mW/9000mW",
 ]
 
 
@@ -35,7 +38,7 @@ def test_tegrastats_parse(tmp_path: Path) -> None:
     log = tmp_path / "t.log"
     log.write_text("\n".join(LINES) + "\n")
     rows = soak.tegrastats(log, offset=-5.0)
-    assert len(rows) == 2
+    assert len(rows) == 3
     assert rows[0] == {
         "t": -5.0,
         "gpu_load": 97.0,
@@ -45,3 +48,10 @@ def test_tegrastats_parse(tmp_path: Path) -> None:
         "vdd_in_mw": 21456.0,
     }
     assert rows[1]["t"] == -3.0 and rows[1]["gpu_mhz"] == 918.0 and "vdd_in_mw" not in rows[1]
+    assert rows[2] == {
+        "t": -2.0,
+        "gpu_load": 99.0,
+        "ram_mb": 12525.0,
+        "tj_c": 81.2,
+        "vdd_in_mw": 19876.0,
+    }

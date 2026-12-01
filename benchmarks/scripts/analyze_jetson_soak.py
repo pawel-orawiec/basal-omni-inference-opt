@@ -4,10 +4,13 @@ The definitions below were fixed before the soak ran (spec decision log, 2026-12
 seconds from the start of the timed loop. Only tegrastats samples inside the timed loop are used.
 
 1. Clock and throttling.
-   - A tegrastats sample (1 s) is busy when GR3D load is >= 50%.
+   - A sample is busy when GPU load is >= 50%.
    - Every busy sample's GPU clock must equal the power mode's cap: the GPU devfreq `max_freq`,
      read before the run.
    - The soctherm over-current event counters must not change between the start and the end.
+   Load and clock come from the bench's 0.2 s sysfs series (`gpu.0/load`, devfreq `cur_freq`),
+   because tegrastats on JetPack 6.2 prints no GPU clock without root. Temperature and input
+   power come from tegrastats (1 s).
 2. Memory.
    - Used memory is MemTotal - MemAvailable, from the bench's /proc/meminfo series.
    - The least-squares slope over minutes 2 to the end must be <= 1 MB/min.
@@ -42,7 +45,7 @@ P99_DRIFT = 0.10
 WINDOW_S = 300.0
 
 STAMP = re.compile(r"^(\d\d-\d\d-\d{4} \d\d:\d\d:\d\d)")
-GR3D = re.compile(r"GR3D_FREQ (\d+)%@\[?(\d+)")
+GR3D = re.compile(r"GR3D_FREQ (\d+)%(?:@\[?(\d+))?")
 RAM = re.compile(r"RAM (\d+)/(\d+)MB")
 TJ = re.compile(r"tj@([\d.]+)C")
 VDD_IN = re.compile(r"VDD_IN (\d+)mW")
@@ -58,11 +61,9 @@ def tegrastats(path: Path, offset: float) -> list[dict[str, float]]:
             continue
         when = datetime.strptime(stamp.group(1), "%m-%d-%Y %H:%M:%S")
         first = first or when
-        row = {
-            "t": offset + (when - first).total_seconds(),
-            "gpu_load": float(gr3d.group(1)),
-            "gpu_mhz": float(gr3d.group(2)),
-        }
+        row = {"t": offset + (when - first).total_seconds(), "gpu_load": float(gr3d.group(1))}
+        if gr3d.group(2) is not None:
+            row["gpu_mhz"] = float(gr3d.group(2))
         for key, pattern in (("ram_mb", RAM), ("tj_c", TJ), ("vdd_in_mw", VDD_IN)):
             match = pattern.search(line)
             if match is not None:
@@ -89,8 +90,11 @@ def main() -> None:
         s for s in tegrastats(log, float(soak["tegrastats_start_offset_s"])) if 0 <= s["t"] <= wall
     ]
     cap_mhz = soak["throttle_before"]["gpu_max_freq_hz"] / 1e6
-    busy = [s for s in samples if s["gpu_load"] >= BUSY_LOAD_PERCENT]
-    below = [s for s in busy if s["gpu_mhz"] < cap_mhz]
+    gpu = np.asarray(soak["gpu_series"], dtype=float)
+    gpu = gpu[(gpu[:, 0] >= 0) & (gpu[:, 0] <= wall)]
+    busy = gpu[gpu[:, 2] >= BUSY_LOAD_PERCENT * 10]
+    below = busy[busy[:, 1] < cap_mhz]
+    oc_steps = np.flatnonzero(np.diff(gpu[:, 3]) > 0)
     oc_before = soak["throttle_before"]["oc_event_counts"]
     oc_after = soak["throttle_after"]["oc_event_counts"]
     clock_ok = bool(busy) and not below and oc_before == oc_after
@@ -137,13 +141,16 @@ def main() -> None:
         },
         "clock": {
             "gpu_cap_mhz": cap_mhz,
-            "samples_in_loop": len(samples),
-            "busy_samples": len(busy),
-            "busy_samples_below_cap": len(below),
-            "min_busy_gpu_mhz": min((s["gpu_mhz"] for s in busy), default=None),
-            "gpu_load_mean_percent": float(np.mean([s["gpu_load"] for s in samples])),
+            "gpu_samples_in_loop": int(gpu.shape[0]),
+            "busy_samples": int(busy.shape[0]),
+            "busy_samples_below_cap": int(below.shape[0]),
+            "min_busy_gpu_mhz": float(busy[:, 1].min()) if busy.size else None,
+            "gpu_load_mean_percent": float(gpu[:, 2].mean() / 10),
             "oc_event_counts_before": oc_before,
             "oc_event_counts_after": oc_after,
+            "oc_events_in_loop": int(gpu[-1, 3] - gpu[0, 3]),
+            "seconds_with_new_oc_events": int(len({int(gpu[k + 1, 0]) for k in oc_steps})),
+            "tegrastats_samples_in_loop": len(samples),
             "tj_max_c": max((s["tj_c"] for s in samples if "tj_c" in s), default=None),
             "vdd_in_mean_mw": float(np.mean([s["vdd_in_mw"] for s in samples if "vdd_in_mw" in s]))
             if any("vdd_in_mw" in s for s in samples)

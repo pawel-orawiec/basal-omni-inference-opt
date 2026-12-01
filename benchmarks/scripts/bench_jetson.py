@@ -63,18 +63,44 @@ def meminfo() -> dict[str, int]:
     return out
 
 
+GPU_DEVFREQ = Path("/sys/class/devfreq/17000000.gpu")
+GPU_LOAD = Path("/sys/devices/platform/gpu.0/load")  # per mille, 0-1000
+OC_EVENTS = Path("/sys/devices/platform/soctherm-oc-event")
+
+
+def oc_counters() -> dict[str, int]:
+    """soctherm over-current event counters (each event is a hardware throttle when enabled)."""
+    return {
+        p.name: int(p.read_text().strip())
+        for p in sorted(OC_EVENTS.glob("hwmon/hwmon*/oc*_event_cnt"))
+    }
+
+
+def gpu_state() -> tuple[int, int, int]:
+    """(GPU devfreq clock in MHz, GPU load in per mille, total over-current events)."""
+    clock = int((GPU_DEVFREQ / "cur_freq").read_text()) // 1_000_000
+    load = int(GPU_LOAD.read_text())
+    return clock, load, sum(oc_counters().values())
+
+
 class MemorySampler(threading.Thread):
-    """Samples /proc/meminfo every `period` seconds until stopped."""
+    """Samples /proc/meminfo and the GPU clock, load and OC counters every `period` seconds.
+
+    tegrastats on JetPack 6.2 prints no GPU clock without root, so the clock comes from devfreq.
+    """
 
     def __init__(self, period: float) -> None:
         super().__init__(daemon=True)
         self.period = period
         self.samples: list[tuple[float, dict[str, int]]] = []
+        self.gpu: list[tuple[float, int, int, int]] = []
         self._stop_event = threading.Event()
 
     def run(self) -> None:
         while not self._stop_event.is_set():
-            self.samples.append((time.monotonic(), meminfo()))
+            now = time.monotonic()
+            self.samples.append((now, meminfo()))
+            self.gpu.append((now, *gpu_state()))
             self._stop_event.wait(self.period)
 
     def stop(self) -> None:
@@ -82,20 +108,12 @@ class MemorySampler(threading.Thread):
         self.join()
 
 
-GPU_DEVFREQ = Path("/sys/class/devfreq/17000000.gpu")
-OC_EVENTS = Path("/sys/devices/platform/soctherm-oc-event")
-
-
 def throttle_state() -> dict[str, Any]:
     """GPU clock limits (the power mode's cap) and the soctherm over-current event counters."""
-    counters = {
-        p.name: int(p.read_text().strip())
-        for p in sorted(OC_EVENTS.glob("hwmon/hwmon*/oc*_event_cnt"))
-    }
     return {
         "gpu_max_freq_hz": int((GPU_DEVFREQ / "max_freq").read_text()),
         "gpu_min_freq_hz": int((GPU_DEVFREQ / "min_freq").read_text()),
-        "oc_event_counts": counters,
+        "oc_event_counts": oc_counters(),
     }
 
 
@@ -332,6 +350,8 @@ def main() -> None:
             [round(t - t0, 2), s["MemAvailable"]] for t, s in sampler.samples[::5]
         ],
         "tegrastats_start_offset_s": round(t_tegra - t0, 3),
+        "gpu_series_fields": ["t_s", "devfreq_mhz", "load_permille", "oc_events_total"],
+        "gpu_series": [[round(t - t0, 2), mhz, load, oc] for t, mhz, load, oc in sampler.gpu],
     }
     args.artifact.parent.mkdir(parents=True, exist_ok=True)
     args.artifact.write_text(json.dumps(record, indent=1) + "\n")
