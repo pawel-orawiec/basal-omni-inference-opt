@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shlex
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -22,6 +21,7 @@ import numpy as np
 from run_jetson import INPUTS_RECORD, board, run, sha256
 
 from basal_opt.common.platform import require_platform_architecture
+from basal_opt.common.provenance import command_line
 
 IMAGE, BEGIN, END = 258880, 255999, 258882
 PLACEHOLDER = "<|image|>"
@@ -117,7 +117,7 @@ def main() -> None:
         "git_commit": run(["git", "rev-parse", "HEAD"]),
         "git_dirty": bool(run(["git", "status", "--porcelain", "--untracked-files=no"])),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "command": shlex.join([sys.executable, *sys.argv]),
+        "command": command_line(),
         "hardware": board(),
         "software": {
             "python": sys.version.split()[0],

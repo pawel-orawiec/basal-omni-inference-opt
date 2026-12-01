@@ -9,9 +9,10 @@ from bisect import bisect_right
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
-from shlex import join
 from statistics import median
 from typing import Any
+
+from basal_opt.common.provenance import command_line
 
 
 @dataclass(frozen=True)
@@ -173,9 +174,8 @@ def main() -> None:
     evidence = json.loads(args.metadata.read_text())
     with sqlite3.connect(f"{args.trace.resolve().as_uri()}?mode=ro", uri=True) as db:
         result = summarize(db, len(evidence["capture_sample_ids"]), args.engine)
-    import sys
 
-    evidence["parse_command"] = join([sys.executable, *sys.argv])
+    evidence["parse_command"] = command_line()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps({**evidence, **result}, indent=2, allow_nan=False) + "\n")
 

@@ -13,10 +13,10 @@ import csv
 import hashlib
 import json
 import subprocess
-import sys
 from pathlib import Path
-from shlex import join
 from typing import Any
+
+from basal_opt.common.provenance import command_line
 
 TIME = "gpu__time_duration.sum"
 READ = "dram__bytes_read.sum"
@@ -99,7 +99,7 @@ def main() -> None:
     traffic = "gpu_memory_traffic_bytes"
     result = {
         "ncu": subprocess.check_output([args.ncu, "--version"], text=True).strip(),
-        "parse_command": join([sys.executable, *sys.argv]),
+        "parse_command": command_line(),
         "capture_wrapper": "profiling/rtx3090_ncu_image_prep.sh",
         "clock_control": "none",
         "cache_control": "all",

@@ -29,7 +29,6 @@ import ctypes
 import importlib
 import json
 import os
-import shlex
 import subprocess
 import sys
 import threading
@@ -51,6 +50,7 @@ from run_jetson import (
 )
 
 from basal_opt.common.platform import require_platform_architecture
+from basal_opt.common.provenance import command_line, portable
 
 MEMINFO_KEYS = ("MemTotal", "MemFree", "MemAvailable", "Buffers", "Cached", "NvMapMemUsed")
 
@@ -323,7 +323,7 @@ def main() -> None:
         "git_commit": run(["git", "rev-parse", "HEAD"]),
         "git_dirty": bool(run(["git", "status", "--porcelain", "--untracked-files=no"])),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "command": shlex.join([sys.executable, *sys.argv]),
+        "command": command_line(),
         "hardware": board(),
         "power": mode,
         "board_state_before": state_before,
@@ -333,7 +333,7 @@ def main() -> None:
             "python": sys.version.split()[0],
             "numpy": np.__version__,
             "tensorrt_edgellm": "0.10.0 + patches/trt-edgellm-0.10.0",
-            "runtime_dir": str(args.runtime),
+            "runtime_dir": portable(str(args.runtime)),
         },
         "engines": engines,
         "export_record": str(EXPORT_RECORD),

@@ -48,7 +48,8 @@ This plan is designed to be executed by a strong coding/engineering agent (e.g.,
 ## Data and licences
 
 - Repository licence: Apache-2.0.
-- **Permissive licences only:** every third-party model checkpoint, dataset, weight file, and runtime library must have a permissive licence (Apache-2.0, MIT, BSD, CC-BY / CC0 for data). Verify the exact Hugging Face model card and dataset licence before download and log it in `benchmarks/PROVENANCE.md` or ADR-0001.
+- **Permissive licences only** for everything this repository distributes or downloads: code, model checkpoints, datasets and weight files must be Apache-2.0, MIT, BSD, or CC-BY / CC0 for data. Verify the exact Hugging Face model card and dataset licence before download and log it in `benchmarks/PROVENANCE.md` or ADR-0001.
+- **Listed prerequisites:** vendor GPU runtimes (NVIDIA CUDA, cuDNN, TensorRT, JetPack) and third-party Python packages used unmodified, including weak-copyleft ones (MPL, LGPL), are installed from their sources, never redistributed here, and listed with their licences in `artifacts/b5/licences/` (`benchmarks/scripts/list_licences.py`). A GPL or AGPL dependency needs an owner decision.
 - All benchmark splits are frozen with SHA-256 manifests in `benchmarks/frozen/`.
 
 ## Quality gates

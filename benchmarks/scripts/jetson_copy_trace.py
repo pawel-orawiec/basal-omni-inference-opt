@@ -12,9 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
-import shlex
 import sqlite3
-import sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -23,6 +21,7 @@ from typing import Any
 from run_jetson import board, run, sha256
 
 from basal_opt.common.platform import require_platform_architecture
+from basal_opt.common.provenance import command_line
 
 
 def copies(database: Path) -> dict[str, Any]:
@@ -106,7 +105,7 @@ def main() -> None:
         "git_commit": run(["git", "rev-parse", "HEAD"]),
         "git_dirty": bool(run(["git", "status", "--porcelain", "--untracked-files=no"])),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "command": shlex.join([sys.executable, *sys.argv]),
+        "command": command_line(),
         "hardware": board(),
         "paths": paths,
         "host_to_device_per_request": {

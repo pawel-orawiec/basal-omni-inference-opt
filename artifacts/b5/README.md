@@ -66,7 +66,7 @@ No package is GPL or AGPL.
 - **NVIDIA proprietary.** These are the CUDA, cuBLAS, cuDNN, NCCL, cuSPARSELt and CUTLASS DSL wheels pulled in by PyTorch and vLLM. The board's system stack is proprietary too: L4T 36.4.3, CUDA 12.6 and TensorRT 10.3 from JetPack. None is redistributed here; they are platform prerequisites, installed from NVIDIA.
 - **Unknown.** `cuda-toolkit` is an NVIDIA metapackage with no licence metadata and no files of its own.
 
-The repository policy asks for permissive licences for every third-party model, dataset, weight file and runtime library. Models, data and weights meet it. The CUDA runtime stack cannot, because no permissive CUDA runtime exists; the four weak-copyleft packages are a narrower case. This is an open question for the owner, not a silent exception ([decision log](../../docs/specs/b5-summary-and-upstream.md)).
+The repository policy asks for permissive licences for every third-party model, dataset, weight file and runtime library. Models, data and weights meet it. The CUDA runtime stack cannot, because no permissive CUDA runtime exists; the four weak-copyleft packages are a narrower case. The owner decided on 2026-12-01 that the rule covers what the repository distributes or downloads, and that vendor GPU runtimes and unmodified dependencies are listed prerequisites. `AGENTS.md` now says so ([decision log](../../docs/specs/b5-summary-and-upstream.md)).
 
 ## Files
 

@@ -30,6 +30,7 @@ from typing import Any
 import numpy as np
 
 from basal_opt.common.platform import require_platform_architecture
+from basal_opt.common.provenance import command_line, portable
 
 VOCAB_RECORD = Path("artifacts/b4/vocab_map.json")
 INPUTS_RECORD = Path("artifacts/b4/jetson_inputs.json")
@@ -226,14 +227,14 @@ def main() -> None:
         "git_commit": run(["git", "rev-parse", "HEAD"]),
         "git_dirty": bool(run(["git", "status", "--porcelain", "--untracked-files=no"])),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "command": shlex.join([sys.executable, *sys.argv]),
-        "runtime_command": shlex.join(command),
+        "command": command_line(),
+        "runtime_command": portable(shlex.join(command)),
         "hardware": board(),
         "power": mode,
         "software": {
             "python": sys.version.split()[0],
             "tensorrt_edgellm": "0.10.0 + patches/trt-edgellm-0.10.0",
-            "runtime_dir": str(args.runtime),
+            "runtime_dir": portable(str(args.runtime)),
         },
         "model": frozen_inputs["model"],
         "dataset": frozen_inputs["dataset"],

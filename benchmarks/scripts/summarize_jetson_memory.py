@@ -14,8 +14,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shlex
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -24,6 +22,7 @@ from analyze_jetson_soak import tegrastats
 from run_jetson import run, sha256
 
 from basal_opt.common.platform import require_platform_architecture
+from basal_opt.common.provenance import command_line
 
 TARGET_GB = 4.5
 
@@ -80,7 +79,7 @@ def main() -> None:
         "git_commit": run(["git", "rev-parse", "HEAD"]),
         "git_dirty": bool(run(["git", "status", "--porcelain", "--untracked-files=no"])),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "command": shlex.join([sys.executable, *sys.argv]),
+        "command": command_line(),
         "definition": (
             "model footprint = idle MemAvailable before the engines load minus the lowest "
             "MemAvailable during the run, minus the benchmark's pinned input images; the largest "

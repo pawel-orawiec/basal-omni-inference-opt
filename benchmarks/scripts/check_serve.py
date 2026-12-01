@@ -24,6 +24,7 @@ from run_bf16 import benchmark_paths, header, read_split, save_json
 from run_pilot import request_for
 
 from basal_opt.common.platform import require_platform_architecture
+from basal_opt.common.provenance import portable
 from basal_opt.eval.calibration import StockCalibration
 
 RECORDED = Path("build/b2/e0v_compile_ple-offload_val_eval_logits.npz")
@@ -122,7 +123,7 @@ def main() -> None:
         **provenance,
         "gate": "B2",
         "engine_row": "E0v+compile+ple-offload via python -m basal_opt.serve",
-        "launcher_command": " ".join(command),
+        "launcher_command": portable(" ".join(command)),
         "samples": len(rows),
         "reference": str(RECORDED),
         "max_probability_error": max(errors),

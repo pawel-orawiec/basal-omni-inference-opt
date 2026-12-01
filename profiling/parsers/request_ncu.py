@@ -8,12 +8,12 @@ import hashlib
 import json
 import re
 import subprocess
-import sys
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
-from shlex import join
 from typing import Any
+
+from basal_opt.common.provenance import command_line
 
 TIME = "gpu__time_duration.sum"
 READ = "dram__bytes_read.sum"
@@ -219,7 +219,7 @@ def main() -> None:
     rows = read(args.csv)
     metadata.update(
         ncu=subprocess.check_output([args.ncu, "--version"], text=True).strip(),
-        parse_command=join([sys.executable, *sys.argv]),
+        parse_command=command_line(),
         capture_wrapper="profiling/rtx3090_ncu_request.sh",
         source_csv_sha256=hashlib.sha256(args.csv.read_bytes()).hexdigest(),
         clock_control="none",

@@ -17,7 +17,6 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from shlex import join
 from typing import Any
 
 import numpy as np
@@ -29,6 +28,7 @@ from run_b2_image_prep import Fused, Reference, decode  # noqa: E402
 from run_bf16 import benchmark_paths, header, read_split  # noqa: E402
 from transformers import AutoProcessor  # noqa: E402
 
+from basal_opt.common.provenance import command_line
 from basal_opt.kernels.resample_weights import target_size  # noqa: E402
 
 BATCH = 8
@@ -105,7 +105,7 @@ def main() -> None:
                 "sample_ids": [row["sample_id"] for row in rows],
                 "image_sizes": [[image.width, image.height] for image in images],
                 "host_to_device_bytes": host_to_device,
-                "command": join([sys.executable, *sys.argv]),
+                "command": command_line(),
             },
             indent=2,
         )

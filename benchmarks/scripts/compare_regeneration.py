@@ -113,7 +113,9 @@ def main() -> None:
         "platform": "rtx3090_server",
         "git_commit": git(Path("."), "rev-parse", "HEAD").strip(),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "reproduction_command": " ".join([Path(sys.executable).name, *sys.argv]),
+        "reproduction_command": " ".join([Path(sys.executable).name, *sys.argv]).replace(
+            str(Path.home()), "~"
+        ),
         "clone_head": git(args.clone, "rev-parse", "HEAD").strip(),
         "changed_files": len(files),
         "untracked_files": untracked,

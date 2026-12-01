@@ -12,7 +12,6 @@ import argparse
 import json
 import shlex
 import subprocess
-import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,6 +19,7 @@ from pathlib import Path
 from run_jetson import EXPORT_RECORD, board, plugin_env, power_mode, run, sha256
 
 from basal_opt.common.platform import require_platform_architecture
+from basal_opt.common.provenance import command_line, portable
 
 REPACK_RECORD = Path("artifacts/b4/w4a16_repack_autogptq.json")
 
@@ -76,13 +76,13 @@ def main() -> None:
         "git_commit": run(["git", "rev-parse", "HEAD"]),
         "git_dirty": bool(run(["git", "status", "--porcelain", "--untracked-files=no"])),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "command": shlex.join([sys.executable, *sys.argv]),
-        "build_commands": {k: shlex.join(v) for k, v in commands.items()},
+        "command": command_line(),
+        "build_commands": {k: portable(shlex.join(v)) for k, v in commands.items()},
         "hardware": board(),
         "power": mode,
         "software": {
             "tensorrt_edgellm": "0.10.0 + patches/trt-edgellm-0.10.0",
-            "runtime_dir": str(args.runtime),
+            "runtime_dir": portable(str(args.runtime)),
         },
         "quantization": {
             "weights": "B2 W4A16 GPTQ, repacked losslessly to the runtime's AutoGPTQ layout",

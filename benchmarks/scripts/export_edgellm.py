@@ -20,6 +20,7 @@ from shlex import join
 from build_dataset import sha256
 
 from basal_opt.common.platform import require_platform_architecture
+from basal_opt.common.provenance import command_line, portable
 
 REPACK = Path("artifacts/b4/w4a16_repack_autogptq.json")
 VOCAB = Path("artifacts/b4/vocab_map.json")
@@ -67,8 +68,8 @@ def main() -> None:
         "platform": "rtx3090_server",
         "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "command": join([sys.executable, *sys.argv]),
-        "export_command": join(command),
+        "command": command_line(),
+        "export_command": portable(join(command)),
         "software": {
             "python": sys.version.split()[0],
             "tensorrt_edgellm": version("tensorrt-edgellm"),

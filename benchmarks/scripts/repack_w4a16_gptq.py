@@ -20,7 +20,6 @@ import sys
 from datetime import datetime, timezone
 from importlib.metadata import version
 from pathlib import Path
-from shlex import join
 from typing import Any
 
 import numpy as np
@@ -28,6 +27,7 @@ import torch
 from build_dataset import sha256
 
 from basal_opt.common.platform import require_platform_architecture
+from basal_opt.common.provenance import command_line
 from basal_opt.quant.config_compat import to_global_head_dim
 from basal_opt.quant.gptq_layout import gptq_zeros, pack_gptq, unpack_compressed
 
@@ -140,7 +140,7 @@ def main() -> None:
         "platform": "rtx3090_server",
         "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "command": join([sys.executable, *sys.argv]),
+        "command": command_line(),
         "software": {
             "python": sys.version.split()[0],
             "torch": torch.__version__,

@@ -138,7 +138,7 @@ def main() -> None:
         "python": platform.python_version(),
         "machine": platform.machine(),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "command": " ".join(["python", *sys.argv]),
+        "command": " ".join(["python", *sys.argv]).replace(str(Path.home()), "~"),
         "counts": dict(sorted(counts.items())),
         "distributions": rows,
     }

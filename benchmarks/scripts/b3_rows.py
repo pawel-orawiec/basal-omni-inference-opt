@@ -19,6 +19,7 @@ from typing import Any
 import numpy as np
 from build_dataset import sha256
 
+from basal_opt.common.provenance import portable
 from basal_opt.runners.base import DecisionSample
 
 B0_EVAL = Path("artifacts/b0/v2/baseline_eval.json")
@@ -148,5 +149,5 @@ def header(sources: dict[str, dict[str, Any]]) -> dict[str, Any]:
         },
         "model": first["model"],
         "dataset": first["dataset"],
-        "reproduction_command": " ".join(sys.argv),
+        "reproduction_command": portable(" ".join(sys.argv)),
     }

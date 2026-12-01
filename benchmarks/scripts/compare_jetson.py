@@ -27,6 +27,7 @@ from build_dataset import sha256
 from run_bf16 import benchmark_paths, read_split, save_json
 
 from basal_opt.common.platform import require_platform_architecture
+from basal_opt.common.provenance import command_line
 from basal_opt.eval.metrics import Decision, parity
 from basal_opt.runners.base import DecisionSample
 
@@ -112,7 +113,7 @@ def main() -> None:
         "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "software": {"python": sys.version.split()[0], "numpy": version("numpy")},
-        "reproduction_command": " ".join([sys.executable, *sys.argv]),
+        "reproduction_command": command_line(),
         "split": split,
         "decisions": n,
         "split_records_sha256": frozen["records_sha256"],

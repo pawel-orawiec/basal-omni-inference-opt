@@ -100,4 +100,4 @@ Typed-decision engines (`rkinas/basal`) replace autoregressive text decoding wit
 
 ## Licence
 
-Apache License 2.0. Third-party models and weights used by this project must be permissively licensed (Apache-2.0 / MIT / BSD); exact checkpoint licences are verified and recorded at Gate `B0`.
+Apache License 2.0. Everything the repository distributes or downloads (code, models, data, weights) is permissively licensed (Apache-2.0 / MIT / BSD, CC0 for the generated benchmark data). The checkpoint licences are recorded in ADR-0001. NVIDIA's GPU runtimes (CUDA, cuDNN, TensorRT, JetPack) and unmodified Python dependencies are prerequisites under their own licences, not redistributed here. Every installed package and its licence is listed in [`artifacts/b5/licences/`](artifacts/b5/README.md#third-party-licences); none is GPL or AGPL.

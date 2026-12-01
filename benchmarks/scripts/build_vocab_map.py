@@ -17,16 +17,15 @@ import argparse
 import importlib
 import json
 import subprocess
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from shlex import join
 
 import numpy as np
 import torch
 from build_dataset import sha256
 
 from basal_opt.common.platform import require_platform_architecture
+from basal_opt.common.provenance import command_line
 
 GOLDEN = Path("build/b0/v2/bf16_cal_fit_logits.npz")
 PROBE = ("Probe state.", "Probe question?", ["first", "second"])
@@ -66,7 +65,7 @@ def main() -> None:
         "platform": "rtx3090_server",
         "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "command": join([sys.executable, *sys.argv]),
+        "command": command_line(),
         "tokenizer_sha256": sha256(args.model / "tokenizer.json"),
         "format": 2,
         "codes": len(codes),

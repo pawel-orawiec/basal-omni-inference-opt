@@ -21,7 +21,6 @@ from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from importlib.metadata import PackageNotFoundError, distribution, version
 from pathlib import Path
-from shlex import join
 from typing import Any
 from unittest.mock import patch
 
@@ -36,6 +35,7 @@ from build_dataset import sha256
 from run_pilot import request_for
 
 from basal_opt.common.platform import require_platform_architecture
+from basal_opt.common.provenance import command_line
 from basal_opt.eval.calibration import StockCalibration
 from basal_opt.eval.metrics import Decision, Metric, Quality, bootstrap, quality, stratified_quality
 from basal_opt.runners.base import DecisionOutput, DecisionRunner
@@ -605,7 +605,7 @@ def header(model: Path, lockfile: Path = LOCK) -> dict[str, Any]:
             "name": json.loads(lockfile.read_text())["dataset"],
             "lockfile_sha256": sha256(lockfile),
         },
-        "command": join([sys.executable, *sys.argv]),
+        "command": command_line(),
     }
 
 

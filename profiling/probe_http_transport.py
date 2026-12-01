@@ -21,7 +21,6 @@ import json
 import platform
 import socket
 import subprocess
-import sys
 import time
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
@@ -39,6 +38,7 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route
 
 from basal_opt.common.platform import require_platform_architecture
+from basal_opt.common.provenance import command_line
 
 LISTENERS: dict[str, Callable[[], socket.socket]] = {
     "harness_proto_0": socket.socket,
@@ -137,7 +137,7 @@ async def run(args: argparse.Namespace) -> None:
             "httptools": version("httptools"),
             "starlette": version("starlette"),
         },
-        "command": " ".join([sys.executable, *sys.argv]),
+        "command": command_line(),
         "results": results,
     }
     if args.output is not None:

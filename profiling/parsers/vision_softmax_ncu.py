@@ -7,9 +7,9 @@ import csv
 import hashlib
 import json
 import subprocess
-import sys
 from pathlib import Path
-from shlex import join
+
+from basal_opt.common.provenance import command_line
 
 READ = "dram__bytes_read.sum"
 WRITE = "dram__bytes_write.sum"
@@ -58,7 +58,7 @@ def main() -> None:
         )
     metadata.update(
         ncu=subprocess.check_output([args.ncu, "--version"], text=True).strip(),
-        parse_command=join([sys.executable, *sys.argv]),
+        parse_command=command_line(),
         capture_wrapper="profiling/rtx3090_ncu.sh",
         source_csv_sha256=hashlib.sha256(args.csv.read_bytes()).hexdigest(),
         clock_control="none",

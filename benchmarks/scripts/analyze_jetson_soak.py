@@ -27,8 +27,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import shlex
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -37,6 +35,7 @@ import numpy as np
 from run_jetson import run, sha256
 
 from basal_opt.common.platform import require_platform_architecture
+from basal_opt.common.provenance import command_line
 
 BUSY_LOAD_PERCENT = 50
 SLOPE_MB_PER_MIN = 1.0
@@ -131,7 +130,7 @@ def main() -> None:
         "git_commit": run(["git", "rev-parse", "HEAD"]),
         "git_dirty": bool(run(["git", "status", "--porcelain", "--untracked-files=no"])),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "command": shlex.join([sys.executable, *sys.argv]),
+        "command": command_line(),
         "soak_record": {"path": str(args.soak), "sha256": sha256(args.soak)},
         "soak_git_commit": soak["git_commit"],
         "power": soak["power"],
