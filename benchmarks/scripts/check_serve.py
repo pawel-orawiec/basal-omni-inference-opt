@@ -100,7 +100,7 @@ def main() -> None:
                 temperature = calibration.temperature(row["decision_type"], len(keys))
                 expected = softmax(option_logits / temperature)
                 errors.append(float(np.abs(served - expected).max()))
-                top1_same += int(served.argmax() == expected.argmax())
+                top1_same += int(np.argmax(served) == np.argmax(expected))
     finally:
         process.terminate()
         process.wait(timeout=60)
