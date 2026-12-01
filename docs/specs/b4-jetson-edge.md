@@ -82,3 +82,4 @@ One prefill per decision, no decode. The readout must give a score for every opt
   - B = 4: p50 1765 ms per request, 2.22 decisions/s.
   - The copy-free image path changes neither latency nor CPU time (B = 1: 409.4 vs 409.7 ms p50; 51.2 vs 50.9 CPU ms per decision). nsys shows it removes exactly one ~1.8 MB host-to-device copy per image, 61 µs of copy time per decision at B = 1: about 0.015% of the decision.
   - B = 4 is slower per decision than B = 1, so the soak runs at B = 1. The runtime's default image path is used (the two paths tie at 2.400 vs 2.397 decisions/s).
+- 2026-12-01 finding: a 200 s soak dry run (scratch output under `build/`, not evidence) exposed a crash in the analysis (`bool()` on an array), now fixed. It also showed about 24 over-current events per second, junction temperature up to 89 °C and 30.7 W mean input power. The soak starts only after the board cools to an idle junction temperature (≤ 60 °C), recorded in its log.

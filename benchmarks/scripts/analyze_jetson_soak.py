@@ -97,7 +97,7 @@ def main() -> None:
     oc_steps = np.flatnonzero(np.diff(gpu[:, 3]) > 0)
     oc_before = soak["throttle_before"]["oc_event_counts"]
     oc_after = soak["throttle_after"]["oc_event_counts"]
-    clock_ok = bool(busy) and not below and oc_before == oc_after
+    clock_ok = busy.shape[0] > 0 and below.shape[0] == 0 and oc_before == oc_after
 
     total_kb = int(soak["memory_kb"]["idle_before_load"]["MemTotal"])
     series = np.asarray(soak["memory_series_kb"], dtype=float)
