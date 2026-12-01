@@ -8,6 +8,9 @@ reference's (E1): same flags, prompt template, media path and readout, so only t
   choose between recipes. `val_eval` is not read.
 - `--eval`: full `val_eval` quality, calibration and parity against the B0 eager golden logits.
 - `--cold C`: cache-cold HTTP timing at one concurrency in a fresh process (Rule 1).
+- `--collect SPLIT`: B3 raw option log-probabilities for every sample of `cal_fit` or `val_eval`,
+  written to `build/b3` with a provenance record in `artifacts/b3`. No metric is computed, so a
+  `cal_fit` collection never reads `val_eval`.
 
 `--kv-cache-bytes` replaces vLLM's 0.90 GPU-memory budget with an explicit KV pool. The memory
 rows use it, so the peak PyTorch allocation reflects what serving needs rather than vLLM's
@@ -225,6 +228,33 @@ async def evaluate(
     print(f"val_eval Top-1 {results['overall'].accuracy:.2%}, parity {comparison}", flush=True)
 
 
+async def collect_split(
+    srv: Any, client: Any, paths: BenchmarkPaths, split: str, base: dict[str, Any]
+) -> None:
+    """B3: raw option log-probabilities on one frozen split, aligned to E0's option token IDs."""
+    frozen = json.loads(paths.lock.read_text())["splits"][split]
+    rows = read_split(paths.production, split, frozen)
+    reference = archive(json.loads(B0_EVAL.read_text()), split)
+    values = await collect(srv, client, paths.production, rows, reference)
+    ids = [reference["rows"][r["sample_id"]][1] for r in rows]
+    out = Path("build/b3") / f"{base['engine_row']}_{split}_logprobs.npz"
+    save_logprobs(out, rows, ids, values)
+    save_json(
+        Path("artifacts/b3") / f"{base['engine_row']}_{split}_collection.json",
+        {
+            **base,
+            "gate": "B3",
+            "split": split,
+            "samples": len(rows),
+            "split_records_sha256": frozen["records_sha256"],
+            "readout": "option log-probabilities over the full vocabulary, E0 option order",
+            "option_token_reference": str(B0_EVAL),
+            "option_logprobs": {"path": str(out), "sha256": sha256(out)},
+        },
+    )
+    print(f"collected {len(rows)} {split} samples for {base['engine_row']}", flush=True)
+
+
 async def run(args: argparse.Namespace) -> None:
     if package("vllm") != "0.31.0":
         raise RuntimeError("this harness requires vLLM 0.31.0")
@@ -293,6 +323,9 @@ async def run(args: argparse.Namespace) -> None:
         if args.eval:
             await evaluate(srv, client, paths, calibration, base)
             return
+        if args.collect:
+            await collect_split(srv, client, paths, args.collect, base)
+            return
         frozen = json.loads(paths.lock.read_text())["splits"]["val_eval"]
         rows = read_split(paths.production, "val_eval", frozen)
         if "vision_tower.encoder" not in rpc("install_vision_ranges")[0]:
@@ -351,6 +384,7 @@ def main() -> None:
     phase.add_argument("--select", action="store_true")
     phase.add_argument("--eval", action="store_true")
     phase.add_argument("--cold", type=int, choices=(1, 8, 32))
+    phase.add_argument("--collect", choices=("cal_fit", "val_eval"))
     args = parser.parse_args()
     args.checkpoint = args.checkpoint or args.model
     asyncio.run(run(args))
