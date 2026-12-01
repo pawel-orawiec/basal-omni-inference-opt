@@ -52,6 +52,7 @@ Source: `artifacts/b4/jetson_int4_cal_fit_smoke20_parity.json`. The full-split p
   - Speed is 2.40 decisions/s at B = 1, and B = 4 is no faster.
   - In 40W mode the workload triggers frequent over-current hardware throttle events. The 30-minute soak therefore misses its no-throttling threshold, while memory and tail latency stay stable.
   - The board is passively cooled: it has no fan (owner; the tachometer reads 0 rpm at full PWM duty). OC3 is an over-current alarm, not a temperature limit, and these runs do not establish whether the passive cooling contributes to it.
+  - Paced at 1 decision/s, a second soak logs 348 over-current events instead of 33,143 (junction temperature 74 °C), with memory and tail latency still stable. The owner accepted the throttling as this board's 40W behaviour.
   - Details are in `artifacts/b4/README.md`.
 - The patches are pinned to 0.10.0. Moving to a later release (JetPack 7.2) means re-checking each one against upstream.
 - llama.cpp, vLLM ARM64 and TensorRT-LLM were not evaluated. None was needed.

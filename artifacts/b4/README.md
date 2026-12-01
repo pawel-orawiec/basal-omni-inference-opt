@@ -18,6 +18,7 @@ Plain summary of the generated files in this folder. The JSON files are the evid
 | 30-minute soak: no throttling | clock at the 1173 MHz cap in every busy sample, but 33,143 over-current throttle events | **missed** |
 | 30-minute soak: no memory growth | slope 0.57 MB/min (limit 1), growth 23.3 MB (limit 30) | **met** |
 | 30-minute soak: steady tail latency | p99 479.4 → 480.1 ms, +0.15% (limit 10%) | **met** |
+| Duty-cycled 30-minute soak (1 decision/s, owner-added) | 348 over-current events; 873 busy samples below the cap, all within 0.2 s of a request start (frequency governor ramp-up); memory and p99 stable | **missed** (no-throttling); memory and latency **met** |
 | B3 result holds on the Jetson | stock ECE 0.039 (E0 0.056); stock 5% rule error 4.38%; refit ECE within +0.007 of E0 refit | **holds** |
 
 ## Runtime check and full-split parity
@@ -131,6 +132,27 @@ The runtime loads all of it into unified memory. Reaching 4.5 GB needs the PLE t
 - Its cost shows in the median, not the tail: p50 rose from 410.1 ms in the first 5 minutes to 423.5 ms in the last 5 (+3.3%), while p99 stayed flat.
 - The board has no fan: it is passively cooled (owner; `pwm_tach` reads 0 rpm while `pwmfan` duty is 255). OC3 is a current alarm, not a temperature limit; this run does not establish whether the passive cooling contributes.
 - No fan, power-mode or clock setting was changed (owner rule). Over-current events were also counted during the latency runs, so the Rule-1 numbers above were measured under the same throttling.
+- The owner accepted this as the board's behaviour at 40W under full GPU load, and added a duty-cycled soak beside it.
+
+### Duty-cycled soak (1 decision/s)
+
+`jetson_int4_soak_b1_rate1.json` and its verdict `jetson_int4_soak_b1_rate1_analysis.json`. The rate, the unchanged analysis and the thresholds were fixed in the spec before the run.
+
+- **Setup:** B = 1, runtime default image path, request k starting at t0 + k s (`--rate 1`). 40W, fan state recorded (PWM 255, 0 rpm).
+- **Start:** an idle board (load average 0.76 after the sync), junction temperature 61.2 °C.
+- **Rate:** 1,801 requests in 1800.4 s, 1.000 decisions/s; mean GPU load 45.7%.
+
+| Threshold | Measured | Result |
+|---|---|---|
+| GPU clock never below the 40W cap while busy | 873 of 4,076 busy samples below 1173 MHz (lowest 510 MHz) | **missed** |
+| No throttle event | `oc3_event_cnt` 45,720 → 46,071: **348 over-current events** in the loop, in 232 of 1,800 s | **missed** |
+| Memory slope ≤ 1 MB/min (minute 2 to end) | 0.54 MB/min | met |
+| Memory growth ≤ 30 MB | 15.4 MB | met |
+| p99, last 5 min within 10% of first 5 min | 527.8 → 528.5 ms (+0.13%) | met |
+
+- **Over-current events drop about 95-fold** (348 against 33,143), the junction temperature peaks at 74.1 °C (back to back: 94.0 °C), and mean input power is 15.8 W (30.7 W). At this duty cycle OC3 still fires, in 13% of the seconds.
+- **The below-cap busy samples are the frequency governor, not throttling** (`clock.below_cap_diagnostic`, which does not change the verdict). All 873 fall within 0.2 s of a request start (median 69 ms after it), and none shares a sample with a new over-current event. Between requests the GPU idles about 0.55 s, and the governor lowers the clock. As declared before the run, these samples still count against the clock check.
+- **Per-request latency is higher than back to back** (p50 454 ms against 409 ms), consistent with each request starting below the cap.
 
 ## Files
 
@@ -147,6 +169,7 @@ The runtime loads all of it into unified memory. Reaching 4.5 GB needs the PLE t
 | `jetson_copy_trace_b{1,4}.json` | nsys copy counts per request, both image paths |
 | `jetson_memory.json` | footprint verdict over the four latency runs |
 | `jetson_int4_soak_b1.json`, `jetson_int4_soak_b1_analysis.json` | 30-minute soak and its verdict |
+| `jetson_int4_soak_b1_rate1.json`, `jetson_int4_soak_b1_rate1_analysis.json` | duty-cycled (1 decision/s) 30-minute soak and its verdict |
 | `plots/` | B3 plots with the Jetson row |
 
 ## Reproduce
@@ -171,6 +194,10 @@ $PY benchmarks/scripts/bench_jetson.py --runtime $RT --engines $EN --inputs $IN 
   --seconds 1800 --tegrastats build/b4/tegrastats/soak_b1.log --artifact artifacts/b4/jetson_int4_soak_b1.json
 $PY benchmarks/scripts/analyze_jetson_soak.py --soak artifacts/b4/jetson_int4_soak_b1.json \
   --artifact artifacts/b4/jetson_int4_soak_b1_analysis.json
+$PY benchmarks/scripts/bench_jetson.py --runtime $RT --engines $EN --inputs $IN --batch-size 1 --mode soak --rate 1 \
+  --seconds 1800 --tegrastats build/b4/tegrastats/soak_b1_rate1.log --artifact artifacts/b4/jetson_int4_soak_b1_rate1.json
+$PY benchmarks/scripts/analyze_jetson_soak.py --soak artifacts/b4/jetson_int4_soak_b1_rate1.json \
+  --artifact artifacts/b4/jetson_int4_soak_b1_rate1_analysis.json
 ```
 
 On the workstation, with the board's collections and archives copied back (`M` = the verified snapshot):
