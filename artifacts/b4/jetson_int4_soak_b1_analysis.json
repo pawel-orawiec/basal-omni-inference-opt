@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "gate": "B4",
+  "platform": "jetson_edge_verified",
+  "git_commit": "0523e09b5b6fa56ae385d96e0cfe7beacf83ece3",
+  "git_dirty": false,
+  "timestamp_utc": "2026-12-01T14:48:17.297030+00:00",
+  "command": "/home/pawelo/basal-b4/repo/../venv/bin/python benchmarks/scripts/analyze_jetson_soak.py --soak artifacts/b4/jetson_int4_soak_b1.json --artifact artifacts/b4/jetson_int4_soak_b1_analysis.json",
+  "soak_record": {
+    "path": "artifacts/b4/jetson_int4_soak_b1.json",
+    "sha256": "21f0064e11e42eef4aea07e36db0c9bf6dd6d2b527f97e3e68339751ea060295"
+  },
+  "soak_git_commit": "0523e09b5b6fa56ae385d96e0cfe7beacf83ece3",
+  "power": {
+    "nvpmodel": "40W",
+    "nvpmodel_id": "4"
+  },
+  "batch_size": 1,
+  "image_path": "device_copy",
+  "wall_seconds": 1800.2452719529392,
+  "timed_requests": 4261,
+  "sustained_decisions_per_second": 2.36689970327076,
+  "thresholds": {
+    "busy_gpu_load_percent": 50,
+    "memory_slope_mb_per_min": 1.0,
+    "memory_growth_mb": 30.0,
+    "p99_drift": 0.1,
+    "window_seconds": 300.0
+  },
+  "clock": {
+    "gpu_cap_mhz": 1173.0,
+    "gpu_samples_in_loop": 8875,
+    "busy_samples": 8875,
+    "busy_samples_below_cap": 0,
+    "min_busy_gpu_mhz": 1173.0,
+    "gpu_load_mean_percent": 98.62700845070422,
+    "oc_event_counts_before": {
+      "oc1_event_cnt": 0,
+      "oc2_event_cnt": 0,
+      "oc3_event_cnt": 12566
+    },
+    "oc_event_counts_after": {
+      "oc1_event_cnt": 0,
+      "oc2_event_cnt": 0,
+      "oc3_event_cnt": 45715
+    },
+    "oc_events_in_loop": 33143,
+    "seconds_with_new_oc_events": 1491,
+    "tegrastats_samples_in_loop": 1787,
+    "tj_max_c": 94.031,
+    "vdd_in_mean_mw": 30691.47062115277,
+    "passed": false
+  },
+  "memory": {
+    "used_mb_minute2_mean": 12738.540585275423,
+    "used_mb_last_minute_mean": 12761.850569385593,
+    "used_mb_max": 12779.69140625,
+    "slope_mb_per_min": 0.5666852033223639,
+    "growth_mb": 23.309984110170262,
+    "passed": true
+  },
+  "latency": {
+    "first_window_requests": 719,
+    "last_window_requests": 699,
+    "p99_first_ms": 479.38579999999996,
+    "p99_last_ms": 480.10242,
+    "p99_drift": 0.0014948711455367149,
+    "p50_first_ms": 410.052,
+    "p50_last_ms": 423.482,
+    "passed": true
+  },
+  "passed": false
+}

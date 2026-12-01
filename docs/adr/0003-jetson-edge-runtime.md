@@ -10,7 +10,7 @@ The runtime check passes if the board's option scores for the first 20 `cal_fit`
 
 ## Decision
 
-**Use TensorRT-Edge-LLM 0.10.0** (git `71dd1bae`, Apache-2.0) on JetPack 6.2 with three small runtime patches, kept in [`patches/trt-edgellm-0.10.0/`](../../patches/trt-edgellm-0.10.0/). No fallback runtime is needed.
+**Use TensorRT-Edge-LLM 0.10.0** (git `71dd1bae`, Apache-2.0) on JetPack 6.2 with three small runtime correctness patches and one opt-in performance patch, kept in [`patches/trt-edgellm-0.10.0/`](../../patches/trt-edgellm-0.10.0/). No fallback runtime is needed.
 
 - 0.10.0 is the last release that lists Jetson Orin on JetPack 6.2 / CUDA 12.6. Release 0.10.1 and later need JetPack 7.2 / CUDA 13, which would mean reflashing the board.
 - **Flow:**
@@ -27,6 +27,7 @@ The runtime check passes if the board's option scores for the first 20 `cal_fit`
 | `0001-logprobs-top-k-256` | `kMaxLogprobsK` is 50; decisions have up to 255 options | one request returns the log-probability of all 255 codes |
 | `0002-bpe-left-neighbour-merge-priority` | after a merge, the BPE loop keys the left neighbour's pair at the wrong split, so merge-priority (SentencePiece-style) vocabularies miss valid merges (`" answer"` → `" an" + "swer"` in every prompt) | all 1300 frozen prompts tokenize exactly like the reference processor (`artifacts/b4/tokenization_check.json`) |
 | `0003-ple-pad-row-for-multimodal-placeholders` | the per-layer (PLE) token-identity input is zero-filled at image placeholders; the reference model uses the pad token's row, which is not zero | the image path matches the reference; this was the cause of near-uniform scores |
+| `0004-gemma4-zero-copy-pre-sized-images` | each pre-sized image is copied host-to-device although the integrated GPU can read the pinned host buffer | opt-in (`EDGELLM_ZERO_COPY_IMAGES=1`): one copy per image removed, bit-identical scores, no measurable latency or CPU change |
 
 Patches 0002 and 0003 are general correctness fixes for Gemma-family models in this runtime, not tuning. Each is logged with its evidence in the [B4 spec](../specs/b4-jetson-edge.md#decision-log).
 
@@ -45,6 +46,11 @@ Source: `artifacts/b4/jetson_int4_cal_fit_smoke20_parity.json`. The full-split p
 ## Consequences
 
 - The board uses FP16 activations (the runtime requires them), not BF16. The 4-bit weights are the only intended difference from row E2, and the 20-decision check puts the remaining runtime difference an order of magnitude below quantization's.
-- The engine files total 9.57 GB on disk. The largest part is two unquantized FP16 embedding tables: the 5.6 GB per-layer table and the 1.3 GB token table, against 2.2 GB for the 4-bit LLM engine. A model footprint of ≤ 4.5 GB is not reachable without quantizing or offloading those tables. B4 reports this target as measured.
+- The engine files total 9.57 GB on disk. The largest part is two unquantized FP16 embedding tables: the 5.6 GB per-layer table and the 1.3 GB token table, against 2.2 GB for the 4-bit LLM engine. A model footprint of ≤ 4.5 GB is not reachable without quantizing or offloading those tables. Measured footprint: 11.10 GB (target missed).
+- Full-split results:
+  - `val_eval` Top-1 is 76.00% against 76.12% for the BF16 server. Jetson vs E2 KL is 0.0010 on both splits.
+  - Speed is 2.40 decisions/s at B = 1, and B = 4 is no faster.
+  - In 40W mode the workload triggers frequent over-current hardware throttle events. The 30-minute soak therefore misses its no-throttling threshold, while memory and tail latency stay stable.
+  - Details are in `artifacts/b4/README.md`.
 - The patches are pinned to 0.10.0. Moving to a later release (JetPack 7.2) means re-checking each one against upstream.
 - llama.cpp, vLLM ARM64 and TensorRT-LLM were not evaluated. None was needed.

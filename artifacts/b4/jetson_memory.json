@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0",
+  "gate": "B4",
+  "platform": "jetson_edge_verified",
+  "git_commit": "0523e09b5b6fa56ae385d96e0cfe7beacf83ece3",
+  "git_dirty": false,
+  "timestamp_utc": "2026-12-01T14:49:29.119481+00:00",
+  "command": "/home/pawelo/basal-b4/repo/../venv/bin/python benchmarks/scripts/summarize_jetson_memory.py --bench artifacts/b4/jetson_int4_latency_b1_device_copy.json artifacts/b4/jetson_int4_latency_b1_zero_copy.json artifacts/b4/jetson_int4_latency_b4_device_copy.json artifacts/b4/jetson_int4_latency_b4_zero_copy.json --artifact artifacts/b4/jetson_memory.json",
+  "definition": "model footprint = idle MemAvailable before the engines load minus the lowest MemAvailable during the run, minus the benchmark's pinned input images; the largest over the runs. GB = 1e9 bytes.",
+  "runs": [
+    {
+      "record": {
+        "path": "artifacts/b4/jetson_int4_latency_b1_device_copy.json",
+        "sha256": "8d9e2220511719c1e0e1dceb1d3caae3cd3b1f5a8e1d45cb0de9dedc59b53675",
+        "git_commit": "21fb23a7eb79a21cc9aa384c41d3b2665750d815"
+      },
+      "power": {
+        "nvpmodel": "40W",
+        "nvpmodel_id": "4"
+      },
+      "batch_size": 1,
+      "image_path": "device_copy",
+      "meminfo": {
+        "idle_mem_available_kb": 13885160,
+        "min_mem_available_kb": 2918676,
+        "peak_used_vs_idle_gb": 11.229679616,
+        "pinned_image_gb": 0.180652032,
+        "peak_used_without_images_gb": 11.049027584
+      },
+      "tegrastats": {
+        "samples": 117,
+        "first_sample_offset_s": -34.934,
+        "ram_used_first_mb": 2854.0,
+        "ram_used_peak_mb": 12544.0,
+        "ram_used_peak_minus_first_gb": 10.16070144
+      }
+    },
+    {
+      "record": {
+        "path": "artifacts/b4/jetson_int4_latency_b1_zero_copy.json",
+        "sha256": "7b506d366a65f91a358d98d0a8238c9be60606f953f1ad01f46f659db41f1094",
+        "git_commit": "21fb23a7eb79a21cc9aa384c41d3b2665750d815"
+      },
+      "power": {
+        "nvpmodel": "40W",
+        "nvpmodel_id": "4"
+      },
+      "batch_size": 1,
+      "image_path": "zero_copy",
+      "meminfo": {
+        "idle_mem_available_kb": 13906088,
+        "min_mem_available_kb": 2947660,
+        "peak_used_vs_idle_gb": 11.221430272,
+        "pinned_image_gb": 0.180652032,
+        "peak_used_without_images_gb": 11.04077824
+      },
+      "tegrastats": {
+        "samples": 119,
+        "first_sample_offset_s": -37.214,
+        "ram_used_first_mb": 2860.0,
+        "ram_used_peak_mb": 12534.0,
+        "ram_used_peak_minus_first_gb": 10.143924224
+      }
+    },
+    {
+      "record": {
+        "path": "artifacts/b4/jetson_int4_latency_b4_device_copy.json",
+        "sha256": "b1c55e126b67affd24d93f63af6a5947399a6c4eafbf8ffc083e36ba1628cc31",
+        "git_commit": "21fb23a7eb79a21cc9aa384c41d3b2665750d815"
+      },
+      "power": {
+        "nvpmodel": "40W",
+        "nvpmodel_id": "4"
+      },
+      "batch_size": 4,
+      "image_path": "device_copy",
+      "meminfo": {
+        "idle_mem_available_kb": 13974112,
+        "min_mem_available_kb": 2956256,
+        "peak_used_vs_idle_gb": 11.282284544,
+        "pinned_image_gb": 0.180652032,
+        "peak_used_without_images_gb": 11.101632512
+      },
+      "tegrastats": {
+        "samples": 419,
+        "first_sample_offset_s": -62.882,
+        "ram_used_first_mb": 2848.0,
+        "ram_used_peak_mb": 12537.0,
+        "ram_used_peak_minus_first_gb": 10.159652864
+      }
+    },
+    {
+      "record": {
+        "path": "artifacts/b4/jetson_int4_latency_b4_zero_copy.json",
+        "sha256": "c1469157d2abdfef83b9217f190b89bbb5003c393e3ee801a9075d7cf4ec4396",
+        "git_commit": "21fb23a7eb79a21cc9aa384c41d3b2665750d815"
+      },
+      "power": {
+        "nvpmodel": "40W",
+        "nvpmodel_id": "4"
+      },
+      "batch_size": 4,
+      "image_path": "zero_copy",
+      "meminfo": {
+        "idle_mem_available_kb": 13989172,
+        "min_mem_available_kb": 2986208,
+        "peak_used_vs_idle_gb": 11.267035136,
+        "pinned_image_gb": 0.180652032,
+        "peak_used_without_images_gb": 11.086383104
+      },
+      "tegrastats": {
+        "samples": 420,
+        "first_sample_offset_s": -63.275,
+        "ram_used_first_mb": 2844.0,
+        "ram_used_peak_mb": 12523.0,
+        "ram_used_peak_minus_first_gb": 10.149167104
+      }
+    }
+  ],
+  "model_footprint_gb": 11.101632512,
+  "target_gb": 4.5,
+  "target_met": false
+}

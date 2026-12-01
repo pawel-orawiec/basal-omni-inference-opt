@@ -83,3 +83,10 @@ One prefill per decision, no decode. The readout must give a score for every opt
   - The copy-free image path changes neither latency nor CPU time (B = 1: 409.4 vs 409.7 ms p50; 51.2 vs 50.9 CPU ms per decision). nsys shows it removes exactly one ~1.8 MB host-to-device copy per image, 61 µs of copy time per decision at B = 1: about 0.015% of the decision.
   - B = 4 is slower per decision than B = 1, so the soak runs at B = 1. The runtime's default image path is used (the two paths tie at 2.400 vs 2.397 decisions/s).
 - 2026-12-01 finding: a 200 s soak dry run (scratch output under `build/`, not evidence) exposed a crash in the analysis (`bool()` on an array), now fixed. It also showed about 24 over-current events per second, junction temperature up to 89 °C and 30.7 W mean input power. The soak starts only after the board cools to an idle junction temperature (≤ 60 °C), recorded in its log.
+- 2026-12-01 finding: memory footprint 11.10 GB (meminfo, benchmark images excluded; tegrastats rise 10.16 GB) against the 4.5 GB target: **missed**. The 9.57 GB of engine files, mostly the FP16 per-layer (5.6 GB) and token (1.3 GB) embedding tables, are all resident in unified memory.
+- 2026-12-01 finding: 30-minute soak at B = 1, 2.367 decisions/s sustained (4,261 requests, 40W, started from an idle board at junction temperature 60 °C).
+  - GPU devfreq clock: at the 1173 MHz cap in all 8,875 busy samples.
+  - Over-current events: 33,143 (OC3), in 1,491 of 1,800 s, so the no-throttling threshold is **missed**. Junction temperature max 94.0 °C, mean input power 30.7 W.
+  - Memory: slope 0.57 MB/min and growth 23.3 MB, **met**.
+  - Tail latency: p99 drift +0.15%, **met**. p50 drifted +3.3% (410.1 → 423.5 ms).
+  - No fan, power or clock setting was changed.

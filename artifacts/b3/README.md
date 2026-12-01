@@ -29,6 +29,7 @@ Stock calibration (the snapshot's `CALIBRATION.json` for every row):
 | E1 vLLM BF16 | 76.38% | 0.0522 | 0.0489 | 0.3137 | 0.5859 | 450 (56.2%) | 5.56% |
 | E2 vLLM W4A16 | 75.88% | 0.0406 | 0.0404 | 0.3152 | 0.5899 | 433 (54.1%) | 4.62% |
 | E2-ple-int8 | 76.50% | 0.0460 | 0.0440 | 0.3154 | 0.5907 | 434 (54.2%) | 4.61% |
+| Jetson W4A16 (B4) | 76.00% | 0.0393 | 0.0419 | 0.3127 | 0.5857 | 434 (54.2%) | 4.38% |
 
 Refit calibration (each row's own `CALIBRATION.<row>.json`, fitted on `cal_fit` only):
 
@@ -39,6 +40,9 @@ Refit calibration (each row's own `CALIBRATION.<row>.json`, fitted on `cal_fit` 
 | E1 vLLM BF16 | 76.38% | 0.0689 | 0.0676 | 0.3017 | 0.5402 | 211 (26.4%) | 0.00% |
 | E2 vLLM W4A16 | 75.88% | 0.0675 | 0.0765 | 0.3061 | 0.5490 | 228 (28.5%) | 0.00% |
 | E2-ple-int8 | 76.50% | 0.0681 | 0.0708 | 0.3055 | 0.5493 | 220 (27.5%) | 0.00% |
+| Jetson W4A16 (B4) | 76.00% | 0.0732 | 0.0714 | 0.3022 | 0.5423 | 222 (27.8%) | 0.00% |
+
+The Jetson W4A16 row was added in Gate B4. Its option scores come from the physical Jetson Orin NX in 40W mode (TensorRT-Edge-LLM 0.10.0, the same GPTQ weights as E2, FP16 activations; `jetson_edge_verified`). It is scored with these same tools; its refit uses its own 500 `cal_fit` scores. Evidence: [`artifacts/b4/README.md`](../b4/README.md).
 
 No row certifies anything at 1% under refit. Under stock, the 1% thresholds accept 115–119 decisions with 0 errors on every row.
 
@@ -56,6 +60,8 @@ Each row is compared with E0 under the same scheme. Values are observed differen
 | E1 | refit | +0.25 [−0.37, +0.88] | +0.0026 [−0.0112, +0.0113] | −0.0015 [−0.0094, +0.0180] | +0.0029 [−0.0000, +0.0061] |
 | E2 | refit | −0.25 [−1.62, +1.00] | +0.0012 [−0.0161, +0.0160] | +0.0074 [−0.0137, +0.0195] | +0.0117 [+0.0031, +0.0208] |
 | E2-ple-int8 | refit | +0.38 [−0.75, +1.62] | +0.0018 [−0.0177, +0.0163] | +0.0017 [−0.0202, +0.0155] | +0.0120 [+0.0031, +0.0207] |
+| Jetson W4A16 (B4) | stock | −0.12 [−1.25, +1.00] | −0.0164 [−0.0309, +0.0125] | −0.0069 [−0.0272, +0.0169] | +0.0013 [−0.0062, +0.0092] |
+| Jetson W4A16 (B4) | refit | −0.12 [−1.25, +1.00] | +0.0069 [−0.0106, +0.0223] | +0.0022 [−0.0132, +0.0194] | +0.0050 [−0.0030, +0.0132] |
 
 The one interval that excludes zero is W4A16's NLL under refit: about +0.012, a small but real loss in probability quality. Every ECE interval spans zero.
 
