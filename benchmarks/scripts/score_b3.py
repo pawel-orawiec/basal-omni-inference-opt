@@ -29,7 +29,14 @@ from run_bf16 import benchmark_paths, quality_values, read_split, save_json
 
 from basal_opt.common.platform import require_platform_architecture
 from basal_opt.eval.calibration import StockCalibration
-from basal_opt.eval.metrics import Decision, Metric, bootstrap, quality, stratified_quality
+from basal_opt.eval.metrics import (
+    Decision,
+    Metric,
+    bootstrap,
+    parity,
+    quality,
+    stratified_quality,
+)
 from basal_opt.runners.base import DecisionSample
 
 REFERENCE = "e0"
@@ -76,6 +83,24 @@ def decisions(
         )
         for sample, logits in zip(samples, values, strict=True)
     ]
+
+
+def uncalibrated(samples: list[DecisionSample], values: list[tuple[float, ...]]) -> list[Decision]:
+    return [
+        Decision(s["decision_type"], tuple(s["options"]), s["ground_truth_index"], v)
+        for s, v in zip(samples, values, strict=True)
+    ]
+
+
+def drift(
+    samples: list[DecisionSample],
+    reference: list[tuple[float, ...]],
+    values: list[tuple[float, ...]],
+) -> dict[str, float]:
+    """Option-score drift against E0 at temperature 1. Raw differences are only meaningful between
+    two logit readouts; a log-probability row is compared after centering per decision."""
+    out = parity(uncalibrated(samples, reference), uncalibrated(samples, values))
+    return {key: value for key, value in out.items() if not key.endswith("_raw")}
 
 
 def measured(rows: Sequence[Decision], thresholds: Thresholds) -> dict[str, Metric]:
@@ -158,8 +183,11 @@ def main() -> None:
         return StockCalibration.load(Path(files[name]["path"]), engine=ROWS[name].engine)
 
     references: dict[str, tuple[list[Decision], Thresholds]] = {}
+    reference_values: list[tuple[float, ...]] = []
     for name in names:
         values = scores(name, SPLIT, samples)
+        if name == REFERENCE:
+            reference_values = values
         artifact, record, entry = source(name, SPLIT)
         result: dict[str, Any] = {
             **header({str(artifact): record}),
@@ -171,6 +199,9 @@ def main() -> None:
             "scores": {"artifact": str(artifact), "git_commit": record["git_commit"], **entry},
             "calibration_files": {"stock": files["stock"], "refit": files[name]},
             "reproduction_of_b2": reproduction(name, values),
+            "score_drift_vs_e0": None
+            if name == REFERENCE
+            else drift(samples, reference_values, values),
             "resamples": 1000,
             "seed": 42,
             "schemes": {},
