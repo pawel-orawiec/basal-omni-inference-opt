@@ -31,6 +31,7 @@ from basal_opt.eval.calibration import StockCalibration
 from basal_opt.eval.metrics import Decision, quality
 
 PLOTS = ARTIFACTS / "plots"
+SHORT = {"jetson_int4": "Jetson W4A16"}  # panel titles and legend entries for added rows
 BINS = 15
 SERIES = ("var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)")
 STYLE = """<style>
@@ -215,7 +216,7 @@ def main() -> None:
         ("e2", "stock", "E2 W4A16, stock"),
         ("e2", "refit", "E2 W4A16, refit"),
     ] + [
-        (name, scheme, f"{name}, {scheme}")
+        (name, scheme, f"{SHORT.get(name, name)}, {scheme}")
         for name in args.add_row
         for scheme in ("stock", "refit")
     ]
@@ -234,7 +235,7 @@ def main() -> None:
                 70 + i * (size + gap),
                 40 + j * (size + 90),
                 size,
-                f"{ROWS[name].label}, {scheme}",
+                f"{SHORT.get(name, ROWS[name].label)}, {scheme}",
             )
             reliability(panel, rows[name, scheme])
             panel.labels("confidence", "accuracy")
@@ -242,7 +243,7 @@ def main() -> None:
 
     top = 0.3
     shown = [(REFERENCE, "E0 BF16"), ("e2", "E2 W4A16"), ("e2-ple-int8", "E2-ple-int8")]
-    shown += [(name, name) for name in args.add_row]
+    shown += [(name, SHORT.get(name, name)) for name in args.add_row]
     canvas = Canvas(2 * (size + 110) + 40, size + 120, "B3 risk-coverage")
     for j, scheme in enumerate(("stock", "refit")):
         panel = Panel(canvas, 70 + j * (size + 110), 60, size, f"{scheme} calibration", ytop=top)
@@ -268,7 +269,8 @@ def main() -> None:
             70 + i * (size + gap),
             40,
             size,
-            f"{ROWS[name].label}: RMSE {float(np.sqrt(np.mean(np.square(deltas)))):.3f}",
+            f"{SHORT.get(name, ROWS[name].label)}: RMSE "
+            f"{float(np.sqrt(np.mean(np.square(deltas)))):.3f}",
             xspan=(-limit, limit),
         )
         peak = max(float(np.max(share)), 1e-9)
