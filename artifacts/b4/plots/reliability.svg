@@ -1,0 +1,259 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1590" height="340" viewBox="0 0 1590 340" role="img"><title>B3 reliability: BF16 vs W4A16</title>
+<style>
+svg { --surface: #ffffff; --text: #191919; --muted: #666666; --grid: #e6e6e6;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600; }
+@media (prefers-color-scheme: dark) { svg { --surface: #191919; --text: #efefef;
+  --muted: #9c9c9c; --grid: #333333; --series-1: #338ced; --series-2: #e76624;
+  --series-3: #00a888; --series-4: #d28e05; } }
+text { font: 12px system-ui, sans-serif; fill: var(--text); }
+.muted { fill: var(--muted); } .title { font-weight: 600; font-size: 13px; }
+.grid { stroke: var(--grid); stroke-width: 1; }
+.axis { stroke: var(--muted); stroke-width: 1; }
+.ideal { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; fill: none; }
+</style>
+<rect width="1590" height="340" fill="var(--surface)"/>
+<text x="70.0" y="30.0" text-anchor="start" class="title">E0 BF16, refit</text>
+<line class="grid" x1="70" y1="260.0" x2="290" y2="260.0"/>
+<text x="64.0" y="264.0" text-anchor="end" class="muted">0</text>
+<text x="70.0" y="276.0" text-anchor="middle" class="muted">0</text>
+<line class="grid" x1="70" y1="205.0" x2="290" y2="205.0"/>
+<text x="64.0" y="209.0" text-anchor="end" class="muted">0.25</text>
+<text x="125.0" y="276.0" text-anchor="middle" class="muted">0.25</text>
+<line class="grid" x1="70" y1="150.0" x2="290" y2="150.0"/>
+<text x="64.0" y="154.0" text-anchor="end" class="muted">0.5</text>
+<text x="180.0" y="276.0" text-anchor="middle" class="muted">0.5</text>
+<line class="grid" x1="70" y1="95.0" x2="290" y2="95.0"/>
+<text x="64.0" y="99.0" text-anchor="end" class="muted">0.75</text>
+<text x="235.0" y="276.0" text-anchor="middle" class="muted">0.75</text>
+<line class="grid" x1="70" y1="40.0" x2="290" y2="40.0"/>
+<text x="64.0" y="44.0" text-anchor="end" class="muted">1</text>
+<text x="290.0" y="276.0" text-anchor="middle" class="muted">1</text>
+<line class="axis" x1="70" y1="260" x2="290" y2="260"/>
+<path class="ideal" d="M70.0,260.0 L290.0,40.0"/>
+<rect x="100.3" y="260.0" width="12.7" height="0.5" rx="2" fill="var(--series-1)"><title>confidence 0.13-0.20: 3 decisions, accuracy 0.000, mean confidence 0.172</title></rect>
+<line x1="100.3" x2="113.0" y1="222.2" y2="222.2" stroke="var(--text)" stroke-width="2"/>
+<rect x="115.0" y="223.3" width="12.7" height="36.7" rx="2" fill="var(--series-1)"><title>confidence 0.20-0.27: 6 decisions, accuracy 0.167, mean confidence 0.234</title></rect>
+<line x1="115.0" x2="127.7" y1="208.5" y2="208.5" stroke="var(--text)" stroke-width="2"/>
+<rect x="129.7" y="216.0" width="12.7" height="44.0" rx="2" fill="var(--series-1)"><title>confidence 0.27-0.33: 15 decisions, accuracy 0.200, mean confidence 0.307</title></rect>
+<line x1="129.7" x2="142.3" y1="192.5" y2="192.5" stroke="var(--text)" stroke-width="2"/>
+<rect x="144.3" y="216.0" width="12.7" height="44.0" rx="2" fill="var(--series-1)"><title>confidence 0.33-0.40: 10 decisions, accuracy 0.200, mean confidence 0.362</title></rect>
+<line x1="144.3" x2="157.0" y1="180.5" y2="180.5" stroke="var(--text)" stroke-width="2"/>
+<rect x="159.0" y="175.4" width="12.7" height="84.6" rx="2" fill="var(--series-1)"><title>confidence 0.40-0.47: 26 decisions, accuracy 0.385, mean confidence 0.438</title></rect>
+<line x1="159.0" x2="171.7" y1="163.6" y2="163.6" stroke="var(--text)" stroke-width="2"/>
+<rect x="173.7" y="160.0" width="12.7" height="100.0" rx="2" fill="var(--series-1)"><title>confidence 0.47-0.53: 33 decisions, accuracy 0.455, mean confidence 0.502</title></rect>
+<line x1="173.7" x2="186.3" y1="149.6" y2="149.6" stroke="var(--text)" stroke-width="2"/>
+<rect x="188.3" y="142.7" width="12.7" height="117.3" rx="2" fill="var(--series-1)"><title>confidence 0.53-0.60: 30 decisions, accuracy 0.533, mean confidence 0.566</title></rect>
+<line x1="188.3" x2="201.0" y1="135.4" y2="135.4" stroke="var(--text)" stroke-width="2"/>
+<rect x="203.0" y="152.3" width="12.7" height="107.7" rx="2" fill="var(--series-1)"><title>confidence 0.60-0.67: 47 decisions, accuracy 0.489, mean confidence 0.633</title></rect>
+<line x1="203.0" x2="215.7" y1="120.7" y2="120.7" stroke="var(--text)" stroke-width="2"/>
+<rect x="217.7" y="166.7" width="12.7" height="93.3" rx="2" fill="var(--series-1)"><title>confidence 0.67-0.73: 66 decisions, accuracy 0.424, mean confidence 0.701</title></rect>
+<line x1="217.7" x2="230.3" y1="105.8" y2="105.8" stroke="var(--text)" stroke-width="2"/>
+<rect x="232.3" y="120.5" width="12.7" height="139.5" rx="2" fill="var(--series-1)"><title>confidence 0.73-0.80: 82 decisions, accuracy 0.634, mean confidence 0.768</title></rect>
+<line x1="232.3" x2="245.0" y1="91.1" y2="91.1" stroke="var(--text)" stroke-width="2"/>
+<rect x="247.0" y="77.3" width="12.7" height="182.7" rx="2" fill="var(--series-1)"><title>confidence 0.80-0.87: 118 decisions, accuracy 0.831, mean confidence 0.831</title></rect>
+<line x1="247.0" x2="259.7" y1="77.2" y2="77.2" stroke="var(--text)" stroke-width="2"/>
+<rect x="261.7" y="45.6" width="12.7" height="214.4" rx="2" fill="var(--series-1)"><title>confidence 0.87-0.93: 78 decisions, accuracy 0.974, mean confidence 0.900</title></rect>
+<line x1="261.7" x2="274.3" y1="62.0" y2="62.0" stroke="var(--text)" stroke-width="2"/>
+<rect x="276.3" y="40.8" width="12.7" height="219.2" rx="2" fill="var(--series-1)"><title>confidence 0.93-1.00: 286 decisions, accuracy 0.997, mean confidence 0.986</title></rect>
+<line x1="276.3" x2="289.0" y1="43.2" y2="43.2" stroke="var(--text)" stroke-width="2"/>
+<text x="180.0" y="310.0" text-anchor="middle" class="muted">bars: accuracy · black tick: mean confidence</text>
+<text x="76.0" y="56.0" text-anchor="start" class="muted">ECE 0.066 · adaptive 0.069</text>
+<text x="180.0" y="294.0" text-anchor="middle" class="muted">confidence</text>
+<text x="36.0" y="150.0" class="muted" text-anchor="middle" transform="rotate(-90 36.0 150.0)">accuracy</text>
+<text x="380.0" y="30.0" text-anchor="start" class="title">E2 W4A16, stock</text>
+<line class="grid" x1="380" y1="260.0" x2="600" y2="260.0"/>
+<text x="374.0" y="264.0" text-anchor="end" class="muted">0</text>
+<text x="380.0" y="276.0" text-anchor="middle" class="muted">0</text>
+<line class="grid" x1="380" y1="205.0" x2="600" y2="205.0"/>
+<text x="374.0" y="209.0" text-anchor="end" class="muted">0.25</text>
+<text x="435.0" y="276.0" text-anchor="middle" class="muted">0.25</text>
+<line class="grid" x1="380" y1="150.0" x2="600" y2="150.0"/>
+<text x="374.0" y="154.0" text-anchor="end" class="muted">0.5</text>
+<text x="490.0" y="276.0" text-anchor="middle" class="muted">0.5</text>
+<line class="grid" x1="380" y1="95.0" x2="600" y2="95.0"/>
+<text x="374.0" y="99.0" text-anchor="end" class="muted">0.75</text>
+<text x="545.0" y="276.0" text-anchor="middle" class="muted">0.75</text>
+<line class="grid" x1="380" y1="40.0" x2="600" y2="40.0"/>
+<text x="374.0" y="44.0" text-anchor="end" class="muted">1</text>
+<text x="600.0" y="276.0" text-anchor="middle" class="muted">1</text>
+<line class="axis" x1="380" y1="260" x2="600" y2="260"/>
+<path class="ideal" d="M380.0,260.0 L600.0,40.0"/>
+<rect x="395.7" y="260.0" width="12.7" height="0.5" rx="2" fill="var(--series-1)"><title>confidence 0.07-0.13: 1 decisions, accuracy 0.000, mean confidence 0.120</title></rect>
+<line x1="395.7" x2="408.3" y1="233.6" y2="233.6" stroke="var(--text)" stroke-width="2"/>
+<rect x="410.3" y="260.0" width="12.7" height="0.5" rx="2" fill="var(--series-1)"><title>confidence 0.13-0.20: 7 decisions, accuracy 0.000, mean confidence 0.179</title></rect>
+<line x1="410.3" x2="423.0" y1="220.7" y2="220.7" stroke="var(--text)" stroke-width="2"/>
+<rect x="425.0" y="218.8" width="12.7" height="41.2" rx="2" fill="var(--series-1)"><title>confidence 0.20-0.27: 16 decisions, accuracy 0.188, mean confidence 0.233</title></rect>
+<line x1="425.0" x2="437.7" y1="208.8" y2="208.8" stroke="var(--text)" stroke-width="2"/>
+<rect x="439.7" y="161.0" width="12.7" height="99.0" rx="2" fill="var(--series-1)"><title>confidence 0.27-0.33: 20 decisions, accuracy 0.450, mean confidence 0.299</title></rect>
+<line x1="439.7" x2="452.3" y1="194.2" y2="194.2" stroke="var(--text)" stroke-width="2"/>
+<rect x="454.3" y="180.8" width="12.7" height="79.2" rx="2" fill="var(--series-1)"><title>confidence 0.33-0.40: 25 decisions, accuracy 0.360, mean confidence 0.362</title></rect>
+<line x1="454.3" x2="467.0" y1="180.3" y2="180.3" stroke="var(--text)" stroke-width="2"/>
+<rect x="469.0" y="150.0" width="12.7" height="110.0" rx="2" fill="var(--series-1)"><title>confidence 0.40-0.47: 42 decisions, accuracy 0.500, mean confidence 0.437</title></rect>
+<line x1="469.0" x2="481.7" y1="163.8" y2="163.8" stroke="var(--text)" stroke-width="2"/>
+<rect x="483.7" y="161.6" width="12.7" height="98.4" rx="2" fill="var(--series-1)"><title>confidence 0.47-0.53: 38 decisions, accuracy 0.447, mean confidence 0.504</title></rect>
+<line x1="483.7" x2="496.3" y1="149.2" y2="149.2" stroke="var(--text)" stroke-width="2"/>
+<rect x="498.3" y="133.5" width="12.7" height="126.5" rx="2" fill="var(--series-1)"><title>confidence 0.53-0.60: 40 decisions, accuracy 0.575, mean confidence 0.571</title></rect>
+<line x1="498.3" x2="511.0" y1="134.4" y2="134.4" stroke="var(--text)" stroke-width="2"/>
+<rect x="513.0" y="123.2" width="12.7" height="136.8" rx="2" fill="var(--series-1)"><title>confidence 0.60-0.67: 37 decisions, accuracy 0.622, mean confidence 0.633</title></rect>
+<line x1="513.0" x2="525.7" y1="120.7" y2="120.7" stroke="var(--text)" stroke-width="2"/>
+<rect x="527.7" y="130.9" width="12.7" height="129.1" rx="2" fill="var(--series-1)"><title>confidence 0.67-0.73: 46 decisions, accuracy 0.587, mean confidence 0.695</title></rect>
+<line x1="527.7" x2="540.3" y1="107.1" y2="107.1" stroke="var(--text)" stroke-width="2"/>
+<rect x="542.3" y="98.7" width="12.7" height="161.3" rx="2" fill="var(--series-1)"><title>confidence 0.73-0.80: 60 decisions, accuracy 0.733, mean confidence 0.766</title></rect>
+<line x1="542.3" x2="555.0" y1="91.5" y2="91.5" stroke="var(--text)" stroke-width="2"/>
+<rect x="557.0" y="98.5" width="12.7" height="161.5" rx="2" fill="var(--series-1)"><title>confidence 0.80-0.87: 79 decisions, accuracy 0.734, mean confidence 0.836</title></rect>
+<line x1="557.0" x2="569.7" y1="76.2" y2="76.2" stroke="var(--text)" stroke-width="2"/>
+<rect x="571.7" y="60.5" width="12.7" height="199.5" rx="2" fill="var(--series-1)"><title>confidence 0.87-0.93: 161 decisions, accuracy 0.907, mean confidence 0.905</title></rect>
+<line x1="571.7" x2="584.3" y1="60.8" y2="60.8" stroke="var(--text)" stroke-width="2"/>
+<rect x="586.3" y="41.0" width="12.7" height="219.0" rx="2" fill="var(--series-1)"><title>confidence 0.93-1.00: 228 decisions, accuracy 0.996, mean confidence 0.966</title></rect>
+<line x1="586.3" x2="599.0" y1="47.5" y2="47.5" stroke="var(--text)" stroke-width="2"/>
+<text x="490.0" y="310.0" text-anchor="middle" class="muted">bars: accuracy · black tick: mean confidence</text>
+<text x="386.0" y="56.0" text-anchor="start" class="muted">ECE 0.041 · adaptive 0.040</text>
+<text x="490.0" y="294.0" text-anchor="middle" class="muted">confidence</text>
+<text x="346.0" y="150.0" class="muted" text-anchor="middle" transform="rotate(-90 346.0 150.0)">accuracy</text>
+<text x="690.0" y="30.0" text-anchor="start" class="title">E2 W4A16, refit</text>
+<line class="grid" x1="690" y1="260.0" x2="910" y2="260.0"/>
+<text x="684.0" y="264.0" text-anchor="end" class="muted">0</text>
+<text x="690.0" y="276.0" text-anchor="middle" class="muted">0</text>
+<line class="grid" x1="690" y1="205.0" x2="910" y2="205.0"/>
+<text x="684.0" y="209.0" text-anchor="end" class="muted">0.25</text>
+<text x="745.0" y="276.0" text-anchor="middle" class="muted">0.25</text>
+<line class="grid" x1="690" y1="150.0" x2="910" y2="150.0"/>
+<text x="684.0" y="154.0" text-anchor="end" class="muted">0.5</text>
+<text x="800.0" y="276.0" text-anchor="middle" class="muted">0.5</text>
+<line class="grid" x1="690" y1="95.0" x2="910" y2="95.0"/>
+<text x="684.0" y="99.0" text-anchor="end" class="muted">0.75</text>
+<text x="855.0" y="276.0" text-anchor="middle" class="muted">0.75</text>
+<line class="grid" x1="690" y1="40.0" x2="910" y2="40.0"/>
+<text x="684.0" y="44.0" text-anchor="end" class="muted">1</text>
+<text x="910.0" y="276.0" text-anchor="middle" class="muted">1</text>
+<line class="axis" x1="690" y1="260" x2="910" y2="260"/>
+<path class="ideal" d="M690.0,260.0 L910.0,40.0"/>
+<rect x="720.3" y="260.0" width="12.7" height="0.5" rx="2" fill="var(--series-1)"><title>confidence 0.13-0.20: 3 decisions, accuracy 0.000, mean confidence 0.174</title></rect>
+<line x1="720.3" x2="733.0" y1="221.7" y2="221.7" stroke="var(--text)" stroke-width="2"/>
+<rect x="735.0" y="260.0" width="12.7" height="0.5" rx="2" fill="var(--series-1)"><title>confidence 0.20-0.27: 7 decisions, accuracy 0.000, mean confidence 0.244</title></rect>
+<line x1="735.0" x2="747.7" y1="206.4" y2="206.4" stroke="var(--text)" stroke-width="2"/>
+<rect x="749.7" y="197.1" width="12.7" height="62.9" rx="2" fill="var(--series-1)"><title>confidence 0.27-0.33: 14 decisions, accuracy 0.286, mean confidence 0.299</title></rect>
+<line x1="749.7" x2="762.3" y1="194.3" y2="194.3" stroke="var(--text)" stroke-width="2"/>
+<rect x="764.3" y="201.3" width="12.7" height="58.7" rx="2" fill="var(--series-1)"><title>confidence 0.33-0.40: 15 decisions, accuracy 0.267, mean confidence 0.375</title></rect>
+<line x1="764.3" x2="777.0" y1="177.5" y2="177.5" stroke="var(--text)" stroke-width="2"/>
+<rect x="779.0" y="168.3" width="12.7" height="91.7" rx="2" fill="var(--series-1)"><title>confidence 0.40-0.47: 24 decisions, accuracy 0.417, mean confidence 0.431</title></rect>
+<line x1="779.0" x2="791.7" y1="165.2" y2="165.2" stroke="var(--text)" stroke-width="2"/>
+<rect x="793.7" y="146.5" width="12.7" height="113.5" rx="2" fill="var(--series-1)"><title>confidence 0.47-0.53: 31 decisions, accuracy 0.516, mean confidence 0.507</title></rect>
+<line x1="793.7" x2="806.3" y1="148.6" y2="148.6" stroke="var(--text)" stroke-width="2"/>
+<rect x="808.3" y="167.1" width="12.7" height="92.9" rx="2" fill="var(--series-1)"><title>confidence 0.53-0.60: 45 decisions, accuracy 0.422, mean confidence 0.566</title></rect>
+<line x1="808.3" x2="821.0" y1="135.4" y2="135.4" stroke="var(--text)" stroke-width="2"/>
+<rect x="823.0" y="152.7" width="12.7" height="107.3" rx="2" fill="var(--series-1)"><title>confidence 0.60-0.67: 41 decisions, accuracy 0.488, mean confidence 0.636</title></rect>
+<line x1="823.0" x2="835.7" y1="120.0" y2="120.0" stroke="var(--text)" stroke-width="2"/>
+<rect x="837.7" y="131.3" width="12.7" height="128.7" rx="2" fill="var(--series-1)"><title>confidence 0.67-0.73: 53 decisions, accuracy 0.585, mean confidence 0.700</title></rect>
+<line x1="837.7" x2="850.3" y1="105.9" y2="105.9" stroke="var(--text)" stroke-width="2"/>
+<rect x="852.3" y="143.4" width="12.7" height="116.6" rx="2" fill="var(--series-1)"><title>confidence 0.73-0.80: 83 decisions, accuracy 0.530, mean confidence 0.763</title></rect>
+<line x1="852.3" x2="865.0" y1="92.0" y2="92.0" stroke="var(--text)" stroke-width="2"/>
+<rect x="867.0" y="81.1" width="12.7" height="178.9" rx="2" fill="var(--series-1)"><title>confidence 0.80-0.87: 107 decisions, accuracy 0.813, mean confidence 0.834</title></rect>
+<line x1="867.0" x2="879.7" y1="76.5" y2="76.5" stroke="var(--text)" stroke-width="2"/>
+<rect x="881.7" y="49.2" width="12.7" height="210.8" rx="2" fill="var(--series-1)"><title>confidence 0.87-0.93: 96 decisions, accuracy 0.958, mean confidence 0.898</title></rect>
+<line x1="881.7" x2="894.3" y1="62.4" y2="62.4" stroke="var(--text)" stroke-width="2"/>
+<rect x="896.3" y="40.8" width="12.7" height="219.2" rx="2" fill="var(--series-1)"><title>confidence 0.93-1.00: 281 decisions, accuracy 0.996, mean confidence 0.985</title></rect>
+<line x1="896.3" x2="909.0" y1="43.3" y2="43.3" stroke="var(--text)" stroke-width="2"/>
+<text x="800.0" y="310.0" text-anchor="middle" class="muted">bars: accuracy · black tick: mean confidence</text>
+<text x="696.0" y="56.0" text-anchor="start" class="muted">ECE 0.067 · adaptive 0.077</text>
+<text x="800.0" y="294.0" text-anchor="middle" class="muted">confidence</text>
+<text x="656.0" y="150.0" class="muted" text-anchor="middle" transform="rotate(-90 656.0 150.0)">accuracy</text>
+<text x="1000.0" y="30.0" text-anchor="start" class="title">Jetson W4A16, stock</text>
+<line class="grid" x1="1000" y1="260.0" x2="1220" y2="260.0"/>
+<text x="994.0" y="264.0" text-anchor="end" class="muted">0</text>
+<text x="1000.0" y="276.0" text-anchor="middle" class="muted">0</text>
+<line class="grid" x1="1000" y1="205.0" x2="1220" y2="205.0"/>
+<text x="994.0" y="209.0" text-anchor="end" class="muted">0.25</text>
+<text x="1055.0" y="276.0" text-anchor="middle" class="muted">0.25</text>
+<line class="grid" x1="1000" y1="150.0" x2="1220" y2="150.0"/>
+<text x="994.0" y="154.0" text-anchor="end" class="muted">0.5</text>
+<text x="1110.0" y="276.0" text-anchor="middle" class="muted">0.5</text>
+<line class="grid" x1="1000" y1="95.0" x2="1220" y2="95.0"/>
+<text x="994.0" y="99.0" text-anchor="end" class="muted">0.75</text>
+<text x="1165.0" y="276.0" text-anchor="middle" class="muted">0.75</text>
+<line class="grid" x1="1000" y1="40.0" x2="1220" y2="40.0"/>
+<text x="994.0" y="44.0" text-anchor="end" class="muted">1</text>
+<text x="1220.0" y="276.0" text-anchor="middle" class="muted">1</text>
+<line class="axis" x1="1000" y1="260" x2="1220" y2="260"/>
+<path class="ideal" d="M1000.0,260.0 L1220.0,40.0"/>
+<rect x="1015.7" y="260.0" width="12.7" height="0.5" rx="2" fill="var(--series-1)"><title>confidence 0.07-0.13: 1 decisions, accuracy 0.000, mean confidence 0.118</title></rect>
+<line x1="1015.7" x2="1028.3" y1="234.0" y2="234.0" stroke="var(--text)" stroke-width="2"/>
+<rect x="1030.3" y="260.0" width="12.7" height="0.5" rx="2" fill="var(--series-1)"><title>confidence 0.13-0.20: 12 decisions, accuracy 0.000, mean confidence 0.184</title></rect>
+<line x1="1030.3" x2="1043.0" y1="219.4" y2="219.4" stroke="var(--text)" stroke-width="2"/>
+<rect x="1045.0" y="192.3" width="12.7" height="67.7" rx="2" fill="var(--series-1)"><title>confidence 0.20-0.27: 13 decisions, accuracy 0.308, mean confidence 0.244</title></rect>
+<line x1="1045.0" x2="1057.7" y1="206.4" y2="206.4" stroke="var(--text)" stroke-width="2"/>
+<rect x="1059.7" y="161.0" width="12.7" height="99.0" rx="2" fill="var(--series-1)"><title>confidence 0.27-0.33: 20 decisions, accuracy 0.450, mean confidence 0.303</title></rect>
+<line x1="1059.7" x2="1072.3" y1="193.3" y2="193.3" stroke="var(--text)" stroke-width="2"/>
+<rect x="1074.3" y="170.4" width="12.7" height="89.6" rx="2" fill="var(--series-1)"><title>confidence 0.33-0.40: 27 decisions, accuracy 0.407, mean confidence 0.364</title></rect>
+<line x1="1074.3" x2="1087.0" y1="179.8" y2="179.8" stroke="var(--text)" stroke-width="2"/>
+<rect x="1089.0" y="153.0" width="12.7" height="107.0" rx="2" fill="var(--series-1)"><title>confidence 0.40-0.47: 37 decisions, accuracy 0.486, mean confidence 0.435</title></rect>
+<line x1="1089.0" x2="1101.7" y1="164.3" y2="164.3" stroke="var(--text)" stroke-width="2"/>
+<rect x="1103.7" y="158.0" width="12.7" height="102.0" rx="2" fill="var(--series-1)"><title>confidence 0.47-0.53: 41 decisions, accuracy 0.463, mean confidence 0.502</title></rect>
+<line x1="1103.7" x2="1116.3" y1="149.5" y2="149.5" stroke="var(--text)" stroke-width="2"/>
+<rect x="1118.3" y="147.3" width="12.7" height="112.7" rx="2" fill="var(--series-1)"><title>confidence 0.53-0.60: 41 decisions, accuracy 0.512, mean confidence 0.574</title></rect>
+<line x1="1118.3" x2="1131.0" y1="133.6" y2="133.6" stroke="var(--text)" stroke-width="2"/>
+<rect x="1133.0" y="121.7" width="12.7" height="138.3" rx="2" fill="var(--series-1)"><title>confidence 0.60-0.67: 35 decisions, accuracy 0.629, mean confidence 0.638</title></rect>
+<line x1="1133.0" x2="1145.7" y1="119.7" y2="119.7" stroke="var(--text)" stroke-width="2"/>
+<rect x="1147.7" y="114.8" width="12.7" height="145.2" rx="2" fill="var(--series-1)"><title>confidence 0.67-0.73: 50 decisions, accuracy 0.660, mean confidence 0.693</title></rect>
+<line x1="1147.7" x2="1160.3" y1="107.5" y2="107.5" stroke="var(--text)" stroke-width="2"/>
+<rect x="1162.3" y="102.9" width="12.7" height="157.1" rx="2" fill="var(--series-1)"><title>confidence 0.73-0.80: 56 decisions, accuracy 0.714, mean confidence 0.767</title></rect>
+<line x1="1162.3" x2="1175.0" y1="91.3" y2="91.3" stroke="var(--text)" stroke-width="2"/>
+<rect x="1177.0" y="93.7" width="12.7" height="166.3" rx="2" fill="var(--series-1)"><title>confidence 0.80-0.87: 82 decisions, accuracy 0.756, mean confidence 0.834</title></rect>
+<line x1="1177.0" x2="1189.7" y1="76.5" y2="76.5" stroke="var(--text)" stroke-width="2"/>
+<rect x="1191.7" y="60.6" width="12.7" height="199.4" rx="2" fill="var(--series-1)"><title>confidence 0.87-0.93: 160 decisions, accuracy 0.906, mean confidence 0.904</title></rect>
+<line x1="1191.7" x2="1204.3" y1="61.0" y2="61.0" stroke="var(--text)" stroke-width="2"/>
+<rect x="1206.3" y="41.0" width="12.7" height="219.0" rx="2" fill="var(--series-1)"><title>confidence 0.93-1.00: 225 decisions, accuracy 0.996, mean confidence 0.967</title></rect>
+<line x1="1206.3" x2="1219.0" y1="47.3" y2="47.3" stroke="var(--text)" stroke-width="2"/>
+<text x="1110.0" y="310.0" text-anchor="middle" class="muted">bars: accuracy · black tick: mean confidence</text>
+<text x="1006.0" y="56.0" text-anchor="start" class="muted">ECE 0.039 · adaptive 0.042</text>
+<text x="1110.0" y="294.0" text-anchor="middle" class="muted">confidence</text>
+<text x="966.0" y="150.0" class="muted" text-anchor="middle" transform="rotate(-90 966.0 150.0)">accuracy</text>
+<text x="1310.0" y="30.0" text-anchor="start" class="title">Jetson W4A16, refit</text>
+<line class="grid" x1="1310" y1="260.0" x2="1530" y2="260.0"/>
+<text x="1304.0" y="264.0" text-anchor="end" class="muted">0</text>
+<text x="1310.0" y="276.0" text-anchor="middle" class="muted">0</text>
+<line class="grid" x1="1310" y1="205.0" x2="1530" y2="205.0"/>
+<text x="1304.0" y="209.0" text-anchor="end" class="muted">0.25</text>
+<text x="1365.0" y="276.0" text-anchor="middle" class="muted">0.25</text>
+<line class="grid" x1="1310" y1="150.0" x2="1530" y2="150.0"/>
+<text x="1304.0" y="154.0" text-anchor="end" class="muted">0.5</text>
+<text x="1420.0" y="276.0" text-anchor="middle" class="muted">0.5</text>
+<line class="grid" x1="1310" y1="95.0" x2="1530" y2="95.0"/>
+<text x="1304.0" y="99.0" text-anchor="end" class="muted">0.75</text>
+<text x="1475.0" y="276.0" text-anchor="middle" class="muted">0.75</text>
+<line class="grid" x1="1310" y1="40.0" x2="1530" y2="40.0"/>
+<text x="1304.0" y="44.0" text-anchor="end" class="muted">1</text>
+<text x="1530.0" y="276.0" text-anchor="middle" class="muted">1</text>
+<line class="axis" x1="1310" y1="260" x2="1530" y2="260"/>
+<path class="ideal" d="M1310.0,260.0 L1530.0,40.0"/>
+<rect x="1340.3" y="260.0" width="12.7" height="0.5" rx="2" fill="var(--series-1)"><title>confidence 0.13-0.20: 3 decisions, accuracy 0.000, mean confidence 0.169</title></rect>
+<line x1="1340.3" x2="1353.0" y1="222.8" y2="222.8" stroke="var(--text)" stroke-width="2"/>
+<rect x="1355.0" y="260.0" width="12.7" height="0.5" rx="2" fill="var(--series-1)"><title>confidence 0.20-0.27: 9 decisions, accuracy 0.000, mean confidence 0.245</title></rect>
+<line x1="1355.0" x2="1367.7" y1="206.1" y2="206.1" stroke="var(--text)" stroke-width="2"/>
+<rect x="1369.7" y="200.0" width="12.7" height="60.0" rx="2" fill="var(--series-1)"><title>confidence 0.27-0.33: 11 decisions, accuracy 0.273, mean confidence 0.294</title></rect>
+<line x1="1369.7" x2="1382.3" y1="195.3" y2="195.3" stroke="var(--text)" stroke-width="2"/>
+<rect x="1384.3" y="137.8" width="12.7" height="122.2" rx="2" fill="var(--series-1)"><title>confidence 0.33-0.40: 18 decisions, accuracy 0.556, mean confidence 0.368</title></rect>
+<line x1="1384.3" x2="1397.0" y1="179.0" y2="179.0" stroke="var(--text)" stroke-width="2"/>
+<rect x="1399.0" y="186.7" width="12.7" height="73.3" rx="2" fill="var(--series-1)"><title>confidence 0.40-0.47: 21 decisions, accuracy 0.333, mean confidence 0.433</title></rect>
+<line x1="1399.0" x2="1411.7" y1="164.8" y2="164.8" stroke="var(--text)" stroke-width="2"/>
+<rect x="1413.7" y="159.4" width="12.7" height="100.6" rx="2" fill="var(--series-1)"><title>confidence 0.47-0.53: 35 decisions, accuracy 0.457, mean confidence 0.502</title></rect>
+<line x1="1413.7" x2="1426.3" y1="149.5" y2="149.5" stroke="var(--text)" stroke-width="2"/>
+<rect x="1428.3" y="188.5" width="12.7" height="71.5" rx="2" fill="var(--series-1)"><title>confidence 0.53-0.60: 40 decisions, accuracy 0.325, mean confidence 0.567</title></rect>
+<line x1="1428.3" x2="1441.0" y1="135.4" y2="135.4" stroke="var(--text)" stroke-width="2"/>
+<rect x="1443.0" y="140.4" width="12.7" height="119.6" rx="2" fill="var(--series-1)"><title>confidence 0.60-0.67: 46 decisions, accuracy 0.543, mean confidence 0.634</title></rect>
+<line x1="1443.0" x2="1455.7" y1="120.6" y2="120.6" stroke="var(--text)" stroke-width="2"/>
+<rect x="1457.7" y="150.0" width="12.7" height="110.0" rx="2" fill="var(--series-1)"><title>confidence 0.67-0.73: 56 decisions, accuracy 0.500, mean confidence 0.703</title></rect>
+<line x1="1457.7" x2="1470.3" y1="105.4" y2="105.4" stroke="var(--text)" stroke-width="2"/>
+<rect x="1472.3" y="127.0" width="12.7" height="133.0" rx="2" fill="var(--series-1)"><title>confidence 0.73-0.80: 86 decisions, accuracy 0.605, mean confidence 0.766</title></rect>
+<line x1="1472.3" x2="1485.0" y1="91.5" y2="91.5" stroke="var(--text)" stroke-width="2"/>
+<rect x="1487.0" y="76.7" width="12.7" height="183.3" rx="2" fill="var(--series-1)"><title>confidence 0.80-0.87: 102 decisions, accuracy 0.833, mean confidence 0.833</title></rect>
+<line x1="1487.0" x2="1499.7" y1="76.7" y2="76.7" stroke="var(--text)" stroke-width="2"/>
+<rect x="1501.7" y="47.3" width="12.7" height="212.7" rx="2" fill="var(--series-1)"><title>confidence 0.87-0.93: 91 decisions, accuracy 0.967, mean confidence 0.900</title></rect>
+<line x1="1501.7" x2="1514.3" y1="62.1" y2="62.1" stroke="var(--text)" stroke-width="2"/>
+<rect x="1516.3" y="40.8" width="12.7" height="219.2" rx="2" fill="var(--series-1)"><title>confidence 0.93-1.00: 282 decisions, accuracy 0.996, mean confidence 0.985</title></rect>
+<line x1="1516.3" x2="1529.0" y1="43.4" y2="43.4" stroke="var(--text)" stroke-width="2"/>
+<text x="1420.0" y="310.0" text-anchor="middle" class="muted">bars: accuracy · black tick: mean confidence</text>
+<text x="1316.0" y="56.0" text-anchor="start" class="muted">ECE 0.073 · adaptive 0.071</text>
+<text x="1420.0" y="294.0" text-anchor="middle" class="muted">confidence</text>
+<text x="1276.0" y="150.0" class="muted" text-anchor="middle" transform="rotate(-90 1276.0 150.0)">accuracy</text>
+</svg>

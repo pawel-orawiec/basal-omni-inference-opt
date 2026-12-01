@@ -1,0 +1,224 @@
+{
+  "schema_version": "1.0",
+  "gate": "B4",
+  "platform": "jetson_edge_verified",
+  "git_commit": "21fb23a7eb79a21cc9aa384c41d3b2665750d815",
+  "git_dirty": false,
+  "timestamp_utc": "2026-12-01T13:32:20.570734+00:00",
+  "command": "/home/pawelo/basal-b4/repo/../venv/bin/python benchmarks/scripts/jetson_copy_trace.py --device-copy build/b4/nsys/device_copy_b1.sqlite build/b4/nsys/device_copy_b1.bench.json --zero-copy build/b4/nsys/zero_copy_b1.sqlite build/b4/nsys/zero_copy_b1.bench.json --artifact artifacts/b4/jetson_copy_trace_b1.json",
+  "hardware": {
+    "soc": "Jetson Orin NX 16 GB (SM 8.7)",
+    "device_tree_model": "NVIDIA Jetson Orin NX Engineering Reference Developer Kit Super",
+    "l4t": "# R36 (release), REVISION: 4.3, GCID: 38968081, BOARD: generic, EABI: aarch64, DATE: Wed Jan  8 01:49:37 UTC 2025",
+    "jetpack": "6.2",
+    "cuda": "12.6.11",
+    "tensorrt": "10.3.0.30-1+cuda12.5",
+    "mem_total": "16031652 kB",
+    "machine": "aarch64",
+    "kernel": "5.15.148-tegra"
+  },
+  "paths": {
+    "device_copy": {
+      "trace": {
+        "path": "build/b4/nsys/device_copy_b1.sqlite",
+        "sha256": "dd90f8816f1ca41d85ea2841c3bbae16e5cd41116a8fb434397d7e54a4823c92"
+      },
+      "bench": {
+        "path": "build/b4/nsys/device_copy_b1.bench.json",
+        "git_commit": "21fb23a7eb79a21cc9aa384c41d3b2665750d815"
+      },
+      "power": {
+        "nvpmodel": "40W",
+        "nvpmodel_id": "4"
+      },
+      "batch_size": 1,
+      "timed_requests": 200,
+      "copies_total": {
+        "Host-to-Device": {
+          "count": 1600,
+          "bytes": 369126080,
+          "ns": 14724608,
+          "sizes": {
+            "1838592": 68,
+            "1824768": 32,
+            "1797120": 34,
+            "1769472": 66,
+            "38304": 68,
+            "38016": 32,
+            "37440": 34,
+            "36864": 66,
+            "1716": 10,
+            "1700": 10,
+            "1516": 10,
+            "1508": 6,
+            "1492": 6,
+            "1476": 18,
+            "1428": 14,
+            "1420": 6,
+            "1404": 32,
+            "1396": 10,
+            "1388": 12,
+            "1364": 26,
+            "1356": 10,
+            "1340": 10,
+            "1324": 20,
+            "16": 200,
+            "8": 400,
+            "4": 400
+          }
+        },
+        "Device-to-Host": {
+          "count": 600,
+          "bytes": 408800,
+          "ns": 626208,
+          "sizes": {
+            "1020": 400,
+            "4": 200
+          }
+        }
+      },
+      "copies_per_request": {
+        "Host-to-Device": {
+          "count": 8.0,
+          "bytes": 1845630.4,
+          "us": 73.62303999999999
+        },
+        "Device-to-Host": {
+          "count": 3.0,
+          "bytes": 2044.0,
+          "us": 3.13104
+        }
+      },
+      "image_kernels": {
+        "normalizeImageKernel": {
+          "count": 200,
+          "ns": 44584768
+        },
+        "transposeToPatchGemma4Kernel": {
+          "count": 200,
+          "ns": 100999680
+        }
+      },
+      "process_cpu": {
+        "user_seconds": 16.180000000000003,
+        "system_seconds": 2.370000000000001,
+        "cpu_ms_per_decision": 92.75000000000001,
+        "cores_busy_mean": 0.21927286983160552
+      },
+      "latency_ms_per_request_profiled": {
+        "p50": 414.24859897233546,
+        "p95": 478.43168276594946,
+        "p99": 482.2418799705338,
+        "mean": 421.83250476489775,
+        "min": 401.73574502114207,
+        "max": 484.7175420727581
+      }
+    },
+    "zero_copy": {
+      "trace": {
+        "path": "build/b4/nsys/zero_copy_b1.sqlite",
+        "sha256": "89d3728e92845c95c3e3c2f848b1c0bf5306e2923e475e7bee155a579af00130"
+      },
+      "bench": {
+        "path": "build/b4/nsys/zero_copy_b1.bench.json",
+        "git_commit": "21fb23a7eb79a21cc9aa384c41d3b2665750d815"
+      },
+      "power": {
+        "nvpmodel": "40W",
+        "nvpmodel_id": "4"
+      },
+      "batch_size": 1,
+      "timed_requests": 200,
+      "copies_total": {
+        "Host-to-Device": {
+          "count": 1400,
+          "bytes": 7822016,
+          "ns": 2451328,
+          "sizes": {
+            "38304": 68,
+            "38016": 32,
+            "37440": 34,
+            "36864": 66,
+            "1716": 10,
+            "1700": 10,
+            "1516": 10,
+            "1508": 6,
+            "1492": 6,
+            "1476": 18,
+            "1428": 14,
+            "1420": 6,
+            "1404": 32,
+            "1396": 10,
+            "1388": 12,
+            "1364": 26,
+            "1356": 10,
+            "1340": 10,
+            "1324": 20,
+            "16": 200,
+            "8": 400,
+            "4": 400
+          }
+        },
+        "Device-to-Host": {
+          "count": 600,
+          "bytes": 408800,
+          "ns": 632800,
+          "sizes": {
+            "1020": 400,
+            "4": 200
+          }
+        }
+      },
+      "copies_per_request": {
+        "Host-to-Device": {
+          "count": 7.0,
+          "bytes": 39110.08,
+          "us": 12.256639999999999
+        },
+        "Device-to-Host": {
+          "count": 3.0,
+          "bytes": 2044.0,
+          "us": 3.164
+        }
+      },
+      "image_kernels": {
+        "normalizeImageKernel": {
+          "count": 200,
+          "ns": 44673632
+        },
+        "transposeToPatchGemma4Kernel": {
+          "count": 200,
+          "ns": 100899360
+        }
+      },
+      "process_cpu": {
+        "user_seconds": 15.45,
+        "system_seconds": 2.710000000000001,
+        "cpu_ms_per_decision": 90.8,
+        "cores_busy_mean": 0.2144499372852026
+      },
+      "latency_ms_per_request_profiled": {
+        "p50": 414.49838143307716,
+        "p95": 476.802671898622,
+        "p99": 481.9389870937448,
+        "mean": 422.238904441474,
+        "min": 401.8440330401063,
+        "max": 482.135665952228
+      }
+    }
+  },
+  "host_to_device_per_request": {
+    "device_copy": {
+      "count": 8.0,
+      "bytes": 1845630.4,
+      "us": 73.62303999999999
+    },
+    "zero_copy": {
+      "count": 7.0,
+      "bytes": 39110.08,
+      "us": 12.256639999999999
+    },
+    "removed_count": 1.0,
+    "removed_bytes": 1806520.3199999998
+  }
+}
