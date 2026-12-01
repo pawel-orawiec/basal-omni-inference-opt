@@ -1,6 +1,6 @@
 # ADR 0004 — Calibration after W4A16 quantization
 
-**Status:** Proposed, 2026-12-01, from Gate B3 evidence. Awaiting the owner's decision.
+**Status:** Accepted, 2026-12-01, by the owner, from Gate B3 evidence.
 
 ## Context
 
@@ -20,14 +20,14 @@ Gate B3 measured whether W4A16 (GPTQ, Marlin, served by vLLM 0.31.0) damages bas
    - Certifying 1% needs at least 299 accepted FIT decisions of one type with zero errors.
 4. **Yes/no is poorly calibrated on this benchmark for every row and scheme** (ECE ≥ 0.12). A single temperature does not fix it.
 
-## Proposed decision
+## Decision
 
 - **Serve W4A16 rows with the stock `CALIBRATION.json`.** There is no post-quantization recalibration step in the default recipe.
 - **Keep `artifacts/b3/calibration/CALIBRATION.<row>.json` as evidence and as a validated tool path**, not as serving defaults. They halve auto-accept coverage at 5% and raise pooled ECE at this data size.
-- **Refitting becomes worthwhile with more labelled data.** Upstream's guidance is about 1,000 decisions of a type for 1%. That would be a new dataset version.
-- **Richer methods are a follow-up, not a gate fix.** Temperature + bias for yes/no is the first candidate.
+- **The labelled calibration set is not grown now.** Upstream's guidance is about 1,000 decisions of a type for 1%; that would be a new dataset version. It is revisited only if auto-accept at 1% becomes a requirement.
+- **Richer methods are a follow-up, not a gate fix.** A yes/no temperature + bias study (fitted on `cal_fit` only) is deferred until after Gate B4.
 
 ## Consequences
 
 - The W4A16 memory option (ADR-0005 keeps BF16 as the default server) needs no separate calibration file on this evidence.
-- Gate B4 (Jetson) compares its INT4 rows with these same B3 tables, under both schemes.
+- Gate B4 (Jetson) compares its INT4 rows with these same B3 tables, under both schemes, and fits its own `CALIBRATION.jetson_int4.json` on `cal_fit` with the same tool. Serving on the Jetson follows the same rule unless the B4 evidence differs.

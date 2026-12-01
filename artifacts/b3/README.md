@@ -98,7 +98,7 @@ Checks done along the way:
 Not produced:
 
 - A per-layer sensitivity table. The only layer ablation available is B2's recipe selection (`artifacts/b2/w4a16_calibration.json`: GPTQ, GPTQ with protected edges, RTN).
-- Richer calibration methods (phase 5 of the brief, ADR-0004). Not needed for the criteria; see the open questions in the spec.
+- Richer calibration methods (phase 5 of the brief, ADR-0004). Not needed for the criteria; a yes/no temperature + bias study is deferred until after B4 (ADR-0004, accepted).
 
 ## Reproduce
 
