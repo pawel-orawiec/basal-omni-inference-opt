@@ -34,6 +34,7 @@ MISSING = "<missing>"
 NUMBER = re.compile(r"\d")
 STYLE = re.compile(r"^\s*(svg|@media|text|\.|--|<style|</style)")
 HASH = re.compile(r"`[0-9a-f]{7,64}…?`")
+DIRTY_NOTE = " (working tree had uncommitted changes)"  # basal-opt report's git_dirty
 
 
 def git(repo: Path, *args: str) -> str:
@@ -62,6 +63,11 @@ def json_differences(old: Any, new: Any, path: str, out: list[dict[str, Any]]) -
         out.append({"path": path, "kind": kind, "committed": old, "regenerated": new})
 
 
+def provenance_free(line: str) -> str:
+    """A line without quoted commits/checksums and the report's working-tree note."""
+    return HASH.sub("`<hash>`", line).replace(DIRTY_NOTE, "")
+
+
 def text_differences(old: str, new: str) -> list[dict[str, Any]]:
     a, b = old.splitlines(), new.splitlines()
     out = []
@@ -70,7 +76,7 @@ def text_differences(old: str, new: str) -> list[dict[str, Any]]:
     for i, (x, y) in enumerate(zip(a, b)):
         if x != y:
             style = bool(STYLE.match(x) and STYLE.match(y))
-            hashes_only = HASH.sub("`<hash>`", x) == HASH.sub("`<hash>`", y)
+            hashes_only = provenance_free(x) == provenance_free(y)
             numbers_same = NUMBER.findall(x) == NUMBER.findall(y)
             if style:
                 kind = "style"
