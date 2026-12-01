@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "gate": "B4",
+  "platform": "rtx3090_server",
+  "git_commit": "67346166e2bf0bbc7b6c715eced4c2b59e367328",
+  "timestamp_utc": "2026-12-01T11:40:56.463947+00:00",
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "compute_capability": "8.6",
+    "vram_total_mb": 24576,
+    "driver_version": "580.178.04",
+    "cuda_version": "12.8",
+    "power_mode": null,
+    "gpu_power_limit_w": 420.0
+  },
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.17.0",
+    "vllm": null,
+    "tensorrt": null,
+    "basal_version": "2.8.1",
+    "basal_commit": "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
+  },
+  "model": {
+    "repo_id": "Remek/basal-omni-1.0-mini",
+    "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+    "license": "Apache-2.0",
+    "dtype": "bfloat16",
+    "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+  },
+  "dataset": {
+    "name": "basal-mm-v2",
+    "lockfile_sha256": "081065f8bed8ab872757c842874f773640e6f180669db48cd4e10a0400848fb0"
+  },
+  "command": "/data/basal-omni-inference-opt/venv/bin/python benchmarks/scripts/prepare_jetson_inputs.py --model /data/basal-omni-inference-opt/model --output /data/basal-omni-inference-opt/b4/inputs --artifact artifacts/b4/jetson_inputs.json",
+  "work_item": "frozen Jetson inputs (exact processor contract)",
+  "output": "/data/basal-omni-inference-opt/b4/inputs",
+  "smoke_limit": null,
+  "patch_size": 16,
+  "splits": {
+    "cal_fit": {
+      "decisions": 500,
+      "manifest_sha256": "dc6be4af35214b4adfdbaccdc8eec7e7a20aace52e9f1b34d610da0b2c340e23",
+      "input_ids_sha256": "34b6863facb83691d04b8acf07bcf6490cf28a6fd6184d815fa8c5093ac145c7",
+      "images_sha256": "fe0e187b3337879f5d67cd542f8bbddc1c326bcb4f57fc45ea5416b6ac13ac87",
+      "image_sizes": [
+        [
+          576,
+          1056
+        ],
+        [
+          624,
+          960
+        ],
+        [
+          672,
+          912
+        ],
+        [
+          768,
+          768
+        ]
+      ]
+    },
+    "val_eval": {
+      "decisions": 800,
+      "manifest_sha256": "e4bf8af36dcc86e47ba254fc2cd14402d3a30ba4631eccc9758d83a237db9ddb",
+      "input_ids_sha256": "10e465111f00753eb77b2b487f444aa04373a31f511baab5f63d09a1ccece2c5",
+      "images_sha256": "014ed6e7c686dd57b2f84c990daf365d8e0039a75d0ad6aab83ec917496d5175",
+      "image_sizes": [
+        [
+          576,
+          1056
+        ],
+        [
+          624,
+          960
+        ],
+        [
+          672,
+          912
+        ],
+        [
+          768,
+          768
+        ]
+      ]
+    }
+  }
+}
