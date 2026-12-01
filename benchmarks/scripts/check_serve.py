@@ -81,6 +81,12 @@ def main() -> None:
             raise RuntimeError("launcher did not report the vision patches")
         stream = process.stdout
         threading.Thread(target=lambda: log.extend(stream), daemon=True).start()
+        # basal's start-up placeholder answers 503 until uvicorn takes the port; a kept-alive
+        # connection to it dies at the handover, so wait with one-shot requests first.
+        while httpx.get(f"http://127.0.0.1:{port}/health", trust_env=False).status_code != 200:
+            if time.monotonic() > deadline:
+                raise RuntimeError("launcher did not leave its start-up placeholder in time")
+            time.sleep(0.5)
         errors: list[float] = []
         top1_same = 0
         latency_ms: list[float] = []
@@ -91,11 +97,6 @@ def main() -> None:
                 body, keys = request_for(row, paths.production)
                 begin = time.perf_counter()
                 response = client.post("/v1/basal", json=body)
-                while response.status_code == 503 and time.monotonic() < deadline:
-                    # basal answers 503 from its start-up placeholder until uvicorn takes the port
-                    time.sleep(0.5)
-                    begin = time.perf_counter()
-                    response = client.post("/v1/basal", json=body)
                 latency_ms.append((time.perf_counter() - begin) * 1e3)
                 response.raise_for_status()
                 answer: dict[str, Any] = response.json()["answers"]["decision"]
