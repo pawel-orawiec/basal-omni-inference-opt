@@ -1,0 +1,132 @@
+# old_commit	new_commit	subject
+40bac7d5a9ffc4904e24c9f37911bf02bbe53928	40bac7d5a9ffc4904e24c9f37911bf02bbe53928	Establish frozen B0 benchmark and BF16 reference harness
+13d92c91c9639ffcfe7409fd31ba71e4cd8df09b	13d92c91c9639ffcfe7409fd31ba71e4cd8df09b	Verify the pinned snapshot and probe direct BF16 batching
+54d8445cc0335e0b9058be5b2b6e935c1b6c7aab	54d8445cc0335e0b9058be5b2b6e935c1b6c7aab	Record B0 accuracy miss and add isolated vLLM BF16 probe
+f5209c10e6bea2d1f7784febd98c442408ebca2b	f5209c10e6bea2d1f7784febd98c442408ebca2b	Prepare independent follow-up pilot for B0 difficulty
+4f57add425c73ece1261bbc5db0e44b246d52cdb	4f57add425c73ece1261bbc5db0e44b246d52cdb	Record RTX 3090 BF16 reference evidence and batch limits
+10f80a6df10f35e97bbf9c0fa6e41b3e2253af89	10f80a6df10f35e97bbf9c0fa6e41b3e2253af89	Verify vLLM BF16 parity and use named worker timing RPCs
+0c6e4c73748adc8c5eda830ab81551d2bdfbe3aa	0c6e4c73748adc8c5eda830ab81551d2bdfbe3aa	Freeze independently validated B0 v2 splits and repair vLLM timing
+6d666734f74ec1d1a61550c649216d98e72e1c73	6d666734f74ec1d1a61550c649216d98e72e1c73	Document v2 and vLLM benchmark reproduction
+e3f87e6d10ff02a3bf0431f22476d50e00f35f5a	e3f87e6d10ff02a3bf0431f22476d50e00f35f5a	Record v2 held-out BF16 accuracy and calibration
+3bbcbb11a39818ecb5f69e012600b34dbd320f03	3bbcbb11a39818ecb5f69e012600b34dbd320f03	Record synchronized v2 eager timing on the RTX 3090
+b2df752018fb99d7c08304ee456eb579f2814454	b2df752018fb99d7c08304ee456eb579f2814454	Record vLLM v1 timing and matched request sequence
+bbb44d70ef4874b5b99892c488e63329b5b0238e	bbb44d70ef4874b5b99892c488e63329b5b0238e	Record v2 vLLM evaluation and verified timing comparison
+29a4eef8ddacb47f5d0211bea32e06c142a87cf2	29a4eef8ddacb47f5d0211bea32e06c142a87cf2	Close B0 v2 measurements and document direct batching blockers
+92fdfd02c2ccfff9b770ac8feb4c1011ca343c03	92fdfd02c2ccfff9b770ac8feb4c1011ca343c03	Add parity-gated grouped vision probe for B0 batches
+9e893368be7a92e963c25e02cd47fac6993a8c0c	9e893368be7a92e963c25e02cd47fac6993a8c0c	Record grouped-vision memory and batch parity limits
+f17bb30cbb25d67ac86da537a3cf43c8cde8b480	f17bb30cbb25d67ac86da537a3cf43c8cde8b480	Add distinct-input BF16 length-bucketing probe
+e475dd09e6701b9ff2d8d8ce789a58aa6867d356	e475dd09e6701b9ff2d8d8ce789a58aa6867d356	Start B1 on verified HTTP paths and preserve B0 batch misses
+647af21a8243b746818041a41427c1c961d5ecdb	647af21a8243b746818041a41427c1c961d5ecdb	Record direct batch misses on distinct equal-length inputs
+aa06fa2a7c5453b1037bd3bb5b5d02b77e040ceb	aa06fa2a7c5453b1037bd3bb5b5d02b77e040ceb	Record eager Nsight stage attribution and select vision softmax counters
+e101a4f033026519c37d9e56281b0dbe77a0312a	e101a4f033026519c37d9e56281b0dbe77a0312a	Document eager B1 bottleneck and vision softmax counters
+57ce35658fed0d1b4e2b53162a0b0ec8514505b3	7c3aa41b7286a6f0c228c2dbbee04b74c7a644d8	Add CLAUDE.md with commands and architecture overview
+556df369168facc3662480cc4a1aa8c89a2edf56	46768e2c30cec774a774cb0068bcea2a00a91a16	Add B1 per-request counters, vision SDPA probe and vLLM capture tooling
+74c536fd44fc5b565e8b7ce82301e70225afe863	e9359524cdb58ce7eb51522011c2930d3ff777be	Parameterize the profiling HTTP client timeout for counter replay
+36c2e7c09af58cabad24b8ef39fcd985cef4a1e8	c0d6d0dd1c4b0fce25e2812ea599fd90e0506439	Add single-layer vision SDPA rounding-floor probe
+c127db9538a9dc749fbee3cc44faa509b8fb0ea0	3da85792dea48a19822f1b900926f50332affacf	Record vision SDPA kernel probe and layer rounding-floor evidence
+f8a2df634baa595ebf195e612db0694d43e3ed14	0f6720ebc2ab4f9a1a2af34381ee5193441a5111	Fix ncu duration unit check and make the vLLM capture executable
+ec0f5bd9ba86cb9df0f1a3394e72f419191f05db	bccbb5c070f6a7de468010d3a0103828379691ec	Record full-request eager kernel counters with roofline classification
+86a76558b826fc5464bbe0f6e5b9c082647f5e99	17c11035c2d3cda6aedb75fd62bc3a456494963c	Hook the vLLM vision encoder directly for B1 stage ranges
+73095ba818b37e5d1f8c64276db5462a85e73594	37d2d89a441cc2bebce1e3e816d9bf3f8ddc0e9d	Add vision kernel breakdown probe and cache-cold vLLM timing mode
+a6e3547b5e62799cf77562dc08f5d60de628b805	e0e76bf859dd6196e408590eba30770f97554045	Record vLLM B1 traces, cache-cold vLLM timing and the B2 optimization plan
+5f2d30b4889e5b02c44cb53e0e6373d68dd89d02	5c66c14f7f6063a3f8ba0b79614ddc3e0cbadd29	Accept ADR-0002 server optimization plan
+ca6fdbb007bebd0e1107e2a681077b18e4a029bf	0ea362a82c6d4c556031b36306b48e92ab338d7f	Add the B2 server optimization spec from ADR-0002
+77e660b9e68ddb5327fadc8f93783480d9f30c9c	b617f3a0799ee210295a7d879275ec74300fcc7a	Add the E0v vision attention row and the approved B2 parity rule
+ed6ccd35bbe88a5ecf9d38af506f74f1923ba893	492db571884300c17d117c6e606c8fb8ef726b4a	Record B2 E0v: memory-efficient BF16 vision attention passes the parity rule
+2881764fe690906318df2088ec19f1872e28f339	b317eecbccd8b7190f584fde9dddef324177c4de	Qualify the E0v versus vLLM memory comparison
+8cabaa13270dc24b95c2f6ce99b2036f1c62d0b9	40af700a4f9cdc0fefbed52b093b52f4683cdd04	Add the B2 direct batch run judged by the B2 parity rule
+b0bc3784c177b7bc33ed5b66c70e702366917dc6	520a85e23414013297c84ab34644446afc5c99b8	Record B2 direct batches: B = 8 and 32 pass the parity rule on E0v
+6cc6577695b83417c49457e07098996b2b23c9ef	73b1d872bbd39ce5d146e6de3f7bcbefef1951dd	Add the fused Triton image-prep kernel, bit-identical to the pinned processor
+08ee37260c970f9c970e7ad4a1e32d87277e41e3	f99de88b69d67941555073b61e8aaabad6f764bb	Make basal_opt.kernels a regular package
+1b4bb36d3bff7784994bb2489f7204b50e9bbd20	22f7bd45c70a437419572a5463668cb0bc276f55	Measure image-prep traffic and serve the fused prep as row E0v+prep
+264d80b476667cd790004215204e764547801c3e	b79961f6615e83d9abcccd4585c276f7fee9dd9f	Fingerprint CUDA and BF16 processor outputs in the eval input check
+17a016c50d713d871f4fc1d93b5f27aef3ce0d7a	70faad65f187e07f7a38dea1374500db32c7b7c4	Record the B2 image-prep kernel: exact parity, 3.10x at B = 8, DRAM criterion missed
+fc4f5a68018097412eebf5bea354c728af996b9a	6ef1501e140915cd4ab739e6b64904ac3f77cf09	Record the owner's decision: the image-prep DRAM criterion stays missed
+e3c2f8f8ef27e7722bf3396ec4cd02b2f65f0e29	725db38b6faf3a2c8ed7adb6dde2ca5eea9acf0c	Add the W4A16 calibration-input builder, drawn from cal_fit only
+143f1f5bfcbcc91ccbc714a0b181f3bf57a6f7cd	a5f427804b6e76cfb22e304827f3cf9fd7ef2121	Add the W4A16 GPTQ builder and the cal_fit calibration manifest
+5c85bdd26f8e0bb665067fa95cfeab7b5ea01ec8	a798ef23c9fdfc1a5e4d5ce622ff3e67b51115c1	Add the W4A16 vLLM harness and the PLE ablation worker patch
+64608cce3c2528b450826a9627053a6587dfb652	9efbb3d92ccec1b5ee7e258a833eef466d8f3d1b	Add the torch.compile vision-stage probe for the second-kernel decision
+666dd64f27eb1fe24edc27ac00019d1d3fe6efe1	29fbe19ea55f5f5e05ca32e777fde7cf810c0bf5	Record the W4A16 builds and choose GPTQ on the cal_fit selection samples
+6a35025c05088e6d4af8bdc672c7d72e12507fe1	69ad632e3f39022160a856cb5ff3a68164db4bd4	Record E2 (W4A16 GPTQ on vLLM): quality, timing and memory; free the PLE table
+9d78a962dfb04eda0b120707876b1bb0061396c2	6da70b6143679e741a2730b57ed09d8a2a29c559	Record the PLE ablation on E2: host offload and INT8 per-layer embeddings
+3552d742dc35a7d5ec5eebcd2dabbea3c68cf728	d3fa09fe95c060fd625aba0ae92016775f90dfd6	Scope the compile probe's SDPA restriction to the vision tower; add the host-path probe
+58dfdf3023101c04b28635b9708eae6ee9d9c3fa	b0c532edbbfcd4784a281787ea3071371785818d	Classify Inductor GEMM templates as GEMM; probe the harness TCP listener
+d839eaeaa4373b3442c9b78ffab9e9b869369122	39e7672616c9974c53e1e90254d858fb455f3d38	Add a TCP_NODELAY listener option for B2 diagnostic timing rows
+ee302475df384d7866294a97b5012ed2a3bdd155	4fea8e021b0a852444db9532580a34289c2c5bf1	Add the E0v+compile row switch and log the host-path findings
+7bcf8423ce29e7c3428dc1e9d2890a2b17aa51be	ca376efc2cc35f7add21df465961d2cf549fd601	Record the host-path profile and the HTTP transport probe
+bc872d239390d772e1918d95c1555eb12b271906	da166b3ec90b5b6c281e84b1bc09a3b5bf2febd5	Record the torch.compile vision reference and decline the second kernel
+4abbd17002f79b44b8c78b99ace888a166e15200	44f71b98de237a2c98370e0ad6018a418082e0b7	Record TCP_NODELAY diagnostic timing for E0, E0v, E1, E2 and E2-ple-offload
+3276938a1143fcba11a20e73b05a02e2ea5a578c	65885a0e89cb2b5cbab62525a1ef2f3050e78e85	Record E0v+compile: BF16 eager with a compiled vision stage
+12de5d6b66396efbcecd6b550255186c0d60aeb1	f2a54dfd1d7334a303390bafa6173d29e3e0188d	Add the eager PLE offload switch for row E0v+compile+ple-offload
+836240215e2c7e73dc4c20e79edfdf8383918725	29e1395f8bc3150efd18b7883c41154af283f391	Record E0v+compile+ple-offload: 37.8% less memory, logits identical
+8ef5046998de443b528787d0988fb30a83a5198c	3f664d27925a0f7a62121c47f3753f06c578dbcd	Add timing-only repeats of B2 rows for a variance check
+0143fe8d08bff3df9a8948b9b5f72258aa31683c	4de803dde0dc0c62928d2b80bf517af86efd4985	Record timing repeats for E0v+compile and E0v+compile+ple-offload
+4a8c3fbe809ede7ad0f2802096664e8bdb3fd23d	57d0ff052423c854eb0ad59efe6430e4cba9174f	Close out B2: status across all rows, ADR-0002 verdicts, reproduction
+e8a5efea417ec3628c2a726818a41f36d705a8fb	300eac41db67a0f5acefb25749919dbcd2d9a5a3	Log the owner's B2 close-out decisions
+1c44ee8086fc18cc3095758aaaa697c16b45a214	0890c077323207f69085c99fd95b45ab6684485d	Default the local listener to TCP_NODELAY from B3 on; add vLLM timing repeats
+4034840731d81910ce8d70e77eb3e79ef66fc3e4	b456ded75243e990a0e7c9c2e2d7a75beea880f2	Log the deferred B2 confirmation runs
+e78167d28ab7a3987420d0b702ecabd7fa3f0abb	9a3b247b73b66338d39c33b9ef6d85a89bef0e2e	Record the median-of-3 confirmation runs and the B2 verdict
+ba307f014b1d007a8c7e6d04f4fb03ce41a1dc59	4104f387252ee1009c40a3c5e4ebb9f5ac7019b8	Document the B2 verdict: B2a met by E0v+compile+ple-offload
+c734c41a47e7e0d8ec7b5e933d7e739259dcd8a6	17c3748e0237d995c58b8e4ca13c88a3be2fd4ff	Add the default server launcher and its smoke check
+ee549285363d726974dfb71cf94a8b5cd2f12c42	6fc07d2cd66978a92e973094a53ac7fae7c18512	Satisfy mypy in the serve smoke check
+d4521aa7cc992fec1c22d160918ec425d2ef4ad8	07809ac16927772ae8b0ba5d86b83d4339102e72	Wait for the launcher to leave its start-up placeholder in the smoke check
+38dca087882b5e50851bdc4b7ceacd9a3172c2aa	f123378b9639a44076f9ba3eac9973cb7110496d	Wait for /health before the smoke check's keep-alive client
+be024ea15611ce25f0cd53e199347bb2b35b5d23	73d6e17c1ee81de899e771cff4da8bacf7754596	Treat refused connections as not ready in the smoke check
+a88941661646d04916271953db650eb6320aa744	5015f25256a3cc7bcbecb8c1fa244b3bc36dccf8	Make E0v+compile+ple-offload the default server (ADR-0005)
+4f2b303471f90a4eca3a6361e7da2136a7a14848	8f6a779a31e60916e7aea00306d8901609111076	Start Gate B3: spec and a split-collection mode for the vLLM rows
+86ed9c32635ffc02939fed4ec46c545d5f49e3a8	ce71893d011f8c11ed08c027244057c9df99bf22	Add the B3 refit and val_eval scoring tools
+641d4211dd354b4be130f10e23e4cd8e3a0e0b0a	68428c2ec42b537614975ce41398a71e60e6ecf8	Report option-score drift against E0 in the B3 scorer
+bb6e247830fa65ee48afe0e153b590b653dd942d	7acd794ab91f12dfcf8fa76c5a1ddcd0b62d5073	Add the B3 plot script (SVG reliability, risk-coverage, score drift)
+44378c8e67dd980d17ab2c1429f757ac6296b436	54fae8f3e1e7815a9ed6ad3ad6ca33935b3ba353	B3 cal_fit refits and vLLM score collections
+78d4087f3d4b07a163063c4346ecb734318455be	9048013d31bc11ef6a4832276a85d1e04b1b0858	Fix B3 plot legend and reliability key placement
+fcd8a6563ce52317c4160d49a749c959f85963a1	4455dc9d1baf09d1e1ba1817cb1a239bda41c991	Gate B3: val_eval scores, plots and evidence summary; propose ADR-0004
+6e91c9c0a873daa29a8e2712f8d0f41eb95bb79a	d9e9ababac63b32698843f0b649500087d7dcf72	Test the B3 fitting and Clopper-Pearson math on synthetic data
+a5376f9f083895d75486cb298fdc20bac6552a78	f357a6b9f699a61766615a9937cd4b0e353f27e2	Satisfy mypy in the B3 fit tests
+8034351524ee0f847976a606c92848f7388ba4a1	6559b55c21d4e3a6ed1a0e875dd5a0ded9ff43d9	Accept ADR-0004 and close Gate B3
+5fb015351d2ab6a3f1422d7cb7c9d8a239c70e4a	ac2187d14d2805094d7033d238016139d77d36d4	B4: spec, and a lossless repack of the B2 GPTQ weights for TensorRT-Edge-LLM
+4ffab04d706c479a2843fda00fab287a5ee5adf3	64ca936d9d49ea63320ab5ec2c39ffa036af1dd9	B4: repack record, option-code output vocabulary and logprob patch
+70aedd5f9d921f66ecbf68bc6938add0dc958d55	e428b15d1e5874c5a12301ea168ef384780ca671	B4: fold Gemma 4 per_layer_config into global_head_dim for the exporter
+67346166e2bf0bbc7b6c715eced4c2b59e367328	7639125e501bfd5016d2019e3388d26f58013caa	B4: freeze each decision's exact processor inputs for the Jetson runner
+d92a11e0c1a267d0bb72ec7efe56803264a9def5	00e4b074d3e3e2d241131035a01459d0d540c2f7	B4: export wrapper with a build record; regenerated repack record
+90784abc894650420818176a9df98bca3f5d4dee	e2e080986f8995ad68eadd65cf367973eb9977f1	B4: Jetson scoring runner over llm_inference with code-map checks
+b0ed5f30412e3f5668daa91d296c133d34a67bbd	014dcffe942669aabb35721365413d75eae7bc1e	B4: record of the frozen Jetson inputs (500 cal_fit, 800 val_eval)
+f51018b62d3ac2d2c62e026dbafed8a7ea50bf72	2563cc91f8ba6662985f1bc54afef28f6234cd0b	B4: ONNX export record; Jetson timing runner and parity comparison
+4d1cc4d561bf704fff9ae017d75a30b43d561914	34a039f272de244d2b42d2954a6ac1613dc656b1	B4: recorded engine build on the Jetson
+62b6b425023f804e0ec5d14e2840463ea3df65fb	b85d3fece92fc4f5e85b8c5559105c479c0d2229	B4: pass the runtime plugin path explicitly; log input, engine and platform decisions
+e5866c9f8015af1ca22e734f608597d4e15db2db	92e5e5ff838503d60fab87ccbc74dd0ea213e3e5	B4: Jetson row in the B3 scoring tools; provenance for the Jetson collection
+fe36f6b7bf33c44e9806cb44b3f125b9276115d9	471ea648095f0c52dd934ba50e0c78b75647cda4	B4: fix the runtime's BPE merge-priority bug; on-board tokenization check
+1eb0b3f3a28a9bc26a52f9060ef98f461495812c	e59989ad685a257a84fbce3a95c7c4c8502592b6	B4: token check ignores the runtime logger's stdout lines
+d19ec99e0dd932cf4ee8521198e4931ebd968664	b271b5c77b18c3df6748982aacd6f6dc6d6f80dd	B4: runtime uses the pad row for PLE at image placeholders; engine build record, token check
+ed57139981e57f9834f41e1204c226962411a4f2	5e3aafd114384449900805198061b4233469e9b1	B4: runtime check passes on 20 cal_fit decisions; ADR-0003 (TensorRT-Edge-LLM 0.10.0)
+37b0d572936d144060cc4b68836601d7684ddb11	78c33b9017f6b8c721e382e74e5cfe82984c7755	B4: copy-free image path (runtime patch 0004), nsys copy trace and CPU time in the bench
+e69b333b0d1c623206166b26e18f566063bfe6c1	d7733c33835390dafc09dbc5989887465960d393	B4: soak analysis with thresholds fixed before the run; GPU cap and OC counters in the bench
+69c047e3b574db9903f41a3a69c789bef0294d84	35c1a3a64f4339c5c875a7fcc0bfc7c24af3615f	B4: bench cycles a 100-decision pool and records the pinned image bytes
+957d5064116d61531d541328c0169c6a70ad5a22	ad97423958d23fc0d6b224ca74665a4b94b7c6d8	B4: compare_jetson reports parity against another Jetson collection (B=4 vs B=1)
+21fb23a7eb79a21cc9aa384c41d3b2665750d815	d3e72c51b1317f36fdd8f0716d1cadcd4b97f8b2	B4: Jetson INT4 scores on cal_fit and val_eval, B=4 parity, cal_fit refit and B3-table row
+b8de460d685ed5064701c984a3b5c7cd28a9dede	51642606e763ce3b593a873dc2e056eb3a3eec41	B4 spec: over-current throttle events seen in a 40W latency run (before the soak)
+ed86710f5e29b8dc339fbf36445c66eb93dfd3e1	69237e6ed489c18351e2a2ad793e7f8aca25303e	B4: memory summary of the latency runs against the 4.5 GB footprint target
+70585044d2be17a367b31140686577525fbda0dd	078f0a9aa29f4e4575d8306c5b9e0e0a8fd5b610	plot_b3: --add-row draws the Jetson row beside the B3 rows into another folder
+7e0d2c5b9b62c365352ffeace244cbd9b8cf43e5	648a51fbda1e3a9a4f8f5a3a82c5421ab2c11636	plot_b3: short display name for the added Jetson row
+18388e48935db9ade2391d1eb5b570532c8d1050	9131f89bd81f2776a96aeaeb541bacbf3c844eb1	B4: sample GPU clock, load and OC counters in the bench; soak clock check reads them
+02d98b2b0d7ba0d49bbab3573f11a08ba8f942e0	96c21766c725de2d3411708061050817d15a4ec0	B4: Rule-1 latency at B=1 and B=4 on both image paths, nsys copy traces, plots with the Jetson row
+0523e09b5b6fa56ae385d96e0cfe7beacf83ece3	67e7feb864bcd7a76a791d83e0a290c89e20e580	B4: fix the soak analysis clock verdict on arrays (found by a dry run)
+0a22e7309ed0af978b366bf3a24795b4d2c97d89	a87b97d01338ab1e39ad559f8a6d32445aa8afa2	Gate B4: memory summary, 30-minute soak and its verdict, evidence README, Jetson row in the B3 tables
+35121e0bb0e0bdf87daf01826484ce4596be917b	b5a38c41e435b0891d0316dba3095fea25b49e06	B4: paced (duty-cycled) soak mode and fan state in the bench; ADR-0003 accepted; owner decisions logged
+567eb4021a6eb9d11020d63abd713d8d03ca7079	307396aeb93c27fd93d6cb90e7c5234582c5c648	B4: soak analysis reports where below-cap busy samples fall (diagnostic; verdict unchanged)
+5e5556d877ae71cbef113ce5e1592a086ef7ff70	846c809507c32ce20dc9da4fe6a15e3d3b6f28fb	B4: duty-cycled soak at 1 decision/s and its verdict; evidence README, ADR-0003 and spec updated
+d2de5d07a3118ab5e965eb2402ecd76b1187a056	b8ce902b454b70935b8b7aca4db25d85efb21d79	B5: cross-platform summary generator (basal-opt report) from committed B0-B4 evidence; spec
+b16c1b5db61abc7842f2f2cc95c55aa8cd54fef6	c0d37f4a1c4883f5975c25b49ae2de16a59d236a	B5: summary test bans speed ratios only (quality intervals against E0 stay)
+92aef9370e20e4bd4d1a703f45cdbd03c147d651	91751ec1090a1e81a0bfa9eb2baf2b6d20ca8b82	B5: generated cross-platform summary (summary.json, report.md, plots)
+a41fc14e171d2638ac4fb286504ff46628e6c625	f4c7b7a4fb15c059dbc937335781f38094dd7efe	B5: compare_b2 reads a re-run's archive from another folder (--candidate-archives, --gate); fresh-clone finding
+24fe4f816f8f1f63011710e191b2ddf90e1f4405	c4da93d985ee05582cef5db1dec302c2893e7d7c	B5: test that every README reproduce command names an existing script and accepted options
+d5cf7d9b826c733e4f68ef5406a67621a7c68241	9462fdacb085b5341d368e45373addd7d15669b7	B5: CPU regeneration script and regeneration comparator; spot re-run findings logged
+0e4c095964aeb85c53e467b7d390233db22b11bc	c7036b9a3780e2d9f5a0ef8c5486b3422f6c73eb	B5: regeneration comparator treats the report's working-tree note as provenance
+91fa490d21e336b40cecbf9976684508bd742bf0	f44a1df4e4429aaa2cbc50e26aaeaff9bdeb2bcf	B5: reproducibility evidence (fresh-clone regeneration, RTX 3090 and Jetson spot re-runs) and README
+95bebd87f8f6df6acd4d2e29ef09d093236fb70b	c04597194081f53c1642f1975ff81b0948d143e7	B5: upstream notes for basal and TensorRT-Edge-LLM (drafts), minimal reproductions, number check
+0f3b769bb7ac2cb11c973ca7b20af37deecf5828	33acdee7775e3b15041d2d4d48ca1d14b28274c4	B5: licence inventory script (per environment, stdlib only, Python 3.10)
+d1d2e0876491da3155ecd7febe90ee4589ad97dc	0caa85fd0d7c98137ad22c83e66accb17aca193d	B5: third-party licence lists for all six environments, README section, policy question logged
+038e8997117e1169bb96de20aca2a9e96f5f7864	7459fb3cf13e5d3c70f6a0c4ca5d088bc54f7396	B5: basal notes cover the Triton prep kernel and W4A16; README status; sweep findings logged
+f7830352d644abfc529439d0f40a80ccc900a6e3	7a738650dd868b1aa4df5941e808845c06b63fde	B5: exit criteria ticked in the implementation plan; neutral wording in the sweep log
+036c4e96abdfe8be62dd0901b78c289c2f251266	1b53b011ea72549931c0601ab61d592e69a55141	B5 spec: neutral wording for where the privacy term list is kept
+b3f5c65707a32b2c934d11e532e10d905b7be7dc	b34fa7f67b0c6668479477412c9c788aa30bf4a9	B5 README: reproduce-command count after the licence commands (91)
+b42fa6341f66441ef647dad4e0f0e73bd414ac66	ba2231c68c1b8b481e1bce8a17bb666dc60b6fbf	Owner decisions after B5: commands recorded with ~ for the home folder; licence rule covers what the repository distributes
