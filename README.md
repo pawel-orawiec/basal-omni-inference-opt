@@ -5,6 +5,17 @@ Quantization, fused GPU preprocessing, and probability-calibration study for sin
 **Status:** Gate B2 is closed on the RTX 3090. B2a is met by E0v+compile+ple-offload: BF16 eager with memory-efficient vision attention, a `torch.compile`d vision stage and the per-layer embedding table in host memory. On medians of 3 fresh-process runs it is 2.00× / 2.04× / 2.03× E0 throughput (2.01× / 2.04× / 2.03× p50 latency) at C = 1 / 8 / 32, with 37.8% less peak memory and parity passed on all 800 `val_eval` decisions. Speed is judged without the B0 harness's TCP stall, by owner decision. W4A16 GPTQ on vLLM (E2) keeps quality and offers up to 52% less memory, but stays just below 2.0×. B2b's fused Triton image prep is exact and 3.10× faster at B = 8; its DRAM-traffic criterion is recorded as missed. B3 (recalibration) is drafted and awaits approval. See [B2](artifacts/b2/README.md), [B1 profiling](artifacts/b1/README.md), [B0 v2](artifacts/b0/v2/README.md) and the [B2 optimization plan](docs/adr/0002-server-optimization-plan.md).
 See [`docs/roadmap.md`](docs/roadmap.md) for gates and acceptance criteria, and [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for the full execution plan and engineering design space.
 
+## Default server (RTX 3090)
+
+The default configuration is [ADR-0005](docs/adr/0005-default-server-configuration.md): BF16 eager with memory-efficient vision attention, a compiled vision stage and the per-layer embeddings in host memory. It is 2.0× faster than the stock eager server with 37.8% less peak GPU memory and unchanged answers.
+
+```bash
+uv sync --locked --python 3.12 --extra server
+uv run python -m basal_opt.serve --model /path/to/verified/snapshot --port 8000
+```
+
+The first request compiles the vision stage (about 24 s). Every `basal.server` flag is available, except values that conflict with the default configuration.
+
 ## B0 pilot
 
 Generate the independent difficulty pilot with Python 3.12. Use the local checkpoint snapshot from [ADR 0001](docs/adr/0001-target-model-and-upstream-pin.md) after verifying its `SHA256SUMS`.
