@@ -14,11 +14,13 @@ from basal_opt.runners.base import DecisionSample
 calibrate = pytest.importorskip("basal.calibrate")
 
 
-def synthetic(count: int, temperature: float, seed: int = 0) -> tuple[list[DecisionSample], list]:
+def synthetic(
+    count: int, temperature: float, seed: int = 0
+) -> tuple[list[DecisionSample], list[tuple[float, ...]]]:
     """Yes/no decisions whose labels follow softmax(logits / temperature)."""
     rng = np.random.default_rng(seed)
     samples: list[DecisionSample] = []
-    scores = []
+    scores: list[tuple[float, ...]] = []
     for i in range(count):
         logits = rng.normal(0.0, 3.0, size=2)
         shifted = np.exp(logits / temperature - np.max(logits / temperature))
