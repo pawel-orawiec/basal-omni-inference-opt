@@ -21,7 +21,7 @@ The eager server runs one request at a time: C = 32 gives 5.52 decisions/s again
 
 ## Decision 1 — Run the vision attention on the memory-efficient BF16 kernel
 
-The pinned eager backend disables the flash, memory-efficient and cuDNN SDPA kernels for every Gemma 4 model to work around an upstream PyTorch issue with expanded KV heads. The vision tower has 12 query and 12 KV heads, so it never produces that layout. It still falls back to the math kernel. That kernel upcasts BF16 to FP32 and writes a 12 × 2520 × 2520 FP32 score matrix in each of 16 layers. This chain (FP32 `sgemm`, mask add, `where`, `isneginf`, softmax, casts) is about 70% of vision kernel time. It moves about 73 GB of DRAM traffic per image.
+The pinned eager backend disables the flash, memory-efficient and cuDNN SDPA kernels for every Gemma 4 model to work around an upstream PyTorch issue with expanded KV heads. The vision tower has 12 query and 12 KV heads, so it never produces that layout. It still falls back to the math kernel. That kernel upcasts BF16 to FP32 and writes a 12 × 2520 × 2520 FP32 score matrix in each of 16 layers. This chain (FP32 `sgemm`, mask add, `where`, `isneginf`, softmax, casts) is about 70% of vision kernel time. It moves about 57 GB of the vision stage's 73 GB of DRAM traffic per image.
 
 B2 re-enables the memory-efficient kernel in BF16 for the vision tower only. The decoder keeps the upstream workaround. The [B1 probe](../../artifacts/b1/vision_sdpa_probe.json) measured this at B = 1 on 64 `cal_fit` inputs:
 

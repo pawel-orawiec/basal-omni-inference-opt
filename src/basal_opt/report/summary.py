@@ -21,8 +21,12 @@ TIMING_METHODS = {
     "http_harness_listener": "HTTP end to end, B0 harness listener, server-side synchronized",
     "direct_runtime_call": "one synchronized runtime call per request (no HTTP)",
 }
+VLLM_MEMORY = "vLLM memory from the C = 32 run with a 2 GiB KV pool (B2 definition)"
 MEMORY_DEFINITIONS = {
-    "gpu_peak_allocation": "peak PyTorch GPU allocation during the timed run",
+    "gpu_peak_allocation": (
+        "peak PyTorch GPU allocation; eager rows during the timed run, vLLM rows in the B2 "
+        "memory run (C = 32, 2 GiB KV pool; vLLM otherwise reserves 90% of the GPU)"
+    ),
     "unified_footprint": (
         "unified-memory model footprint: idle MemAvailable minus the run's minimum, "
         "benchmark images excluded"
@@ -101,7 +105,7 @@ CONFIGS: tuple[Config, ...] = (
         memory={None: (_b2("e1_timing_cold_c32_memory.json"),)},
         memory_definition="gpu_peak_allocation",
         quality="artifacts/b3/e1_val_eval.json",
-        notes=("vLLM memory from the C = 32 run with a 2 GiB KV pool (B2 definition)",),
+        notes=(VLLM_MEMORY,),
     ),
     Config(
         id="e2",
@@ -116,6 +120,7 @@ CONFIGS: tuple[Config, ...] = (
         memory={None: (_b2("e2_timing_cold_c32_memory.json"),)},
         memory_definition="gpu_peak_allocation",
         quality="artifacts/b3/e2_val_eval.json",
+        notes=(VLLM_MEMORY,),
     ),
     Config(
         id="e2-ple-offload",
@@ -131,7 +136,10 @@ CONFIGS: tuple[Config, ...] = (
         memory_definition="gpu_peak_allocation",
         quality=None,
         stock_only_quality=_b2("e2-ple-offload_eval.json"),
-        notes=("no B3 scoring: stock quality from its B2 evaluation; refit not measured",),
+        notes=(
+            VLLM_MEMORY,
+            "no B3 scoring: stock quality from its B2 evaluation; refit not measured",
+        ),
     ),
     Config(
         id="e2-ple-int8",
@@ -151,7 +159,7 @@ CONFIGS: tuple[Config, ...] = (
         },
         memory_definition="gpu_peak_allocation",
         quality="artifacts/b3/e2-ple-int8_val_eval.json",
-        notes=("no TCP_NODELAY run exists: timed with the harness listener",),
+        notes=(VLLM_MEMORY, "no TCP_NODELAY run exists: timed with the harness listener"),
     ),
     Config(
         id="jetson",

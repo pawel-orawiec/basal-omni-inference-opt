@@ -11,7 +11,7 @@ Scope: basal 2.8.1 at commit `50ce7997520b336e214d6f916aa3e0e4ed83cdc7` with `Re
 **What it costs.**
 
 - The vision encoder is 68.840% of eager GPU activity at C = 1 ([B1 traces](../artifacts/b1/README.md)).
-- The math-attention chain (FP32 `sgemm`, mask add, `where`, `isneginf`, softmax, casts) takes about 70% of vision kernel time and moves about 73 GB of DRAM traffic per image ([B1 kernel counters](../artifacts/b1/README.md)).
+- The math-attention chain (FP32 `sgemm`, mask add, `where`, `isneginf`, softmax, casts) takes about 70% of vision kernel time and moves about 57 GB of the vision stage's 73 GB of DRAM traffic per image ([B1 kernel counters](../artifacts/b1/README.md)).
 
 **Suggested change.** Keep the restriction for the decoder and let the vision tower use the memory-efficient kernel in BF16. This repository does it without editing the package: `src/basal_opt/runners/vision_attention.py` wraps only `vision_tower.forward` in `sdpa_kernel([SDPBackend.EFFICIENT_ATTENTION])`. It refuses to run if the tower ever expands KV heads, is not on SDPA, or is not BF16.
 

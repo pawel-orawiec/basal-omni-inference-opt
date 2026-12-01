@@ -41,7 +41,7 @@ Each launch is placed on a roofline against the nominal RTX 3090 peaks: 936 GB/s
 | Decoder prefill | 49.93 | 30.35% | 1,888 | 37 | 16.31 | 0.55 / 0.35 | 47.0% / 21.2% / 31.9% |
 | Image projection, readout, other | 0.09 | 0.06% | 2 | 0 | 0.01 | — | — |
 
-In the vision encoder, the FP32 softmax, mask add, both FP32 `sgemm` products, `where`, `isneginf` and most BF16 casts take about 70% of kernel time. These kernels belong to the math attention fallback. Together they move about 73 GB of DRAM traffic per image, which alone needs about 78 ms at the nominal 936 GB/s peak. In the decoder, the large BF16 GEMMs run at the tensor ceiling (utilization 0.95–1.01) and take about half of decoder kernel time. Decoder attention through `sgemm` takes about 2–3%, and many small elementwise and copy kernels take most of the rest. [Per-stage and per-kernel counters](eager-request-c1-ncu.json)
+In the vision encoder, the FP32 softmax, mask add, both FP32 `sgemm` products, `where`, `isneginf` and most BF16 casts take about 70% of kernel time. These kernels belong to the math attention fallback. Together they move about 57 GB of the stage's 73 GB of DRAM traffic per image, which alone needs about 61 ms at the nominal 936 GB/s peak. In the decoder, the large BF16 GEMMs run at the tensor ceiling (utilization 0.95–1.01) and take about half of decoder kernel time. Decoder attention through `sgemm` takes about 2–3%, and many small elementwise and copy kernels take most of the rest. [Per-stage and per-kernel counters](eager-request-c1-ncu.json)
 
 ## vLLM BF16 traces
 
