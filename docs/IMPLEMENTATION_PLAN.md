@@ -330,9 +330,9 @@ Consolidate all silicon-verified artifacts into a clean, reproducible engineerin
    - Verify no private/non-public references exist anywhere in the repo.
 
 #### Exit Criteria (Gate B5)
-- [ ] `artifacts/summary/report.md` and `summary.json` generated purely from Gate `B0`–`B4` artifacts.
-- [ ] `docs/upstream-pr-notes.md` written and verified against actual measured numbers (zero unverified claims).
-- [ ] All code quality gates (`ruff`, `mypy`, `pytest`) pass cleanly.
+- [x] `artifacts/summary/report.md` and `summary.json` generated purely from Gate `B0`–`B4` artifacts.
+- [x] `docs/upstream-pr-notes.md` written and verified against actual measured numbers (zero unverified claims).
+- [x] All code quality gates (`ruff`, `mypy`, `pytest`) pass cleanly.
 
 ---
 
