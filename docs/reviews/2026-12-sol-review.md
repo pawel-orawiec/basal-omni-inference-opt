@@ -72,7 +72,7 @@ The committed B5 regeneration verdict was re-checked under the stricter comparat
 | A5-03 | high | low | confirmed | BF16 position IDs and token counts were not compared; the kernel computes them with the same code for both dtypes. | Fixed in the script and the GPU test; B2 README reworded |
 | A5-04 | high | medium | confirmed | The benchmark read image files without checking their bytes; the GPU test passed on an empty split. | Fixed: `guards.verified_bytes`; the test requires 800 rows |
 
-The GPU test change (`tests/test_triton_prep_parity.py`) has not been run: the review ran no GPU work.
+The tightened GPU test (`tests/test_triton_prep_parity.py`) passed on the RTX 3090 after the owner approved the run: all 800 `val_eval` images, both outputs, with position IDs and token counts checked for both calls.
 
 ## Area 6: claims
 
