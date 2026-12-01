@@ -65,6 +65,20 @@ The same 4-bit weights run on TensorRT-Edge-LLM 0.10.0 with three small runtime 
 
 Server and Jetson timings use different methods (HTTP end to end against one direct runtime call) and are not compared by ratio.
 
+## 6. Fused Triton image prep for Gemma 4
+
+`src/basal_opt/kernels/gemma4_image_prep.py` replaces the processor's CPU resize, rescale, patch layout and padding with two Triton kernels. It ports PyTorch's `uint8` antialiased bicubic resize with the same int16 fixed-point weights, so it is exact rather than close. On all 800 `val_eval` images the output equals the processor's bit for bit, as float32 and as BF16 (maximum absolute error 0.0), and the served option logits are bit-identical ([B2 evidence](../artifacts/b2/README.md), [parity](../artifacts/b2/image_prep.json)).
+
+- Batch prep including CPU decode and upload: p50 62.76 → 20.23 ms at B = 8 (3.10×) and 289.05 → 106.37 ms at B = 32 (2.72×) ([B2 evidence](../artifacts/b2/README.md)).
+- End to end over HTTP the gain is small, 2.7–3.6% lower p50, because prep was a small share of a request ([B2 evidence](../artifacts/b2/README.md)). CPU decode is now most of the fused time.
+- The upload shrinks 3.73× (one `uint8` copy instead of a BF16 tensor). Total VRAM traffic rises from 31.29 to 63.96 MB, because the processor's path launches no GPU kernels at all ([B2 evidence](../artifacts/b2/README.md), [counters](../artifacts/b2/image_prep_ncu.json)).
+
+Suggestion: worth offering as an optional fast path for batched or CPU-bound serving, not as a latency fix for single requests.
+
+## 7. W4A16 on vLLM (Marlin)
+
+GPTQ, symmetric, group 128, on every decoder linear layer, with vision, audio, the per-layer embedding path and `lm_head` in BF16. It was fitted on 256 `cal_fit` samples, and the recipe was chosen on the other 244 ([B2 evidence](../artifacts/b2/README.md)). On `val_eval`, Top-1 is 75.875% against 76.125% for BF16 (CI −1.625 to +1.0 pp), with mean KL 6.37e-3 to the BF16 logits ([B2 evidence](../artifacts/b2/README.md)). The 4-bit weights save 5.76 GB, but vLLM's KV pool, graph pools and buffers add about 2.7 GB over eager. The BF16 per-layer embedding table (5.64 GB) is then the largest block, and moving it to host memory brings the cut to 52.1% ([B2 evidence](../artifacts/b2/README.md)).
+
 ## Measurement caveat for anyone re-timing basal over HTTP
 
 This repository's in-process harness first bound its listener with `socket.socket()` (protocol number 0). asyncio sets `TCP_NODELAY` only on `IPPROTO_TCP` sockets, so the response body waited for the client's delayed ACK. That added about 40 ms to every C = 1 request. It is a harness issue, not a basal one: request handling outside the model took under 3 ms ([B2 evidence](../artifacts/b2/README.md)). The speed numbers above use a `TCP_NODELAY` listener.
