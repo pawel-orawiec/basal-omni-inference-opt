@@ -3,7 +3,9 @@
 Reads a Jetson collection record written by `run_jetson.py`. The scores may cover only a
 prefix of the frozen split (the runtime check uses the first 20 `cal_fit` decisions). Reports
 Rule-2 parity (raw and centered option-logit error, KL, top-1 flips) of the Jetson row against
-E0 and E2, and of E2 against E0 on the same decisions, plus top-1 accuracy of each.
+E0 and E2, and of E2 against E0 on the same decisions, plus top-1 accuracy of each. With
+`--baseline` (another Jetson collection of the same split, e.g. B = 1 for a B = 4 run), it also
+reports parity of the collection against that baseline.
 
 This is a CPU-side computation on the workstation. Its artifact records `platform` as where it
 ran (`rtx3090_server`) and the score archive's own platform as `scores_platform`.
@@ -59,6 +61,7 @@ def top1(rows: list[Decision]) -> float:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--collection", required=True, type=Path, help="run_jetson.py record")
+    parser.add_argument("--baseline", type=Path, help="Jetson collection to compare against")
     parser.add_argument("--data", type=Path, default=Path("benchmarks/data"))
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
@@ -86,6 +89,11 @@ def main() -> None:
         "e0": decisions(samples, groups(e0, ids)),
         "e2": decisions(samples, groups(e2, ids)),
     }
+    base_record = json.loads(args.baseline.read_text()) if args.baseline else None
+    if base_record is not None:
+        if base_record["split"] != split:
+            raise ValueError("baseline collection is for another split")
+        rows["baseline"] = decisions(samples, groups(load(base_record["option_logprobs"]), ids))
     agreement = {
         f"{a}_vs_{b}": int(
             sum(
@@ -94,6 +102,7 @@ def main() -> None:
             )
         )
         for a, b in (("jetson", "e0"), ("jetson", "e2"), ("e2", "e0"))
+        + ((("jetson", "baseline"),) if base_record is not None else ())
     }
     result = {
         "schema_version": "1.0",
@@ -125,6 +134,14 @@ def main() -> None:
             "e2_vs_e0": parity(rows["e0"], rows["e2"]),
         },
     }
+    if base_record is not None and args.baseline is not None:
+        result["sources"]["baseline"] = {
+            "collection": str(args.baseline),
+            "git_commit": base_record["git_commit"],
+            "batch_size": base_record["batch_size"],
+            **base_record["option_logprobs"],
+        }
+        result["parity"]["jetson_vs_baseline"] = parity(rows["baseline"], rows["jetson"])
     save_json(args.output, result)
     print(
         json.dumps({k: result[k] for k in ("top1_accuracy", "top1_agreement", "parity")}, indent=1)
