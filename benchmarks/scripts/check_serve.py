@@ -91,6 +91,11 @@ def main() -> None:
                 body, keys = request_for(row, paths.production)
                 begin = time.perf_counter()
                 response = client.post("/v1/basal", json=body)
+                while response.status_code == 503 and time.monotonic() < deadline:
+                    # basal answers 503 from its start-up placeholder until uvicorn takes the port
+                    time.sleep(0.5)
+                    begin = time.perf_counter()
+                    response = client.post("/v1/basal", json=body)
                 latency_ms.append((time.perf_counter() - begin) * 1e3)
                 response.raise_for_status()
                 answer: dict[str, Any] = response.json()["answers"]["decision"]
