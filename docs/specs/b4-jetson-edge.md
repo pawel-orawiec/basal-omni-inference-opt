@@ -1,0 +1,53 @@
+# B4 — Physical Jetson edge deployment, option scores, calibration and soak
+
+Gate B4 of the [roadmap](../roadmap.md), executing [IMPLEMENTATION_PLAN Gate B4](../IMPLEMENTATION_PLAN.md#gate-b4--physical-edge-deployment--soak-test-on-jetson-orin-nx-16-gb-jetson_edge_verified). The runtime choice and any blockers are recorded in [ADR-0003](../adr/0003-jetson-edge-runtime.md).
+
+## Platform
+
+- Seeed reComputer Industrial J4012: Jetson Orin NX 16 GB, SM 8.7, JetPack 6.2 (L4T 36.4.3), CUDA 12.6, TensorRT 10.3, cuDNN 9.3.
+- Power mode `40W` (`nvpmodel` id 4), checked and recorded before every run. `MAXN_SUPER` is never used. No change to `nvpmodel`, `jetson_clocks` or fan settings.
+- Everything runs in user space under `~/basal-b4` on the board: `uv`, a Python 3.10 environment, and cmake and ninja from PyPI. No `sudo` and no `apt`.
+- The workstation exports and repacks in a separate environment, `/data/basal-omni-inference-opt/venv-edgellm`. The frozen B0–B3 environments are not touched.
+
+## Runtime
+
+TensorRT-Edge-LLM **0.10.0** (git `71dd1bae032e70771265917ec74d3ff4cad07a10`, Apache-2.0). This is the last release that lists Jetson Orin on JetPack 6.2 / CUDA 12.6, at the "compatible" level. Flow:
+
+1. On x86: export the checkpoint to ONNX (`llm/`, `visual/`) with `tensorrt-edgellm-export`.
+2. On the board: build TensorRT engines with `llm_build` and `visual_build`.
+3. On the board: run one prefill per decision and read the option scores.
+
+## 4-bit weights
+
+The Jetson engine uses the **B2 W4A16 GPTQ weights** (int4, symmetric, group 128, fitted on `cal_fit` only; `artifacts/b2/w4a16_build_gptq.json`). They are repacked losslessly from the compressed-tensors layout into the AutoGPTQ layout that the runtime loads (`benchmarks/scripts/repack_w4a16_gptq.py`, `src/basal_opt/quant/gptq_layout.py`). The repack checks:
+
+- every layer's 4-bit codes against compressed-tensors' own unpacking and the runtime's own GPTQ unpacking;
+- every scale for an exact BF16 → FP16 round trip;
+- that the runtime reads the result as `int4_gptq` with zero point 8 and excludes no quantized layer.
+
+The vision tower, the per-layer input gates and projections, the embedding tables and `lm_head` stay unquantized, as in B2.
+
+## Option scores
+
+One prefill per decision, no decode. The readout must give a score for every option token from the same pass. The softmax over option scores is invariant to a per-sample constant, so option log-probabilities and option logits give the same calibrated probabilities (as in B3).
+
+## Measurement rules
+
+- Rule 1 latency: ≥ 20 warmup and ≥ 200 timed decisions at B = 1 and B = 4, with synchronized timing; report p50, p95, p99 and decisions/s.
+- Memory: peak unified memory from `tegrastats` and `/proc/meminfo`, with the idle baseline recorded. The target is a model footprint of ≤ 4.5 GB.
+- Soak (owner-approved thresholds): 30 minutes at the highest sustained rate, with `tegrastats --interval 1000`:
+  - GPU clock never below the 40W cap while busy, and no throttle event;
+  - memory slope ≤ 1 MB/min (fitted over minutes 2–30) and ≤ 30 MB growth in total;
+  - p99 of the last 5 minutes within 10% of the first 5 minutes.
+- Calibration: score all 500 `cal_fit` and 800 `val_eval` decisions on the board. Fit `CALIBRATION.jetson_int4.json` on `cal_fit` only with the B3 tool, then add the Jetson row to the B3 tables under the stock and refitted calibration. Criterion: Top-1 drop < 1.5 pp against the BF16 server.
+- Every artifact produced on the board records `"platform": "jetson_edge_verified"` (guarded by `require_platform_architecture`), with L4T, CUDA, TensorRT, power mode, the engine files' SHA-256 and the reproduction command.
+
+## Decision log
+
+- 2026-12-01 decision: pin TensorRT-Edge-LLM 0.10.0 on JetPack 6.2, with no reflash (owner-approved brief). Release 0.10.1 and later require JetPack 7.2 / CUDA 13.
+- 2026-12-01 finding: 0.10.0 ships prebuilt CuTe DSL kernels for sm_87 only for CUDA 13. Generated them on the board for CUDA 12 with the release's own `kernelSrcs/build_cutedsl.py --gpu_arch sm_87 --arch aarch64 --kernels fmha,int4_fp16_gemm` (the cutlass-dsl backend reports CUDA 12.9 and relies on the 12.6 driver's minor-version compatibility). FMHA-v2 is the context and ViT attention on sm_87; `int4_fp16_gemm` is the W4A16 GEMM.
+- 2026-12-01 finding: `cuda-python==12.6.2.post1` conflicts with cutlass-dsl (needs ≥ 12.8); used `cuda-python>=12.8,<13` (12.9.10) in the board environment.
+- 2026-12-01 finding: the runtime's activations are FP16, not BF16 (`_require_fp16_input`); Gemma 4 MLP intermediates are clamped to ±2048 before the FP16 down projection. Expect small numerical differences from the BF16 server beyond the 4-bit weights.
+- 2026-12-01 finding: the runtime loads the whole per-layer embedding table (262144 × 10752) to the GPU in FP16/BF16 (`Gemma4EmbeddingPreprocessor`), i.e. 5.6 GB of unified memory. `--fp8-embedding` covers only the main embedding table. Without a patch, the 4.5 GB footprint target will be missed.
+- 2026-12-01 finding: the runtime reads INT4 GPTQ only with `quant_method: gptq` (AutoGPTQ layout). The B2 compressed-tensors `pack-quantized` checkpoint has no `quant_algo` and would load as unquantized.
+- 2026-12-01 deviation: the brief says the Jetson 4-bit model is built "with the runtime's own quantizer". Instead the B2 GPTQ weights (fitted on `cal_fit` only) are repacked losslessly into the runtime's GPTQ layout. Why: the same weights as B3's E2 row make the Jetson row a like-for-like check of engine and GPU differences, not of a second quantizer. The brief's autonomy section lets the agent choose the 4-bit recipe on calibration data only. Fallback if the GPTQ path fails: the runtime's `int4_awq` quantizer with a `cal_fit`-only calibration set.
