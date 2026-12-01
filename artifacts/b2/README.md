@@ -248,18 +248,28 @@ Removing the stall takes the same ~40 ms off every C = 1 request, so the C = 1 r
 
 ## B2 status across all rows
 
-Speed is E0 throughput ratio at C = 1 / 8 / 32 on the recorded harness listener. Fresh-process repeats and TCP_NODELAY figures are shown beside it, and the recorded run decides the gate unless the owner rules otherwise. Memory is peak PyTorch allocation against E0's 16,680,584,704 bytes. Every row passed the B2 parity rule or has full Rule 3 metrics.
+**Verdict: B2a is met by E0v+compile+ple-offload.** That row is BF16 with the per-layer embedding table in host memory. Under the owner's decisions of 2026-12-01, speed is judged on the TCP_NODELAY listener, using the median of 3 fresh-process timing runs, and memory is judged the same way. The B2b DRAM-traffic criterion stays missed by owner decision. Harness-listener numbers are kept beside the verdict.
 
-| Row | Weights | Speed, recorded | Speed, repeats | Speed, TCP_NODELAY | Memory cut | B2a points met |
-| --- | --- | ---: | ---: | ---: | ---: | --- |
-| E0v | BF16 | 1.51× / 1.73× / 1.72× | — | 1.70× / 1.73× / 1.72× | 4.1% | none |
-| E0v+compile | BF16 | 1.72× / 2.09× / 2.06× | 1.71× / 2.07–2.09× / 2.05–2.06× | 2.04× / 2.07× / 2.06× | 4.0% | C = 8, 32 |
-| E0v+compile+ple-offload | BF16, PLE on host | 1.68× / 2.02× / 1.94× | 1.70× / 2.06–2.07× / 2.04× | 2.01× / 2.04× / 2.03× | 37.8% | C = 8, memory |
-| E2 | W4A16 | 1.70× / 2.03× / 2.04× | — | 1.96× / 2.04× / 2.01× | 18.3% | C = 8, 32 |
-| E2-ple-offload | W4A16, PLE on host | 1.68× / 2.02× / 2.00× | — | 1.97× / 1.99× / 1.99× | 52.1% | C = 8, C = 32 by p50, memory |
-| E2-ple-int8 | W4A16, INT8 PLE | 1.70× / 2.05× / 2.03× | — | — | 34.95% | C = 8, 32 |
+| E0v+compile+ple-offload vs E0, median of 3 runs | C = 1 | C = 8 | C = 32 |
+| --- | ---: | ---: | ---: |
+| Throughput ratio | 2.000× | 2.038× | 2.031× |
+| p50 latency ratio | 2.012× | 2.041× | 2.031× |
+| Peak allocation | 10,368,597,504 bytes in all three runs (−37.8%) | | |
 
-No row meets every point on the recorded listener: C = 1 stays at 1.68–1.72×, and the remaining ≈ 40 ms per request is the harness TCP stall. On the TCP_NODELAY listener, E0v+compile+ple-offload meets every point at every concurrency, and it stays BF16 with logits identical to E0v+compile. [Repeats](e0v_compile_repeat1_timing.json) · [2](e0v_compile_repeat2_timing.json) · [PLE repeats](e0v_compile_ple-offload_repeat1_timing.json) · [2](e0v_compile_ple-offload_repeat2_timing.json)
+At C = 1, latency meets the point with margin and throughput sits exactly at the line. One of the row's three runs ran at 89–95% of the others, while Chrome and a CPU-heavy service were active on the workstation. It is reported, and the median absorbs it. E0's own three runs stay within 0.6%.
+
+Speed in the table below is the E0 throughput ratio at C = 1 / 8 / 32. Memory is peak PyTorch allocation against E0's 16,680,584,704 bytes. Every row passed the B2 parity rule or has full Rule 3 metrics.
+
+| Row | Weights | Speed, harness listener | Speed, TCP_NODELAY | Memory cut | B2a |
+| --- | --- | ---: | ---: | ---: | --- |
+| E0v | BF16 | 1.51× / 1.73× / 1.72× | 1.70× / 1.73× / 1.72× | 4.1% | missed |
+| E0v+compile | BF16 | 1.72× / 2.09× / 2.06× | 2.04× / 2.07× / 2.06× | 4.0% | missed (memory) |
+| E0v+compile+ple-offload | BF16, PLE on host | 1.68× / 2.02× / 1.94× | median of 3: 2.00× / 2.04× / 2.03× | 37.8% | **met** |
+| E2 | W4A16 | 1.70× / 2.03× / 2.04× | 1.96× / 2.04× / 2.01× | 18.3% | missed (memory, C = 1) |
+| E2-ple-offload | W4A16, PLE on host | 1.68× / 2.02× / 2.00× | 1.97× / 1.99× / 1.99× | 52.1% | missed (speed) |
+| E2-ple-int8 | W4A16, INT8 PLE | 1.70× / 2.05× / 2.03× | — | 34.95% (median of 3) | missed (memory) |
+
+W4A16 rows have one TCP_NODELAY run each. E2-ple-offload is the option with the most memory saved, but it is just below the speed line. [E0 repeats](baseline_ipproto_tcp_repeat1_timing.json) · [2](baseline_ipproto_tcp_repeat2_timing.json) · [Row repeats](e0v_compile_ple-offload_ipproto_tcp_repeat1_timing.json) · [2](e0v_compile_ple-offload_ipproto_tcp_repeat2_timing.json) · [Harness repeats](e0v_compile_ple-offload_repeat1_timing.json) · [2](e0v_compile_ple-offload_repeat2_timing.json) · [INT8 memory repeats](e2-ple-int8_timing_cold_c32_memory_repeat1.json) · [2](e2-ple-int8_timing_cold_c32_memory_repeat2.json)
 
 ## Reproduce
 
@@ -350,6 +360,14 @@ S="--dataset v2 --model /path/to/verified/snapshot --phase timing --listener ipp
   --vision-compile default
 /path/to/server/python benchmarks/scripts/run_bf16.py $S --vision-attention efficient_bf16 \
   --vision-compile default --ple-offload on
+# Median-of-3 confirmation (repeats 1 and 2 beside the first run)
+for n in 1 2; do
+  /path/to/server/python benchmarks/scripts/run_bf16.py $S --repeat "$n"
+  /path/to/server/python benchmarks/scripts/run_bf16.py $S --vision-attention efficient_bf16 \
+    --vision-compile default --ple-offload on --repeat "$n"
+  /path/to/vllm/python benchmarks/scripts/run_vllm_w4a16.py $W4 --row e2-ple-int8 --ple int8 \
+    --cold 32 --kv-cache-bytes 2147483648 --repeat "$n"
+done
 for c in 1 8 32; do
   /path/to/vllm/python benchmarks/scripts/run_vllm_w4a16.py --model /path/to/verified/snapshot \
     --row e1 --cold "$c" --listener ipproto_tcp
