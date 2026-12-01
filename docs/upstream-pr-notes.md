@@ -1,0 +1,70 @@
+# Upstream notes for basal (draft)
+
+**Status: draft, not sent.** These notes are written for `rkinas/basal` maintainers and are kept here until the repository owner decides whether and how to share them. Nothing in them has been filed as an issue or pull request.
+
+Scope: basal 2.8.1 at commit `50ce7997520b336e214d6f916aa3e0e4ed83cdc7` with `Remek/basal-omni-1.0-mini` at revision `7aa563b413674ddf2418ff85395aff74a12128d3` ([ADR-0001](adr/0001-target-model-and-upstream-pin.md), [software record](../artifacts/b2/e0v_eval.json)), eager BF16 on one RTX 3090 (Ampere SM 8.6, torch 2.11.0+cu128) and, for the edge section, a Jetson Orin NX 16 GB in 40W mode. Every number below links to the committed evidence it comes from; `tests/test_upstream_notes.py` checks each one against those files.
+
+## 1. Gemma 4 vision tower: the memory-efficient SDPA kernel is safe and much faster
+
+**What upstream does.** In `basal/engine.py` (eager backend), any Gemma 4 model disables the flash, memory-efficient and cuDNN SDPA kernels for the whole process. The reason is `pytorch/pytorch#191937`: the memory-efficient kernel returns wrong attention for keys and values expanded from fewer KV heads. The decoder needs this. The vision tower does not: it has as many KV heads as query heads, so it never produces the expanded layout. It still falls back to the math kernel, which upcasts to FP32 and writes the full score matrix in each layer.
+
+**What it costs.**
+
+- The vision encoder is 68.840% of eager GPU activity at C = 1 ([B1 traces](../artifacts/b1/README.md)).
+- The math-attention chain (FP32 `sgemm`, mask add, `where`, `isneginf`, softmax, casts) takes about 70% of vision kernel time and moves about 73 GB of DRAM traffic per image ([B1 kernel counters](../artifacts/b1/README.md)).
+
+**Suggested change.** Keep the restriction for the decoder and let the vision tower use the memory-efficient kernel in BF16. This repository does it without editing the package: `src/basal_opt/runners/vision_attention.py` wraps only `vision_tower.forward` in `sdpa_kernel([SDPBackend.EFFICIENT_ATTENTION])`. It refuses to run if the tower ever expands KV heads, is not on SDPA, or is not BF16.
+
+**Measured effect** (B = 1, 64 `cal_fit` inputs for the [probe](../artifacts/b1/vision_sdpa_probe.json); all 800 `val_eval` decisions for [quality](../artifacts/b2/e0v_comparison.json)):
+
+- Vision stage p50 falls from 116.50 to 41.85 ms, and the direct request p50 from 179.23 to 104.42 ms ([ADR-0002](adr/0002-server-optimization-plan.md), [probe](../artifacts/b1/vision_sdpa_probe.json)).
+- Extra vision allocation falls from 729 MB to 62 MB ([ADR-0002](adr/0002-server-optimization-plan.md)).
+- Against the BF16 math-kernel logits: centered-logit RMSE 0.0402, mean KL 4.17e-4, Top-1 76.125% → 76.000% ([B2 evidence](../artifacts/b2/README.md)).
+- The layer probe shows both kernels land on the same BF16 rounding of a float64 reference; the drift is BF16 rounding amplified through the model, not a kernel error ([ADR-0002](adr/0002-server-optimization-plan.md)).
+
+vLLM already runs this kernel for the vision tower (`fmha_cutlassF_bf16`).
+
+## 2. `torch.compile` on the vision stage
+
+With the change above, compiling `get_image_features` (mode `default`) fuses the vision RMSNorm, clamp, residual and cast chain.
+
+- Vision stage p50 falls from 41.62 to 23.55 ms, with 302 kernel launches instead of 1,889 ([B2 evidence](../artifacts/b2/README.md), [probe](../artifacts/b2/vision_compile.json)).
+- Served on all 800 `val_eval` decisions against the BF16 math-kernel reference: centered RMSE 0.0447, mean KL 6.49e-4, p99 KL 8.88e-3, Top-1 unchanged ([B2 evidence](../artifacts/b2/README.md)).
+- A hand-written kernel for the remaining elementwise work would make the stage at most 1.03× faster, so none was written ([B2 evidence](../artifacts/b2/README.md)).
+
+## 3. `--ple-offload on` with the two changes above
+
+Upstream's own `--ple-offload on` keeps the per-layer embedding table in pinned host memory. Combined with sections 1 and 2, the eager server becomes this repository's default configuration ([ADR-0005](adr/0005-default-server-configuration.md)).
+
+- Option logits are bit-identical to the same row without offload on all 800 `val_eval` decisions ([B2 evidence](../artifacts/b2/README.md)).
+- Peak PyTorch allocation is 10,368,597,504 bytes, 37.8% below the upstream eager configuration ([B2 evidence](../artifacts/b2/README.md)).
+- Throughput against the upstream eager configuration, median of 3 fresh-process runs over HTTP: 2.000× / 2.038× / 2.031× at C = 1 / 8 / 32 ([B2 evidence](../artifacts/b2/README.md)).
+- Decisions/s: 10.90 / 11.29 / 11.21, against 5.45 / 5.54 / 5.52 for the upstream eager configuration ([summary](../artifacts/summary/summary.json)).
+
+A spot re-run in a fresh clone reproduced this configuration's 800 `val_eval` logits byte for byte ([B5 evidence](../artifacts/b5/README.md)).
+
+## 4. Calibration after 4-bit quantization: the stock file holds
+
+W4A16 (GPTQ fitted on this benchmark's `cal_fit` split, Marlin kernels, served by vLLM 0.31.0) was scored with the checkpoint's own `CALIBRATION.json` and with a per-row refit from upstream's own fitter on 500 `cal_fit` decisions ([ADR-0004](adr/0004-post-quant-calibration.md)).
+
+- Under the stock file, W4A16 rows have a lower uniform ECE than BF16: 0.0406 and 0.0460 against 0.0557 ([B3 evidence](../artifacts/b3/README.md)).
+- At the stock 5% certified threshold, W4A16 accepts 433 decisions at 4.62% error; BF16 accepts 449 at 6.24% ([B3 evidence](../artifacts/b3/README.md)).
+- Refitted temperatures match BF16's for choice and are 7% lower for yes/no ([ADR-0004](adr/0004-post-quant-calibration.md)).
+- A refit on 500 decisions lowers NLL and Brier but raises pooled ECE, and certifies only choice at 5%. Certifying 1% needs at least 299 accepted fit decisions of one type with zero errors ([ADR-0004](adr/0004-post-quant-calibration.md)).
+- Yes/no stays poorly calibrated for every row and scheme (ECE ≥ 0.12); a single temperature does not fix it ([ADR-0004](adr/0004-post-quant-calibration.md)).
+
+Suggestion for the docs: a quantized deployment can keep the stock `CALIBRATION.json` on this evidence, and `basal.calibrate` refits need far more labelled decisions per type than one small benchmark provides before they help.
+
+## 5. Edge: Jetson Orin NX 16 GB, 40W
+
+The same 4-bit weights run on TensorRT-Edge-LLM 0.10.0 with three small runtime fixes and one optional performance patch. Two of the fixes are general correctness bugs in the runtime, described in [the runtime notes](upstream/trt-edgellm-0.10.0-notes.md) ([ADR-0003](adr/0003-jetson-edge-runtime.md)).
+
+- `val_eval` Top-1 is 76.00% against 76.12% for the BF16 server; uniform ECE under the stock file is 0.0393 ([summary](../artifacts/summary/summary.json)).
+- One synchronized runtime call per request: p50 409.4 ms and 2.40 decisions/s at B = 1. B = 4 is no faster ([B4 evidence](../artifacts/b4/README.md)).
+- Model footprint in unified memory is 11.10 GB. Most of it is two unquantized FP16 embedding tables (the 5.6 GB per-layer table and the 1.3 GB token table) ([ADR-0003](adr/0003-jetson-edge-runtime.md)).
+
+Server and Jetson timings use different methods (HTTP end to end against one direct runtime call) and are not compared by ratio.
+
+## Measurement caveat for anyone re-timing basal over HTTP
+
+This repository's in-process harness first bound its listener with `socket.socket()` (protocol number 0). asyncio sets `TCP_NODELAY` only on `IPPROTO_TCP` sockets, so the response body waited for the client's delayed ACK. That added about 40 ms to every C = 1 request. It is a harness issue, not a basal one: request handling outside the model took under 3 ms ([B2 evidence](../artifacts/b2/README.md)). The speed numbers above use a `TCP_NODELAY` listener.
