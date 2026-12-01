@@ -80,6 +80,23 @@ class MemorySampler(threading.Thread):
         self.join()
 
 
+GPU_DEVFREQ = Path("/sys/class/devfreq/17000000.gpu")
+OC_EVENTS = Path("/sys/devices/platform/soctherm-oc-event")
+
+
+def throttle_state() -> dict[str, Any]:
+    """GPU clock limits (the power mode's cap) and the soctherm over-current event counters."""
+    counters = {
+        p.name: int(p.read_text().strip())
+        for p in sorted(OC_EVENTS.glob("hwmon/hwmon*/oc*_event_cnt"))
+    }
+    return {
+        "gpu_max_freq_hz": int((GPU_DEVFREQ / "max_freq").read_text()),
+        "gpu_min_freq_hz": int((GPU_DEVFREQ / "min_freq").read_text()),
+        "oc_event_counts": counters,
+    }
+
+
 def board_state() -> dict[str, Any]:
     """Load and the busiest processes, to show the board was otherwise idle."""
     top = run(["ps", "-eo", "pid,user,pcpu,pmem,comm", "--sort=-pcpu"]).splitlines()[:8]
@@ -124,6 +141,7 @@ def main() -> None:
         raise SystemExit("Rule 1 needs >= 20 warmup and >= 200 timed requests")
     mode = power_mode()
     state_before = board_state()
+    throttle_before = throttle_state()
     codes = json.loads(VOCAB_RECORD.read_text())["code_token_ids"]
     inputs = json.loads(INPUTS_RECORD.read_text())["splits"]["cal_fit"]
     manifest = args.inputs / "cal_fit.jsonl"
@@ -148,6 +166,7 @@ def main() -> None:
     sampler = MemorySampler(0.2)
     idle = meminfo()
     with tegra_log.open("w") as log:
+        t_tegra = time.monotonic()
         tegra = subprocess.Popen(
             ["tegrastats", "--interval", "1000"], stdout=log, stderr=subprocess.STDOUT
         )
@@ -240,6 +259,7 @@ def main() -> None:
             sampler.stop()
             tegra.terminate()
             tegra.wait(timeout=10)
+    throttle_after = throttle_state()
     latencies_ms = [d * 1000.0 for _, d in timings]
     cpu_user = cpu1.user - cpu0.user
     cpu_system = cpu1.system - cpu0.system
@@ -255,6 +275,8 @@ def main() -> None:
         "hardware": board(),
         "power": mode,
         "board_state_before": state_before,
+        "throttle_before": throttle_before,
+        "throttle_after": throttle_after,
         "software": {
             "python": sys.version.split()[0],
             "numpy": np.__version__,
@@ -298,6 +320,7 @@ def main() -> None:
         "memory_series_kb": [
             [round(t - t0, 2), s["MemAvailable"]] for t, s in sampler.samples[::5]
         ],
+        "tegrastats_start_offset_s": round(t_tegra - t0, 3),
     }
     args.artifact.parent.mkdir(parents=True, exist_ok=True)
     args.artifact.write_text(json.dumps(record, indent=1) + "\n")

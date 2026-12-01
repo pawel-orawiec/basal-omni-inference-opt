@@ -1,0 +1,179 @@
+"""B4: check a `bench_jetson.py --mode soak` record against the owner-approved soak thresholds.
+
+The definitions below were fixed before the soak ran (spec decision log, 2026-12-01). Times are
+seconds from the start of the timed loop. Only tegrastats samples inside the timed loop are used.
+
+1. Clock and throttling.
+   - A tegrastats sample (1 s) is busy when GR3D load is >= 50%.
+   - Every busy sample's GPU clock must equal the power mode's cap: the GPU devfreq `max_freq`,
+     read before the run.
+   - The soctherm over-current event counters must not change between the start and the end.
+2. Memory.
+   - Used memory is MemTotal - MemAvailable, from the bench's /proc/meminfo series.
+   - The least-squares slope over minutes 2 to the end must be <= 1 MB/min.
+   - Growth (mean of the last minute minus mean of minute 2, i.e. 120-180 s) must be <= 30 MB.
+3. Tail latency.
+   - p99 of the requests started in the last 5 minutes must be within 10% of the p99 of those
+     started in the first 5 minutes.
+
+Runs on the Jetson (numpy only). Writes the result next to the soak record.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shlex
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from run_jetson import run, sha256
+
+from basal_opt.common.platform import require_platform_architecture
+
+BUSY_LOAD_PERCENT = 50
+SLOPE_MB_PER_MIN = 1.0
+GROWTH_MB = 30.0
+P99_DRIFT = 0.10
+WINDOW_S = 300.0
+
+STAMP = re.compile(r"^(\d\d-\d\d-\d{4} \d\d:\d\d:\d\d)")
+GR3D = re.compile(r"GR3D_FREQ (\d+)%@\[?(\d+)")
+RAM = re.compile(r"RAM (\d+)/(\d+)MB")
+TJ = re.compile(r"tj@([\d.]+)C")
+VDD_IN = re.compile(r"VDD_IN (\d+)mW")
+
+
+def tegrastats(path: Path, offset: float) -> list[dict[str, float]]:
+    """Parsed samples with `t` relative to the timed loop's start."""
+    rows: list[dict[str, float]] = []
+    first: datetime | None = None
+    for line in path.read_text().splitlines():
+        stamp, gr3d = STAMP.match(line), GR3D.search(line)
+        if stamp is None or gr3d is None:
+            continue
+        when = datetime.strptime(stamp.group(1), "%m-%d-%Y %H:%M:%S")
+        first = first or when
+        row = {
+            "t": offset + (when - first).total_seconds(),
+            "gpu_load": float(gr3d.group(1)),
+            "gpu_mhz": float(gr3d.group(2)),
+        }
+        for key, pattern in (("ram_mb", RAM), ("tj_c", TJ), ("vdd_in_mw", VDD_IN)):
+            match = pattern.search(line)
+            if match is not None:
+                row[key] = float(match.group(1))
+        rows.append(row)
+    return rows
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--soak", required=True, type=Path, help="bench_jetson.py soak record")
+    parser.add_argument("--artifact", required=True, type=Path)
+    args = parser.parse_args()
+    require_platform_architecture("jetson_edge_verified")
+    soak = json.loads(args.soak.read_text())
+    if soak["mode"] != "soak":
+        raise ValueError(f"{args.soak} is not a soak record")
+    wall = float(soak["wall_seconds"])
+    log = Path(soak["tegrastats_log"]["path"])
+    if sha256(log) != soak["tegrastats_log"]["sha256"]:
+        raise ValueError("tegrastats log does not match the soak record")
+
+    samples = [
+        s for s in tegrastats(log, float(soak["tegrastats_start_offset_s"])) if 0 <= s["t"] <= wall
+    ]
+    cap_mhz = soak["throttle_before"]["gpu_max_freq_hz"] / 1e6
+    busy = [s for s in samples if s["gpu_load"] >= BUSY_LOAD_PERCENT]
+    below = [s for s in busy if s["gpu_mhz"] < cap_mhz]
+    oc_before = soak["throttle_before"]["oc_event_counts"]
+    oc_after = soak["throttle_after"]["oc_event_counts"]
+    clock_ok = bool(busy) and not below and oc_before == oc_after
+
+    total_kb = int(soak["memory_kb"]["idle_before_load"]["MemTotal"])
+    series = np.asarray(soak["memory_series_kb"], dtype=float)
+    t, used_mb = series[:, 0], (total_kb - series[:, 1]) / 1024.0
+    fit = (t >= 120.0) & (t <= wall)
+    slope_mb_per_min = float(np.polyfit(t[fit] / 60.0, used_mb[fit], 1)[0])
+    minute2 = (t >= 120.0) & (t < 180.0)
+    last_minute = (t >= wall - 60.0) & (t <= wall)
+    growth_mb = float(np.mean(used_mb[last_minute]) - np.mean(used_mb[minute2]))
+    memory_ok = slope_mb_per_min <= SLOPE_MB_PER_MIN and growth_mb <= GROWTH_MB
+
+    requests = np.asarray(soak["requests"], dtype=float)
+    first = requests[requests[:, 0] < WINDOW_S, 1]
+    last = requests[requests[:, 0] >= wall - WINDOW_S, 1]
+    p99_first, p99_last = float(np.percentile(first, 99)), float(np.percentile(last, 99))
+    drift = (p99_last - p99_first) / p99_first
+    latency_ok = abs(drift) <= P99_DRIFT
+
+    record: dict[str, Any] = {
+        "schema_version": "1.0",
+        "gate": "B4",
+        "platform": "jetson_edge_verified",
+        "git_commit": run(["git", "rev-parse", "HEAD"]),
+        "git_dirty": bool(run(["git", "status", "--porcelain", "--untracked-files=no"])),
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "command": shlex.join([sys.executable, *sys.argv]),
+        "soak_record": {"path": str(args.soak), "sha256": sha256(args.soak)},
+        "soak_git_commit": soak["git_commit"],
+        "power": soak["power"],
+        "batch_size": soak["batch_size"],
+        "image_path": soak.get("image_path"),
+        "wall_seconds": wall,
+        "timed_requests": soak["timed_requests"],
+        "sustained_decisions_per_second": soak["decisions_per_second"],
+        "thresholds": {
+            "busy_gpu_load_percent": BUSY_LOAD_PERCENT,
+            "memory_slope_mb_per_min": SLOPE_MB_PER_MIN,
+            "memory_growth_mb": GROWTH_MB,
+            "p99_drift": P99_DRIFT,
+            "window_seconds": WINDOW_S,
+        },
+        "clock": {
+            "gpu_cap_mhz": cap_mhz,
+            "samples_in_loop": len(samples),
+            "busy_samples": len(busy),
+            "busy_samples_below_cap": len(below),
+            "min_busy_gpu_mhz": min((s["gpu_mhz"] for s in busy), default=None),
+            "gpu_load_mean_percent": float(np.mean([s["gpu_load"] for s in samples])),
+            "oc_event_counts_before": oc_before,
+            "oc_event_counts_after": oc_after,
+            "tj_max_c": max((s["tj_c"] for s in samples if "tj_c" in s), default=None),
+            "vdd_in_mean_mw": float(np.mean([s["vdd_in_mw"] for s in samples if "vdd_in_mw" in s]))
+            if any("vdd_in_mw" in s for s in samples)
+            else None,
+            "passed": clock_ok,
+        },
+        "memory": {
+            "used_mb_minute2_mean": float(np.mean(used_mb[minute2])),
+            "used_mb_last_minute_mean": float(np.mean(used_mb[last_minute])),
+            "used_mb_max": float(np.max(used_mb[t >= 0])),
+            "slope_mb_per_min": slope_mb_per_min,
+            "growth_mb": growth_mb,
+            "passed": memory_ok,
+        },
+        "latency": {
+            "first_window_requests": int(first.size),
+            "last_window_requests": int(last.size),
+            "p99_first_ms": p99_first,
+            "p99_last_ms": p99_last,
+            "p99_drift": drift,
+            "p50_first_ms": float(np.percentile(first, 50)),
+            "p50_last_ms": float(np.percentile(last, 50)),
+            "passed": latency_ok,
+        },
+        "passed": clock_ok and memory_ok and latency_ok,
+    }
+    args.artifact.parent.mkdir(parents=True, exist_ok=True)
+    args.artifact.write_text(json.dumps(record, indent=2) + "\n")
+    print(json.dumps({k: record[k] for k in ("clock", "memory", "latency", "passed")}, indent=1))
+
+
+if __name__ == "__main__":
+    main()

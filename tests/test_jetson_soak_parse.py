@@ -1,0 +1,47 @@
+import importlib.util
+import sys
+from pathlib import Path
+from types import ModuleType
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "benchmarks/scripts"
+
+
+def load() -> ModuleType:
+    sys.path.insert(0, str(SCRIPTS))
+    try:
+        spec = importlib.util.spec_from_file_location(
+            "analyze_jetson_soak", SCRIPTS / "analyze_jetson_soak.py"
+        )
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
+        return module
+    finally:
+        sys.path.remove(str(SCRIPTS))
+
+
+LINES = [
+    "12-01-2026 14:00:00 RAM 9123/15655MB (lfb 2x4MB) SWAP 0/7827MB (cached 0MB) "
+    "CPU [12%@1984,5%@1984] EMC_FREQ 0%@3199 GR3D_FREQ 97%@[1173] VIC_FREQ 0%@115 "
+    "cpu@50.1C soc2@48.2C tj@52.4C VDD_IN 21456mW/20000mW VDD_CPU_GPU_CV 9000mW/8000mW",
+    "not a sample line",
+    "12-01-2026 14:00:02 RAM 9125/15655MB GR3D_FREQ 3%@918 tj@51C",
+]
+
+
+def test_tegrastats_parse(tmp_path: Path) -> None:
+    soak = load()
+    log = tmp_path / "t.log"
+    log.write_text("\n".join(LINES) + "\n")
+    rows = soak.tegrastats(log, offset=-5.0)
+    assert len(rows) == 2
+    assert rows[0] == {
+        "t": -5.0,
+        "gpu_load": 97.0,
+        "gpu_mhz": 1173.0,
+        "ram_mb": 9123.0,
+        "tj_c": 52.4,
+        "vdd_in_mw": 21456.0,
+    }
+    assert rows[1]["t"] == -3.0 and rows[1]["gpu_mhz"] == 918.0 and "vdd_in_mw" not in rows[1]
