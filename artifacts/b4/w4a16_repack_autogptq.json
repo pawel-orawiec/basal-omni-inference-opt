@@ -2,8 +2,8 @@
   "schema_version": "1.0",
   "gate": "B4",
   "platform": "rtx3090_server",
-  "git_commit": "5fb015351d2ab6a3f1422d7cb7c9d8a239c70e4a",
-  "timestamp_utc": "2026-12-01T11:31:40.192356+00:00",
+  "git_commit": "70aedd5f9d921f66ecbf68bc6938add0dc958d55",
+  "timestamp_utc": "2026-12-01T11:36:12.562888+00:00",
   "command": "/data/basal-omni-inference-opt/venv-edgellm/bin/python benchmarks/scripts/repack_w4a16_gptq.py --checkpoint /data/basal-omni-inference-opt/quant/w4a16-gptq --output /data/basal-omni-inference-opt/quant/w4a16-gptq-autogptq --artifact artifacts/b4/w4a16_repack_autogptq.json",
   "software": {
     "python": "3.12.3",
@@ -28,6 +28,7 @@
     "zero_point": 8
   },
   "converted_modules": 258,
+  "config_translation": "text_config.per_layer_config -> global_head_dim (exact inverse)",
   "checks": {
     "codes_equal_compressed_tensors_unpack": true,
     "codes_equal_edgellm_gptq_unpack": true,
