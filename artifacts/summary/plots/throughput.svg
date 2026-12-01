@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="704" viewBox="0 0 750 704" role="img"><title>Decisions per second by configuration</title>
+<style>
+svg { --surface: #ffffff; --text: #191919; --muted: #666666; --grid: #e6e6e6;
+  --series-1: #257de0; --series-2: #f47230; }
+@media (prefers-color-scheme: dark) { svg { --surface: #191919; --text: #efefef;
+  --muted: #9c9c9c; --grid: #333333; --series-1: #338ced; --series-2: #e76624; } }
+text { font: 12px system-ui, sans-serif; fill: var(--text); }
+.muted { fill: var(--muted); } .title { font-weight: 600; font-size: 13px; }
+.grid { stroke: var(--grid); stroke-width: 1; }
+.axis { stroke: var(--muted); stroke-width: 1; }
+.link { stroke: var(--muted); stroke-width: 2; }
+</style>
+<rect width="750" height="704" fill="var(--surface)"/>
+<text x="10.0" y="20.0" text-anchor="start" class="title">Decisions per second (higher is better)</text>
+<text x="10.0" y="36.0" text-anchor="start" class="muted">Server and Jetson rows are timed differently and are not compared by ratio.</text>
+<text x="10.0" y="68.0" text-anchor="start" class="title">RTX 3090 server, HTTP, C = 1</text>
+<line class="grid" x1="330.0" y1="78.0" x2="330.0" y2="210.0"/>
+<text x="330.0" y="224.0" text-anchor="middle" class="muted">0</text>
+<line class="grid" x1="390.0" y1="78.0" x2="390.0" y2="210.0"/>
+<text x="390.0" y="224.0" text-anchor="middle" class="muted">2</text>
+<line class="grid" x1="450.0" y1="78.0" x2="450.0" y2="210.0"/>
+<text x="450.0" y="224.0" text-anchor="middle" class="muted">4</text>
+<line class="grid" x1="510.0" y1="78.0" x2="510.0" y2="210.0"/>
+<text x="510.0" y="224.0" text-anchor="middle" class="muted">6</text>
+<line class="grid" x1="570.0" y1="78.0" x2="570.0" y2="210.0"/>
+<text x="570.0" y="224.0" text-anchor="middle" class="muted">8</text>
+<line class="grid" x1="630.0" y1="78.0" x2="630.0" y2="210.0"/>
+<text x="630.0" y="224.0" text-anchor="middle" class="muted">10</text>
+<line class="grid" x1="690.0" y1="78.0" x2="690.0" y2="210.0"/>
+<text x="690.0" y="224.0" text-anchor="middle" class="muted">12</text>
+<line class="axis" x1="330" y1="78.0" x2="330" y2="210.0"/>
+<text x="322.0" y="93.0" text-anchor="end">E0 eager BF16 (B0 baseline)</text>
+<rect x="331" y="82.0" width="163.5" height="14" rx="2" fill="var(--series-1)"><title>E0 eager BF16 (B0 baseline), C = 1: 5.45 decisions/s, p50 182.7 ms (http_tcp_nodelay)</title></rect>
+<text x="499.5" y="93.0" text-anchor="start" class="muted">5.45</text>
+<text x="322.0" y="115.0" text-anchor="end">Default server: E0v+compile+ple-offload (ADR-0005)</text>
+<rect x="331" y="104.0" width="326.9" height="14" rx="2" fill="var(--series-1)"><title>Default server: E0v+compile+ple-offload (ADR-0005), C = 1: 10.90 decisions/s, p50 90.8 ms (http_tcp_nodelay)</title></rect>
+<text x="662.9" y="115.0" text-anchor="start" class="muted">10.90</text>
+<text x="322.0" y="137.0" text-anchor="end">E1 vLLM BF16</text>
+<rect x="331" y="126.0" width="303.0" height="14" rx="2" fill="var(--series-1)"><title>E1 vLLM BF16, C = 1: 10.10 decisions/s, p50 98.2 ms (http_tcp_nodelay)</title></rect>
+<text x="639.0" y="137.0" text-anchor="start" class="muted">10.10</text>
+<text x="322.0" y="159.0" text-anchor="end">E2 vLLM W4A16 (GPTQ)</text>
+<rect x="331" y="148.0" width="321.4" height="14" rx="2" fill="var(--series-1)"><title>E2 vLLM W4A16 (GPTQ), C = 1: 10.71 decisions/s, p50 91.6 ms (http_tcp_nodelay)</title></rect>
+<text x="657.4" y="159.0" text-anchor="start" class="muted">10.71</text>
+<text x="322.0" y="181.0" text-anchor="end">E2 W4A16, per-layer table in host memory</text>
+<rect x="331" y="170.0" width="323.0" height="14" rx="2" fill="var(--series-1)"><title>E2 W4A16, per-layer table in host memory, C = 1: 10.77 decisions/s, p50 91.7 ms (http_tcp_nodelay)</title></rect>
+<text x="659.0" y="181.0" text-anchor="start" class="muted">10.77</text>
+<text x="322.0" y="203.0" text-anchor="end">E2 W4A16, INT8 per-layer table</text>
+<rect x="331" y="192.0" width="227.6" height="14" rx="2" fill="var(--series-1)"><title>E2 W4A16, INT8 per-layer table, C = 1: 7.59 decisions/s, p50 131.0 ms (http_harness_listener)</title></rect>
+<text x="563.6" y="203.0" text-anchor="start" class="muted">7.59</text>
+<text x="10.0" y="248.0" text-anchor="start" class="title">RTX 3090 server, HTTP, C = 8</text>
+<line class="grid" x1="330.0" y1="258.0" x2="330.0" y2="390.0"/>
+<text x="330.0" y="404.0" text-anchor="middle" class="muted">0</text>
+<line class="grid" x1="390.0" y1="258.0" x2="390.0" y2="390.0"/>
+<text x="390.0" y="404.0" text-anchor="middle" class="muted">2</text>
+<line class="grid" x1="450.0" y1="258.0" x2="450.0" y2="390.0"/>
+<text x="450.0" y="404.0" text-anchor="middle" class="muted">4</text>
+<line class="grid" x1="510.0" y1="258.0" x2="510.0" y2="390.0"/>
+<text x="510.0" y="404.0" text-anchor="middle" class="muted">6</text>
+<line class="grid" x1="570.0" y1="258.0" x2="570.0" y2="390.0"/>
+<text x="570.0" y="404.0" text-anchor="middle" class="muted">8</text>
+<line class="grid" x1="630.0" y1="258.0" x2="630.0" y2="390.0"/>
+<text x="630.0" y="404.0" text-anchor="middle" class="muted">10</text>
+<line class="grid" x1="690.0" y1="258.0" x2="690.0" y2="390.0"/>
+<text x="690.0" y="404.0" text-anchor="middle" class="muted">12</text>
+<line class="axis" x1="330" y1="258.0" x2="330" y2="390.0"/>
+<text x="322.0" y="273.0" text-anchor="end">E0 eager BF16 (B0 baseline)</text>
+<rect x="331" y="262.0" width="166.2" height="14" rx="2" fill="var(--series-1)"><title>E0 eager BF16 (B0 baseline), C = 8: 5.54 decisions/s, p50 1443.5 ms (http_tcp_nodelay)</title></rect>
+<text x="502.2" y="273.0" text-anchor="start" class="muted">5.54</text>
+<text x="322.0" y="295.0" text-anchor="end">Default server: E0v+compile+ple-offload (ADR-0005)</text>
+<rect x="331" y="284.0" width="338.6" height="14" rx="2" fill="var(--series-1)"><title>Default server: E0v+compile+ple-offload (ADR-0005), C = 8: 11.29 decisions/s, p50 707.3 ms (http_tcp_nodelay)</title></rect>
+<text x="674.6" y="295.0" text-anchor="start" class="muted">11.29</text>
+<text x="322.0" y="317.0" text-anchor="end">E1 vLLM BF16</text>
+<rect x="331" y="306.0" width="310.1" height="14" rx="2" fill="var(--series-1)"><title>E1 vLLM BF16, C = 8: 10.34 decisions/s, p50 771.9 ms (http_tcp_nodelay)</title></rect>
+<text x="646.1" y="317.0" text-anchor="start" class="muted">10.34</text>
+<text x="322.0" y="339.0" text-anchor="end">E2 vLLM W4A16 (GPTQ)</text>
+<rect x="331" y="328.0" width="339.5" height="14" rx="2" fill="var(--series-1)"><title>E2 vLLM W4A16 (GPTQ), C = 8: 11.32 decisions/s, p50 706.2 ms (http_tcp_nodelay)</title></rect>
+<text x="675.5" y="339.0" text-anchor="start" class="muted">11.32</text>
+<text x="322.0" y="361.0" text-anchor="end">E2 W4A16, per-layer table in host memory</text>
+<rect x="331" y="350.0" width="331.4" height="14" rx="2" fill="var(--series-1)"><title>E2 W4A16, per-layer table in host memory, C = 8: 11.05 decisions/s, p50 723.9 ms (http_tcp_nodelay)</title></rect>
+<text x="667.4" y="361.0" text-anchor="start" class="muted">11.05</text>
+<text x="322.0" y="383.0" text-anchor="end">E2 W4A16, INT8 per-layer table</text>
+<rect x="331" y="372.0" width="344.0" height="14" rx="2" fill="var(--series-1)"><title>E2 W4A16, INT8 per-layer table, C = 8: 11.47 decisions/s, p50 694.9 ms (http_harness_listener)</title></rect>
+<text x="680.0" y="383.0" text-anchor="start" class="muted">11.47</text>
+<text x="10.0" y="428.0" text-anchor="start" class="title">RTX 3090 server, HTTP, C = 32</text>
+<line class="grid" x1="330.0" y1="438.0" x2="330.0" y2="570.0"/>
+<text x="330.0" y="584.0" text-anchor="middle" class="muted">0</text>
+<line class="grid" x1="390.0" y1="438.0" x2="390.0" y2="570.0"/>
+<text x="390.0" y="584.0" text-anchor="middle" class="muted">2</text>
+<line class="grid" x1="450.0" y1="438.0" x2="450.0" y2="570.0"/>
+<text x="450.0" y="584.0" text-anchor="middle" class="muted">4</text>
+<line class="grid" x1="510.0" y1="438.0" x2="510.0" y2="570.0"/>
+<text x="510.0" y="584.0" text-anchor="middle" class="muted">6</text>
+<line class="grid" x1="570.0" y1="438.0" x2="570.0" y2="570.0"/>
+<text x="570.0" y="584.0" text-anchor="middle" class="muted">8</text>
+<line class="grid" x1="630.0" y1="438.0" x2="630.0" y2="570.0"/>
+<text x="630.0" y="584.0" text-anchor="middle" class="muted">10</text>
+<line class="grid" x1="690.0" y1="438.0" x2="690.0" y2="570.0"/>
+<text x="690.0" y="584.0" text-anchor="middle" class="muted">12</text>
+<line class="axis" x1="330" y1="438.0" x2="330" y2="570.0"/>
+<text x="322.0" y="453.0" text-anchor="end">E0 eager BF16 (B0 baseline)</text>
+<rect x="331" y="442.0" width="165.7" height="14" rx="2" fill="var(--series-1)"><title>E0 eager BF16 (B0 baseline), C = 32: 5.52 decisions/s, p50 5788.8 ms (http_tcp_nodelay)</title></rect>
+<text x="501.7" y="453.0" text-anchor="start" class="muted">5.52</text>
+<text x="322.0" y="475.0" text-anchor="end">Default server: E0v+compile+ple-offload (ADR-0005)</text>
+<rect x="331" y="464.0" width="336.4" height="14" rx="2" fill="var(--series-1)"><title>Default server: E0v+compile+ple-offload (ADR-0005), C = 32: 11.21 decisions/s, p50 2850.5 ms (http_tcp_nodelay)</title></rect>
+<text x="672.4" y="475.0" text-anchor="start" class="muted">11.21</text>
+<text x="322.0" y="497.0" text-anchor="end">E1 vLLM BF16</text>
+<rect x="331" y="486.0" width="307.4" height="14" rx="2" fill="var(--series-1)"><title>E1 vLLM BF16, C = 32: 10.25 decisions/s, p50 3093.0 ms (http_tcp_nodelay)</title></rect>
+<text x="643.4" y="497.0" text-anchor="start" class="muted">10.25</text>
+<text x="322.0" y="519.0" text-anchor="end">E2 vLLM W4A16 (GPTQ)</text>
+<rect x="331" y="508.0" width="333.6" height="14" rx="2" fill="var(--series-1)"><title>E2 vLLM W4A16 (GPTQ), C = 32: 11.12 decisions/s, p50 2860.9 ms (http_tcp_nodelay)</title></rect>
+<text x="669.6" y="519.0" text-anchor="start" class="muted">11.12</text>
+<text x="322.0" y="541.0" text-anchor="end">E2 W4A16, per-layer table in host memory</text>
+<rect x="331" y="530.0" width="329.5" height="14" rx="2" fill="var(--series-1)"><title>E2 W4A16, per-layer table in host memory, C = 32: 10.98 decisions/s, p50 2892.5 ms (http_tcp_nodelay)</title></rect>
+<text x="665.5" y="541.0" text-anchor="start" class="muted">10.98</text>
+<text x="322.0" y="563.0" text-anchor="end">E2 W4A16, INT8 per-layer table</text>
+<rect x="331" y="552.0" width="336.3" height="14" rx="2" fill="var(--series-1)"><title>E2 W4A16, INT8 per-layer table, C = 32: 11.21 decisions/s, p50 2830.4 ms (http_harness_listener)</title></rect>
+<text x="672.3" y="563.0" text-anchor="start" class="muted">11.21</text>
+<text x="10.0" y="608.0" text-anchor="start" class="title">Jetson W4A16, TensorRT-Edge-LLM 0.10.0, 40W, direct runtime call</text>
+<line class="grid" x1="330.0" y1="618.0" x2="330.0" y2="662.0"/>
+<text x="330.0" y="676.0" text-anchor="middle" class="muted">0</text>
+<line class="grid" x1="390.0" y1="618.0" x2="390.0" y2="662.0"/>
+<text x="390.0" y="676.0" text-anchor="middle" class="muted">2</text>
+<line class="grid" x1="450.0" y1="618.0" x2="450.0" y2="662.0"/>
+<text x="450.0" y="676.0" text-anchor="middle" class="muted">4</text>
+<line class="grid" x1="510.0" y1="618.0" x2="510.0" y2="662.0"/>
+<text x="510.0" y="676.0" text-anchor="middle" class="muted">6</text>
+<line class="grid" x1="570.0" y1="618.0" x2="570.0" y2="662.0"/>
+<text x="570.0" y="676.0" text-anchor="middle" class="muted">8</text>
+<line class="grid" x1="630.0" y1="618.0" x2="630.0" y2="662.0"/>
+<text x="630.0" y="676.0" text-anchor="middle" class="muted">10</text>
+<line class="grid" x1="690.0" y1="618.0" x2="690.0" y2="662.0"/>
+<text x="690.0" y="676.0" text-anchor="middle" class="muted">12</text>
+<line class="axis" x1="330" y1="618.0" x2="330" y2="662.0"/>
+<text x="322.0" y="633.0" text-anchor="end">B = 1</text>
+<rect x="331" y="622.0" width="72.0" height="14" rx="2" fill="var(--series-1)"><title>Jetson W4A16, TensorRT-Edge-LLM 0.10.0, B = 1: 2.40 decisions/s, p50 409.4 ms per request (direct runtime call, 40W)</title></rect>
+<text x="408.0" y="633.0" text-anchor="start" class="muted">2.40</text>
+<text x="322.0" y="655.0" text-anchor="end">B = 4</text>
+<rect x="331" y="644.0" width="66.7" height="14" rx="2" fill="var(--series-1)"><title>Jetson W4A16, TensorRT-Edge-LLM 0.10.0, B = 4: 2.22 decisions/s, p50 1764.6 ms per request (direct runtime call, 40W)</title></rect>
+<text x="402.7" y="655.0" text-anchor="start" class="muted">2.22</text>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="254" viewBox="0 0 750 254" role="img"><title>Calibration error by configuration</title>
+<style>
+svg { --surface: #ffffff; --text: #191919; --muted: #666666; --grid: #e6e6e6;
+  --series-1: #257de0; --series-2: #f47230; }
+@media (prefers-color-scheme: dark) { svg { --surface: #191919; --text: #efefef;
+  --muted: #9c9c9c; --grid: #333333; --series-1: #338ced; --series-2: #e76624; } }
+text { font: 12px system-ui, sans-serif; fill: var(--text); }
+.muted { fill: var(--muted); } .title { font-weight: 600; font-size: 13px; }
+.grid { stroke: var(--grid); stroke-width: 1; }
+.axis { stroke: var(--muted); stroke-width: 1; }
+.link { stroke: var(--muted); stroke-width: 2; }
+</style>
+<rect width="750" height="254" fill="var(--surface)"/>
+<text x="10.0" y="20.0" text-anchor="start" class="title">Uniform ECE on val_eval, 800 decisions (lower is better)</text>
+<circle cx="15.0" cy="36" r="5" fill="var(--series-1)"/>
+<text x="24.0" y="40.0" text-anchor="start">stock CALIBRATION.json</text>
+<circle cx="205.0" cy="36" r="5" fill="var(--series-2)"/>
+<text x="214.0" y="40.0" text-anchor="start">cal_fit refit</text>
+<line class="grid" x1="330.0" y1="56.0" x2="330.0" y2="210.0"/>
+<text x="330.0" y="224.0" text-anchor="middle" class="muted">0</text>
+<line class="grid" x1="402.0" y1="56.0" x2="402.0" y2="210.0"/>
+<text x="402.0" y="224.0" text-anchor="middle" class="muted">0.02</text>
+<line class="grid" x1="474.0" y1="56.0" x2="474.0" y2="210.0"/>
+<text x="474.0" y="224.0" text-anchor="middle" class="muted">0.04</text>
+<line class="grid" x1="546.0" y1="56.0" x2="546.0" y2="210.0"/>
+<text x="546.0" y="224.0" text-anchor="middle" class="muted">0.06</text>
+<line class="grid" x1="618.0" y1="56.0" x2="618.0" y2="210.0"/>
+<text x="618.0" y="224.0" text-anchor="middle" class="muted">0.08</text>
+<line class="grid" x1="690.0" y1="56.0" x2="690.0" y2="210.0"/>
+<text x="690.0" y="224.0" text-anchor="middle" class="muted">0.1</text>
+<line class="axis" x1="330.0" y1="56.0" x2="330.0" y2="210.0"/>
+<text x="322.0" y="71.0" text-anchor="end">E0 eager BF16 (B0 baseline)</text>
+<line class="link" x1="530.4" y1="67.0" x2="568.6" y2="67.0"/>
+<circle cx="568.6" cy="67.0" r="5" fill="var(--series-2)" stroke="var(--surface)" stroke-width="2"><title>E0 eager BF16 (B0 baseline): refit ECE 0.0663</title></circle>
+<circle cx="530.4" cy="67.0" r="5" fill="var(--series-1)" stroke="var(--surface)" stroke-width="2"><title>E0 eager BF16 (B0 baseline): stock ECE 0.0557</title></circle>
+<text x="322.0" y="93.0" text-anchor="end">Default server: E0v+compile+ple-offload (ADR-0005)</text>
+<line class="link" x1="512.9" y1="89.0" x2="593.8" y2="89.0"/>
+<circle cx="593.8" cy="89.0" r="5" fill="var(--series-2)" stroke="var(--surface)" stroke-width="2"><title>Default server: E0v+compile+ple-offload (ADR-0005): refit ECE 0.0733</title></circle>
+<circle cx="512.9" cy="89.0" r="5" fill="var(--series-1)" stroke="var(--surface)" stroke-width="2"><title>Default server: E0v+compile+ple-offload (ADR-0005): stock ECE 0.0508</title></circle>
+<text x="322.0" y="115.0" text-anchor="end">E1 vLLM BF16</text>
+<line class="link" x1="518.1" y1="111.0" x2="578.1" y2="111.0"/>
+<circle cx="578.1" cy="111.0" r="5" fill="var(--series-2)" stroke="var(--surface)" stroke-width="2"><title>E1 vLLM BF16: refit ECE 0.0689</title></circle>
+<circle cx="518.1" cy="111.0" r="5" fill="var(--series-1)" stroke="var(--surface)" stroke-width="2"><title>E1 vLLM BF16: stock ECE 0.0522</title></circle>
+<text x="322.0" y="137.0" text-anchor="end">E2 vLLM W4A16 (GPTQ)</text>
+<line class="link" x1="476.2" y1="133.0" x2="572.9" y2="133.0"/>
+<circle cx="572.9" cy="133.0" r="5" fill="var(--series-2)" stroke="var(--surface)" stroke-width="2"><title>E2 vLLM W4A16 (GPTQ): refit ECE 0.0675</title></circle>
+<circle cx="476.2" cy="133.0" r="5" fill="var(--series-1)" stroke="var(--surface)" stroke-width="2"><title>E2 vLLM W4A16 (GPTQ): stock ECE 0.0406</title></circle>
+<text x="322.0" y="159.0" text-anchor="end">E2 W4A16, per-layer table in host memory</text>
+<text x="488.2" y="159.0" text-anchor="start" class="muted">refit not measured</text>
+<circle cx="476.2" cy="155.0" r="5" fill="var(--series-1)" stroke="var(--surface)" stroke-width="2"><title>E2 W4A16, per-layer table in host memory: stock ECE 0.0406</title></circle>
+<text x="322.0" y="181.0" text-anchor="end">E2 W4A16, INT8 per-layer table</text>
+<line class="link" x1="495.6" y1="177.0" x2="575.2" y2="177.0"/>
+<circle cx="575.2" cy="177.0" r="5" fill="var(--series-2)" stroke="var(--surface)" stroke-width="2"><title>E2 W4A16, INT8 per-layer table: refit ECE 0.0681</title></circle>
+<circle cx="495.6" cy="177.0" r="5" fill="var(--series-1)" stroke="var(--surface)" stroke-width="2"><title>E2 W4A16, INT8 per-layer table: stock ECE 0.0460</title></circle>
+<text x="322.0" y="203.0" text-anchor="end">Jetson W4A16, TensorRT-Edge-LLM 0.10.0</text>
+<line class="link" x1="471.5" y1="199.0" x2="593.4" y2="199.0"/>
+<circle cx="593.4" cy="199.0" r="5" fill="var(--series-2)" stroke="var(--surface)" stroke-width="2"><title>Jetson W4A16, TensorRT-Edge-LLM 0.10.0: refit ECE 0.0732</title></circle>
+<circle cx="471.5" cy="199.0" r="5" fill="var(--series-1)" stroke="var(--surface)" stroke-width="2"><title>Jetson W4A16, TensorRT-Edge-LLM 0.10.0: stock ECE 0.0393</title></circle>
+</svg>

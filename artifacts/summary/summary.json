@@ -1,0 +1,955 @@
+{
+  "schema_version": "1.0",
+  "gate": "B5",
+  "platform": "aggregate",
+  "source_platforms": [
+    "jetson_edge_verified",
+    "rtx3090_server"
+  ],
+  "timing_methods": {
+    "http_tcp_nodelay": "HTTP end to end, TCP_NODELAY listener, server-side synchronized",
+    "http_harness_listener": "HTTP end to end, B0 harness listener, server-side synchronized",
+    "direct_runtime_call": "one synchronized runtime call per request (no HTTP)"
+  },
+  "memory_definitions": {
+    "gpu_peak_allocation": "peak PyTorch GPU allocation during the timed run",
+    "unified_footprint": "unified-memory model footprint: idle MemAvailable minus the run's minimum, benchmark images excluded"
+  },
+  "quality_split": "val_eval (800 decisions); stock = upstream CALIBRATION.json, refit = per-row CALIBRATION fitted on cal_fit only",
+  "configurations": [
+    {
+      "id": "e0",
+      "label": "E0 eager BF16 (B0 baseline)",
+      "platform": "rtx3090_server",
+      "power_mode": null,
+      "engine": "basal eager (PyTorch)",
+      "precision": "BF16",
+      "timing_method": "http_tcp_nodelay",
+      "axis": "concurrency",
+      "points": [
+        {
+          "concurrency": 1,
+          "timing": {
+            "runs": 3,
+            "sources": [
+              "artifacts/b2/baseline_ipproto_tcp_timing.json",
+              "artifacts/b2/baseline_ipproto_tcp_repeat1_timing.json",
+              "artifacts/b2/baseline_ipproto_tcp_repeat2_timing.json"
+            ],
+            "p50_ms": 182.69415549730184,
+            "p95_ms": 189.85797375571565,
+            "p99_ms": 195.41635358546046,
+            "decisions_per_second": 5.448521135774755,
+            "timed_requests": 224,
+            "warmup_requests": 32
+          },
+          "memory": {
+            "gb": 16.671409664,
+            "definition": "gpu_peak_allocation",
+            "runs": 3,
+            "sources": [
+              "artifacts/b2/baseline_ipproto_tcp_timing.json",
+              "artifacts/b2/baseline_ipproto_tcp_repeat1_timing.json",
+              "artifacts/b2/baseline_ipproto_tcp_repeat2_timing.json"
+            ]
+          }
+        },
+        {
+          "concurrency": 8,
+          "timing": {
+            "runs": 3,
+            "sources": [
+              "artifacts/b2/baseline_ipproto_tcp_timing.json",
+              "artifacts/b2/baseline_ipproto_tcp_repeat1_timing.json",
+              "artifacts/b2/baseline_ipproto_tcp_repeat2_timing.json"
+            ],
+            "p50_ms": 1443.512785495841,
+            "p95_ms": 1457.4475454974163,
+            "p99_ms": 1462.429019970441,
+            "decisions_per_second": 5.538588312245113,
+            "timed_requests": 224,
+            "warmup_requests": 32
+          },
+          "memory": {
+            "gb": 16.671409664,
+            "definition": "gpu_peak_allocation",
+            "runs": 3,
+            "sources": [
+              "artifacts/b2/baseline_ipproto_tcp_timing.json",
+              "artifacts/b2/baseline_ipproto_tcp_repeat1_timing.json",
+              "artifacts/b2/baseline_ipproto_tcp_repeat2_timing.json"
+            ]
+          }
+        },
+        {
+          "concurrency": 32,
+          "timing": {
+            "runs": 3,
+            "sources": [
+              "artifacts/b2/baseline_ipproto_tcp_timing.json",
+              "artifacts/b2/baseline_ipproto_tcp_repeat1_timing.json",
+              "artifacts/b2/baseline_ipproto_tcp_repeat2_timing.json"
+            ],
+            "p50_ms": 5788.827603995742,
+            "p95_ms": 5826.291163253336,
+            "p99_ms": 5832.794784531434,
+            "decisions_per_second": 5.522001700578569,
+            "timed_requests": 224,
+            "warmup_requests": 32
+          },
+          "memory": {
+            "gb": 16.671409664,
+            "definition": "gpu_peak_allocation",
+            "runs": 3,
+            "sources": [
+              "artifacts/b2/baseline_ipproto_tcp_timing.json",
+              "artifacts/b2/baseline_ipproto_tcp_repeat1_timing.json",
+              "artifacts/b2/baseline_ipproto_tcp_repeat2_timing.json"
+            ]
+          }
+        }
+      ],
+      "quality": {
+        "source": "artifacts/b3/e0_val_eval.json",
+        "decisions": 800,
+        "stock": {
+          "accuracy": 0.76125,
+          "ece_uniform": 0.055671345527240276,
+          "ece_adaptive": 0.048734174114343436,
+          "brier": 0.3132374343576179,
+          "nll": 0.5844669088555412,
+          "accepted_at_5pct": 449,
+          "error_at_5pct": 0.062360801781737196
+        },
+        "refit": {
+          "accuracy": 0.76125,
+          "ece_uniform": 0.06628935991369389,
+          "ece_adaptive": 0.06918750350532334,
+          "brier": 0.30045577657936967,
+          "nll": 0.5372927258657826,
+          "accepted_at_5pct": 213,
+          "error_at_5pct": 0.0
+        },
+        "top1_ci95_vs_e0_pp": null
+      },
+      "notes": []
+    },
+    {
+      "id": "e0d",
+      "label": "Default server: E0v+compile+ple-offload (ADR-0005)",
+      "platform": "rtx3090_server",
+      "power_mode": null,
+      "engine": "basal eager (PyTorch), compiled vision stage",
+      "precision": "BF16, per-layer table in host memory",
+      "timing_method": "http_tcp_nodelay",
+      "axis": "concurrency",
+      "points": [
+        {
+          "concurrency": 1,
+          "timing": {
+            "runs": 3,
+            "sources": [
+              "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_timing.json",
+              "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_repeat1_timing.json",
+              "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_repeat2_timing.json"
+            ],
+            "p50_ms": 90.81272150069708,
+            "p95_ms": 98.31259545244393,
+            "p99_ms": 103.28834635816749,
+            "decisions_per_second": 10.897924027658888,
+            "timed_requests": 224,
+            "warmup_requests": 32
+          },
+          "memory": {
+            "gb": 10.368597504,
+            "definition": "gpu_peak_allocation",
+            "runs": 3,
+            "sources": [
+              "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_timing.json",
+              "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_repeat1_timing.json",
+              "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_repeat2_timing.json"
+            ]
+          }
+        },
+        {
+          "concurrency": 8,
+          "timing": {
+            "runs": 3,
+            "sources": [
+              "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_timing.json",
+              "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_repeat1_timing.json",
+              "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_repeat2_timing.json"
+            ],
+            "p50_ms": 707.3426489951089,
+            "p95_ms": 725.5739282998547,
+            "p99_ms": 749.2689148877253,
+            "decisions_per_second": 11.285054339027441,
+            "timed_requests": 224,
+            "warmup_requests": 32
+          },
+          "memory": {
+            "gb": 10.368597504,
+            "definition": "gpu_peak_allocation",
+            "runs": 3,
+            "sources": [
+              "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_timing.json",
+              "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_repeat1_timing.json",
+              "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_repeat2_timing.json"
+            ]
+          }
+        },
+        {
+          "concurrency": 32,
+          "timing": {
+            "runs": 3,
+            "sources": [
+              "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_timing.json",
+              "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_repeat1_timing.json",
+              "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_repeat2_timing.json"
+            ],
+            "p50_ms": 2850.5216745033977,
+            "p95_ms": 2872.7948621482938,
+            "p99_ms": 2877.8900382221036,
+            "decisions_per_second": 11.214444348985015,
+            "timed_requests": 224,
+            "warmup_requests": 32
+          },
+          "memory": {
+            "gb": 10.368597504,
+            "definition": "gpu_peak_allocation",
+            "runs": 3,
+            "sources": [
+              "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_timing.json",
+              "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_repeat1_timing.json",
+              "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_repeat2_timing.json"
+            ]
+          }
+        }
+      ],
+      "quality": {
+        "source": "artifacts/b3/e0d_val_eval.json",
+        "decisions": 800,
+        "stock": {
+          "accuracy": 0.76125,
+          "ece_uniform": 0.05081039833689527,
+          "ece_adaptive": 0.03841544180879455,
+          "brier": 0.3139527000742468,
+          "nll": 0.5858474702391672,
+          "accepted_at_5pct": 446,
+          "error_at_5pct": 0.058295964125560484
+        },
+        "refit": {
+          "accuracy": 0.76125,
+          "ece_uniform": 0.07326460585790202,
+          "ece_adaptive": 0.07359411257437017,
+          "brier": 0.3011292676599922,
+          "nll": 0.5389097290557798,
+          "accepted_at_5pct": 214,
+          "error_at_5pct": 0.0
+        },
+        "top1_ci95_vs_e0_pp": [
+          -0.6250000000000089,
+          0.7499999999999951
+        ]
+      },
+      "notes": []
+    },
+    {
+      "id": "e1",
+      "label": "E1 vLLM BF16",
+      "platform": "rtx3090_server",
+      "power_mode": null,
+      "engine": "vLLM",
+      "precision": "BF16",
+      "timing_method": "http_tcp_nodelay",
+      "axis": "concurrency",
+      "points": [
+        {
+          "concurrency": 1,
+          "timing": {
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e1_timing_cold_c1_ipproto_tcp.json"
+            ],
+            "p50_ms": 98.15428650108515,
+            "p95_ms": 106.84046350252174,
+            "p99_ms": 112.38961727132846,
+            "decisions_per_second": 10.099374088484382,
+            "timed_requests": 224,
+            "warmup_requests": 32
+          },
+          "memory": {
+            "gb": 19.382668288,
+            "definition": "gpu_peak_allocation",
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e1_timing_cold_c32_memory.json"
+            ]
+          }
+        },
+        {
+          "concurrency": 8,
+          "timing": {
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e1_timing_cold_c8_ipproto_tcp.json"
+            ],
+            "p50_ms": 771.8662024999503,
+            "p95_ms": 788.8707564030483,
+            "p99_ms": 796.420101187905,
+            "decisions_per_second": 10.33751966732122,
+            "timed_requests": 224,
+            "warmup_requests": 32
+          },
+          "memory": {
+            "gb": 19.382668288,
+            "definition": "gpu_peak_allocation",
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e1_timing_cold_c32_memory.json"
+            ]
+          }
+        },
+        {
+          "concurrency": 32,
+          "timing": {
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e1_timing_cold_c32_ipproto_tcp.json"
+            ],
+            "p50_ms": 3093.0169515013404,
+            "p95_ms": 3118.5477741488285,
+            "p99_ms": 3125.5456582908664,
+            "decisions_per_second": 10.247151382722011,
+            "timed_requests": 224,
+            "warmup_requests": 32
+          },
+          "memory": {
+            "gb": 19.382668288,
+            "definition": "gpu_peak_allocation",
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e1_timing_cold_c32_memory.json"
+            ]
+          }
+        }
+      ],
+      "quality": {
+        "source": "artifacts/b3/e1_val_eval.json",
+        "decisions": 800,
+        "stock": {
+          "accuracy": 0.76375,
+          "ece_uniform": 0.052249532923193634,
+          "ece_adaptive": 0.04887781343539135,
+          "brier": 0.31373223287701485,
+          "nll": 0.5858862255100629,
+          "accepted_at_5pct": 450,
+          "error_at_5pct": 0.05555555555555558
+        },
+        "refit": {
+          "accuracy": 0.76375,
+          "ece_uniform": 0.06891601108861947,
+          "ece_adaptive": 0.06764551016244874,
+          "brier": 0.3016695875524975,
+          "nll": 0.5402397193963342,
+          "accepted_at_5pct": 211,
+          "error_at_5pct": 0.0
+        },
+        "top1_ci95_vs_e0_pp": [
+          -0.3749999999999923,
+          0.8750000000000036
+        ]
+      },
+      "notes": [
+        "vLLM memory from the C = 32 run with a 2 GiB KV pool (B2 definition)"
+      ]
+    },
+    {
+      "id": "e2",
+      "label": "E2 vLLM W4A16 (GPTQ)",
+      "platform": "rtx3090_server",
+      "power_mode": null,
+      "engine": "vLLM",
+      "precision": "W4A16",
+      "timing_method": "http_tcp_nodelay",
+      "axis": "concurrency",
+      "points": [
+        {
+          "concurrency": 1,
+          "timing": {
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e2_timing_cold_c1_ipproto_tcp.json"
+            ],
+            "p50_ms": 91.59039600126562,
+            "p95_ms": 104.1676383039885,
+            "p99_ms": 119.02100766972598,
+            "decisions_per_second": 10.712400125368603,
+            "timed_requests": 224,
+            "warmup_requests": 32
+          },
+          "memory": {
+            "gb": 13.6238464,
+            "definition": "gpu_peak_allocation",
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e2_timing_cold_c32_memory.json"
+            ]
+          }
+        },
+        {
+          "concurrency": 8,
+          "timing": {
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e2_timing_cold_c8_ipproto_tcp.json"
+            ],
+            "p50_ms": 706.1722979997285,
+            "p95_ms": 718.778654302514,
+            "p99_ms": 733.597248429578,
+            "decisions_per_second": 11.315722742227052,
+            "timed_requests": 224,
+            "warmup_requests": 32
+          },
+          "memory": {
+            "gb": 13.6238464,
+            "definition": "gpu_peak_allocation",
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e2_timing_cold_c32_memory.json"
+            ]
+          }
+        },
+        {
+          "concurrency": 32,
+          "timing": {
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e2_timing_cold_c32_ipproto_tcp.json"
+            ],
+            "p50_ms": 2860.907183501695,
+            "p95_ms": 2878.893747598704,
+            "p99_ms": 2887.2121645903826,
+            "decisions_per_second": 11.118769301349108,
+            "timed_requests": 224,
+            "warmup_requests": 32
+          },
+          "memory": {
+            "gb": 13.6238464,
+            "definition": "gpu_peak_allocation",
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e2_timing_cold_c32_memory.json"
+            ]
+          }
+        }
+      ],
+      "quality": {
+        "source": "artifacts/b3/e2_val_eval.json",
+        "decisions": 800,
+        "stock": {
+          "accuracy": 0.75875,
+          "ece_uniform": 0.04061540404665973,
+          "ece_adaptive": 0.040445382645660416,
+          "brier": 0.3151590725775527,
+          "nll": 0.5899297714445094,
+          "accepted_at_5pct": 433,
+          "error_at_5pct": 0.04618937644341803
+        },
+        "refit": {
+          "accuracy": 0.75875,
+          "ece_uniform": 0.06746373601960487,
+          "ece_adaptive": 0.07654778320858525,
+          "brier": 0.306059974637246,
+          "nll": 0.549002884998365,
+          "accepted_at_5pct": 228,
+          "error_at_5pct": 0.0
+        },
+        "top1_ci95_vs_e0_pp": [
+          -1.6249999999999987,
+          1.0000000000000009
+        ]
+      },
+      "notes": []
+    },
+    {
+      "id": "e2-ple-offload",
+      "label": "E2 W4A16, per-layer table in host memory",
+      "platform": "rtx3090_server",
+      "power_mode": null,
+      "engine": "vLLM",
+      "precision": "W4A16, per-layer table in host memory",
+      "timing_method": "http_tcp_nodelay",
+      "axis": "concurrency",
+      "points": [
+        {
+          "concurrency": 1,
+          "timing": {
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e2-ple-offload_timing_cold_c1_ipproto_tcp.json"
+            ],
+            "p50_ms": 91.69960749932216,
+            "p95_ms": 100.92314510075084,
+            "p99_ms": 106.23476256849244,
+            "decisions_per_second": 10.767336838682493,
+            "timed_requests": 224,
+            "warmup_requests": 32
+          },
+          "memory": {
+            "gb": 7.986507264,
+            "definition": "gpu_peak_allocation",
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e2-ple-offload_timing_cold_c32_memory.json"
+            ]
+          }
+        },
+        {
+          "concurrency": 8,
+          "timing": {
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e2-ple-offload_timing_cold_c8_ipproto_tcp.json"
+            ],
+            "p50_ms": 723.8885439983278,
+            "p95_ms": 736.946313853332,
+            "p99_ms": 749.4620053793187,
+            "decisions_per_second": 11.045888079899244,
+            "timed_requests": 224,
+            "warmup_requests": 32
+          },
+          "memory": {
+            "gb": 7.986507264,
+            "definition": "gpu_peak_allocation",
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e2-ple-offload_timing_cold_c32_memory.json"
+            ]
+          }
+        },
+        {
+          "concurrency": 32,
+          "timing": {
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e2-ple-offload_timing_cold_c32_ipproto_tcp.json"
+            ],
+            "p50_ms": 2892.5021795002976,
+            "p95_ms": 2926.186519548355,
+            "p99_ms": 2936.3766478905018,
+            "decisions_per_second": 10.984913001578578,
+            "timed_requests": 224,
+            "warmup_requests": 32
+          },
+          "memory": {
+            "gb": 7.986507264,
+            "definition": "gpu_peak_allocation",
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e2-ple-offload_timing_cold_c32_memory.json"
+            ]
+          }
+        }
+      ],
+      "quality": {
+        "source": "artifacts/b2/e2-ple-offload_eval.json",
+        "decisions": 800,
+        "stock": {
+          "accuracy": 0.75875,
+          "ece_uniform": 0.04061540404665973,
+          "ece_adaptive": 0.040445382645660416,
+          "brier": 0.3151590725775527,
+          "nll": 0.5899297714445094,
+          "accepted_at_5pct": 433,
+          "error_at_5pct": 0.04618937644341803
+        },
+        "refit": null,
+        "top1_ci95_vs_e0_pp": null
+      },
+      "notes": [
+        "no B3 scoring: stock quality from its B2 evaluation; refit not measured"
+      ]
+    },
+    {
+      "id": "e2-ple-int8",
+      "label": "E2 W4A16, INT8 per-layer table",
+      "platform": "rtx3090_server",
+      "power_mode": null,
+      "engine": "vLLM",
+      "precision": "W4A16, INT8 per-layer table",
+      "timing_method": "http_harness_listener",
+      "axis": "concurrency",
+      "points": [
+        {
+          "concurrency": 1,
+          "timing": {
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e2-ple-int8_timing_cold_c1.json"
+            ],
+            "p50_ms": 130.9956865006825,
+            "p95_ms": 139.33978640234272,
+            "p99_ms": 144.64120382079273,
+            "decisions_per_second": 7.587752203238361,
+            "timed_requests": 224,
+            "warmup_requests": 32
+          },
+          "memory": {
+            "gb": 10.850067968,
+            "definition": "gpu_peak_allocation",
+            "runs": 3,
+            "sources": [
+              "artifacts/b2/e2-ple-int8_timing_cold_c32_memory.json",
+              "artifacts/b2/e2-ple-int8_timing_cold_c32_memory_repeat1.json",
+              "artifacts/b2/e2-ple-int8_timing_cold_c32_memory_repeat2.json"
+            ]
+          }
+        },
+        {
+          "concurrency": 8,
+          "timing": {
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e2-ple-int8_timing_cold_c8.json"
+            ],
+            "p50_ms": 694.8703480011318,
+            "p95_ms": 719.4412315995578,
+            "p99_ms": 737.7955908666627,
+            "decisions_per_second": 11.466551830202496,
+            "timed_requests": 224,
+            "warmup_requests": 32
+          },
+          "memory": {
+            "gb": 10.850067968,
+            "definition": "gpu_peak_allocation",
+            "runs": 3,
+            "sources": [
+              "artifacts/b2/e2-ple-int8_timing_cold_c32_memory.json",
+              "artifacts/b2/e2-ple-int8_timing_cold_c32_memory_repeat1.json",
+              "artifacts/b2/e2-ple-int8_timing_cold_c32_memory_repeat2.json"
+            ]
+          }
+        },
+        {
+          "concurrency": 32,
+          "timing": {
+            "runs": 1,
+            "sources": [
+              "artifacts/b2/e2-ple-int8_timing_cold_c32.json"
+            ],
+            "p50_ms": 2830.4265409969958,
+            "p95_ms": 2866.225098103314,
+            "p99_ms": 2874.214640277569,
+            "decisions_per_second": 11.21082849495849,
+            "timed_requests": 224,
+            "warmup_requests": 32
+          },
+          "memory": {
+            "gb": 10.850067968,
+            "definition": "gpu_peak_allocation",
+            "runs": 3,
+            "sources": [
+              "artifacts/b2/e2-ple-int8_timing_cold_c32_memory.json",
+              "artifacts/b2/e2-ple-int8_timing_cold_c32_memory_repeat1.json",
+              "artifacts/b2/e2-ple-int8_timing_cold_c32_memory_repeat2.json"
+            ]
+          }
+        }
+      ],
+      "quality": {
+        "source": "artifacts/b3/e2-ple-int8_val_eval.json",
+        "decisions": 800,
+        "stock": {
+          "accuracy": 0.765,
+          "ece_uniform": 0.045989295370873054,
+          "ece_adaptive": 0.04401209036005719,
+          "brier": 0.3153802378031575,
+          "nll": 0.5906751834336591,
+          "accepted_at_5pct": 434,
+          "error_at_5pct": 0.04608294930875578
+        },
+        "refit": {
+          "accuracy": 0.765,
+          "ece_uniform": 0.0681047402008414,
+          "ece_adaptive": 0.07084661737305548,
+          "brier": 0.30551632717612737,
+          "nll": 0.5492501474833792,
+          "accepted_at_5pct": 220,
+          "error_at_5pct": 0.0
+        },
+        "top1_ci95_vs_e0_pp": [
+          -0.7500000000000062,
+          1.6249999999999987
+        ]
+      },
+      "notes": [
+        "no TCP_NODELAY run exists: timed with the harness listener"
+      ]
+    },
+    {
+      "id": "jetson",
+      "label": "Jetson W4A16, TensorRT-Edge-LLM 0.10.0",
+      "platform": "jetson_edge_verified",
+      "power_mode": "40W",
+      "engine": "TensorRT-Edge-LLM 0.10.0 + 4 patches",
+      "precision": "W4A16 (FP16 activations)",
+      "timing_method": "direct_runtime_call",
+      "axis": "batch",
+      "points": [
+        {
+          "batch": 1,
+          "timing": {
+            "runs": 1,
+            "sources": [
+              "artifacts/b4/jetson_int4_latency_b1_device_copy.json"
+            ],
+            "p50_ms": 409.4077739864588,
+            "p95_ms": 473.6890856060199,
+            "p99_ms": 478.5503794637043,
+            "decisions_per_second": 2.399589461215359,
+            "timed_requests": 200,
+            "warmup_requests": 20
+          },
+          "memory": {
+            "gb": 11.049027584,
+            "definition": "unified_footprint",
+            "runs": 1,
+            "sources": [
+              "artifacts/b4/jetson_memory.json"
+            ]
+          }
+        },
+        {
+          "batch": 4,
+          "timing": {
+            "runs": 1,
+            "sources": [
+              "artifacts/b4/jetson_int4_latency_b4_device_copy.json"
+            ],
+            "p50_ms": 1764.5668510813266,
+            "p95_ms": 1964.087436295813,
+            "p99_ms": 1966.1282122856937,
+            "decisions_per_second": 2.2233640455881822,
+            "timed_requests": 200,
+            "warmup_requests": 20
+          },
+          "memory": {
+            "gb": 11.101632512,
+            "definition": "unified_footprint",
+            "runs": 1,
+            "sources": [
+              "artifacts/b4/jetson_memory.json"
+            ]
+          }
+        }
+      ],
+      "quality": {
+        "source": "artifacts/b4/jetson_int4_val_eval.json",
+        "decisions": 800,
+        "stock": {
+          "accuracy": 0.76,
+          "ece_uniform": 0.03929369328520385,
+          "ece_adaptive": 0.04188416332574527,
+          "brier": 0.3126958124119746,
+          "nll": 0.5857258007411761,
+          "accepted_at_5pct": 434,
+          "error_at_5pct": 0.04377880184331795
+        },
+        "refit": {
+          "accuracy": 0.76,
+          "ece_uniform": 0.07317439595438828,
+          "ece_adaptive": 0.07143231117133435,
+          "brier": 0.3021898872573566,
+          "nll": 0.5422979298296551,
+          "accepted_at_5pct": 222,
+          "error_at_5pct": 0.0
+        },
+        "top1_ci95_vs_e0_pp": [
+          -1.2499999999999956,
+          1.0000000000000009
+        ]
+      },
+      "notes": [
+        "runtime default image path (device copy); the copy-free path ties",
+        "quality scored from board logits at B = 1; B = 4 matches B = 1 on cal_fit (0 of 500 flips)"
+      ]
+    }
+  ],
+  "git_commit": "b16c1b5db61abc7842f2f2cc95c55aa8cd54fef6",
+  "git_dirty": false,
+  "timestamp_utc": "2026-12-01T17:10:42.065426+00:00",
+  "command": "basal-opt report",
+  "sources": {
+    "artifacts/b2/baseline_ipproto_tcp_timing.json": {
+      "sha256": "ffc4bc40b91439fa862b0adae1a6346d306aa99d4db629fa0a6bf74f2790695e",
+      "git_commit": "bc872d239390d772e1918d95c1555eb12b271906",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/baseline_ipproto_tcp_repeat1_timing.json": {
+      "sha256": "b082802fbbf010dfa8a82a45ebf5c30f18ad468adb894a9959743119d4f07319",
+      "git_commit": "4034840731d81910ce8d70e77eb3e79ef66fc3e4",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/baseline_ipproto_tcp_repeat2_timing.json": {
+      "sha256": "151e2addf3d4c79b846d531c77964d54186632c4fae0c905874c5591266bfb0e",
+      "git_commit": "4034840731d81910ce8d70e77eb3e79ef66fc3e4",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b3/e0_val_eval.json": {
+      "sha256": "6d9c5dad4e01b5e29e31f501856ae36a48d6c7b51ff88527b75d995920094deb",
+      "git_commit": "44378c8e67dd980d17ab2c1429f757ac6296b436",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_timing.json": {
+      "sha256": "73a8497bf0946cbeb3f6d41908238a29b7d965216ddad3d3e64b7527e9fa3b66",
+      "git_commit": "12de5d6b66396efbcecd6b550255186c0d60aeb1",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_repeat1_timing.json": {
+      "sha256": "ab477f80e5d5de904d1e1700d862a2cacabee947f6c900cfb4a42aa3d3bb92ad",
+      "git_commit": "4034840731d81910ce8d70e77eb3e79ef66fc3e4",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e0v_compile_ple-offload_ipproto_tcp_repeat2_timing.json": {
+      "sha256": "fb69c001d96b6a10c7e07e42af4ac737371cd920e9a7a1e8c34b82e3bcb5bb0d",
+      "git_commit": "4034840731d81910ce8d70e77eb3e79ef66fc3e4",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b3/e0d_val_eval.json": {
+      "sha256": "a68e0c8a95cc98653b00f39bd0785509e89bf53752ebe49b943d6ef9fc525e96",
+      "git_commit": "44378c8e67dd980d17ab2c1429f757ac6296b436",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e1_timing_cold_c1_ipproto_tcp.json": {
+      "sha256": "9dbe3515953e74c8cc1490e5964c21cc74f5cbe77eedb5ffd970d39842a05cc5",
+      "git_commit": "bc872d239390d772e1918d95c1555eb12b271906",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e1_timing_cold_c32_memory.json": {
+      "sha256": "eaf71a29d9d864215706c235af3618323862d357ab872ca44a1f65a2683a6776",
+      "git_commit": "666dd64f27eb1fe24edc27ac00019d1d3fe6efe1",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e1_timing_cold_c8_ipproto_tcp.json": {
+      "sha256": "b5bd403fb2d48467a67506070e75fc6653d336b16187b3f8b0add465c17aa7c0",
+      "git_commit": "bc872d239390d772e1918d95c1555eb12b271906",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e1_timing_cold_c32_ipproto_tcp.json": {
+      "sha256": "ce655d335773407be39b9c1a560c1376da8b9239ffbd1fbd0ac3616f184d325f",
+      "git_commit": "bc872d239390d772e1918d95c1555eb12b271906",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b3/e1_val_eval.json": {
+      "sha256": "2013ae7593a537b28da63527a722fb0ea9eadd5c4b486d16cbc4fc3441396e1a",
+      "git_commit": "44378c8e67dd980d17ab2c1429f757ac6296b436",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e2_timing_cold_c1_ipproto_tcp.json": {
+      "sha256": "f6bfe9edfc43dfd1d4a05d8ea3f7c26a2eef87b8c8776461520f34495511219a",
+      "git_commit": "bc872d239390d772e1918d95c1555eb12b271906",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e2_timing_cold_c32_memory.json": {
+      "sha256": "3f6db8e1206948143d42761135f6538b5331291aba254f751ac05a0aaa6f391a",
+      "git_commit": "666dd64f27eb1fe24edc27ac00019d1d3fe6efe1",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e2_timing_cold_c8_ipproto_tcp.json": {
+      "sha256": "b6b6f206eaeeec552d3ded36ffdbef747cfa3f1daad5feeff00ef34a1e9d3030",
+      "git_commit": "bc872d239390d772e1918d95c1555eb12b271906",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e2_timing_cold_c32_ipproto_tcp.json": {
+      "sha256": "19034a92ec9de5b011d527bbc8a16df59fc2bb8866f28d5e1dc32b9aa1d2011c",
+      "git_commit": "bc872d239390d772e1918d95c1555eb12b271906",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b3/e2_val_eval.json": {
+      "sha256": "0d202a9f287260ae74d25032b666279249470231c1a092c8a4b9e2452dc4872b",
+      "git_commit": "44378c8e67dd980d17ab2c1429f757ac6296b436",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e2-ple-offload_timing_cold_c1_ipproto_tcp.json": {
+      "sha256": "37475c80697313d84680f1aa2565d5e58833bf38f69e891e7affba9d4bd74b18",
+      "git_commit": "bc872d239390d772e1918d95c1555eb12b271906",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e2-ple-offload_timing_cold_c32_memory.json": {
+      "sha256": "65eed703c8c857aefff7ff2f1f468e8c5ab3b4b441aef520a5a04f2c19009c2e",
+      "git_commit": "6a35025c05088e6d4af8bdc672c7d72e12507fe1",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e2-ple-offload_timing_cold_c8_ipproto_tcp.json": {
+      "sha256": "aae22656e504c6c23c7e724a42cc6c432a621e91c61e5c92ec9188a6f9a3b65b",
+      "git_commit": "bc872d239390d772e1918d95c1555eb12b271906",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e2-ple-offload_timing_cold_c32_ipproto_tcp.json": {
+      "sha256": "7482f0a3ad0e8ecf13740a866d94a3f3e2b2b6978280e726f4e9adcd4843d9dd",
+      "git_commit": "bc872d239390d772e1918d95c1555eb12b271906",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e2-ple-offload_eval.json": {
+      "sha256": "984d18ecc6343e1a0cb54a7190879fd3b757d9c7d1d95a4b027379bba06a8f6f",
+      "git_commit": "6a35025c05088e6d4af8bdc672c7d72e12507fe1",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e2-ple-int8_timing_cold_c1.json": {
+      "sha256": "9659fbac6651f1cc8bb0a1a361f98b9a08b8c76071c9439eceb9625a1d4a3c9f",
+      "git_commit": "6a35025c05088e6d4af8bdc672c7d72e12507fe1",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e2-ple-int8_timing_cold_c32_memory.json": {
+      "sha256": "185d41d3fba1ae05f89c1c0a01cbc2d01b0d592620a7d35cb7888f65fc5b5bc8",
+      "git_commit": "6a35025c05088e6d4af8bdc672c7d72e12507fe1",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e2-ple-int8_timing_cold_c32_memory_repeat1.json": {
+      "sha256": "45fad0bce4af8d54eadb5ab8ac9667f5ab788c69c6c63729f1929da248b9734a",
+      "git_commit": "4034840731d81910ce8d70e77eb3e79ef66fc3e4",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e2-ple-int8_timing_cold_c32_memory_repeat2.json": {
+      "sha256": "c847a5b6c203fa45c77633c3d6aa8cac8abef1e5615b15e9bd97b8edabf45ecc",
+      "git_commit": "4034840731d81910ce8d70e77eb3e79ef66fc3e4",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e2-ple-int8_timing_cold_c8.json": {
+      "sha256": "4020147e6d69fc6404213bf3b9f4493eb97fdff9696b3460bd37a6542c2c86af",
+      "git_commit": "6a35025c05088e6d4af8bdc672c7d72e12507fe1",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b2/e2-ple-int8_timing_cold_c32.json": {
+      "sha256": "0b16173365d2e0ceaa703060734d2bfda66c2e90ed7301d3eea2413354ae28a0",
+      "git_commit": "6a35025c05088e6d4af8bdc672c7d72e12507fe1",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b3/e2-ple-int8_val_eval.json": {
+      "sha256": "643d935bba52ce6b1abee6ae018317f580be0b2e811689b68171c719e7ddad4d",
+      "git_commit": "44378c8e67dd980d17ab2c1429f757ac6296b436",
+      "platform": "rtx3090_server"
+    },
+    "artifacts/b4/jetson_int4_latency_b1_device_copy.json": {
+      "sha256": "8d9e2220511719c1e0e1dceb1d3caae3cd3b1f5a8e1d45cb0de9dedc59b53675",
+      "git_commit": "21fb23a7eb79a21cc9aa384c41d3b2665750d815",
+      "platform": "jetson_edge_verified"
+    },
+    "artifacts/b4/jetson_memory.json": {
+      "sha256": "947b62f5d29329defea11093855efc2e7e764a493b3d6db6186514a76ab06ab5",
+      "git_commit": "0523e09b5b6fa56ae385d96e0cfe7beacf83ece3",
+      "platform": "jetson_edge_verified"
+    },
+    "artifacts/b4/jetson_int4_latency_b4_device_copy.json": {
+      "sha256": "b1c55e126b67affd24d93f63af6a5947399a6c4eafbf8ffc083e36ba1628cc31",
+      "git_commit": "21fb23a7eb79a21cc9aa384c41d3b2665750d815",
+      "platform": "jetson_edge_verified"
+    },
+    "artifacts/b4/jetson_int4_val_eval.json": {
+      "sha256": "25505dd8ba195b9d973530ae17081b5d90776af9a008c33e906878c27afe80bc",
+      "git_commit": "957d5064116d61531d541328c0169c6a70ad5a22",
+      "platform": "rtx3090_server"
+    }
+  }
+}
