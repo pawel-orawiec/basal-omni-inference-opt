@@ -7,6 +7,9 @@ Writes SVG to `artifacts/b3/plots/`:
 - `risk_coverage.svg`: selective error against coverage for E0, E2 and E2-ple-int8, stock and refit;
 - `score_drift.svg`: per-decision centered option-score differences against E0.
 
+With `--add-row jetson_int4 --plots artifacts/b4/plots` (Gate B4), the Jetson row is drawn beside
+the B3 rows in every figure.
+
 Uses the same inputs and checks as `score_b3.py`. CPU only; standard library plus numpy.
 """
 
@@ -29,13 +32,13 @@ from basal_opt.eval.metrics import Decision, quality
 
 PLOTS = ARTIFACTS / "plots"
 BINS = 15
-SERIES = ("var(--series-1)", "var(--series-2)", "var(--series-3)")
+SERIES = ("var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)")
 STYLE = """<style>
 svg { --surface: #ffffff; --text: #191919; --muted: #666666; --grid: #e6e6e6;
-  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; }
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600; }
 @media (prefers-color-scheme: dark) { svg { --surface: #191919; --text: #efefef;
   --muted: #9c9c9c; --grid: #333333; --series-1: #338ced; --series-2: #e76624;
-  --series-3: #00a888; } }
+  --series-3: #00a888; --series-4: #d28e05; } }
 text { font: 12px system-ui, sans-serif; fill: var(--text); }
 .muted { fill: var(--muted); } .title { font-weight: 600; font-size: 13px; }
 .grid { stroke: var(--grid); stroke-width: 1; }
@@ -187,9 +190,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True, type=Path)
     parser.add_argument("--data", type=Path, default=Path("benchmarks/data"))
+    parser.add_argument(
+        "--add-row", action="append", default=[], choices=sorted(set(ROWS) - set(B3_ROWS))
+    )
+    parser.add_argument("--plots", type=Path, default=PLOTS)
     args = parser.parse_args()
     require_platform_architecture("rtx3090_server")
-    names = list(B3_ROWS)
+    names = list(B3_ROWS) + args.add_row
     files = calibrations(args.model, names)
     paths = benchmark_paths(args.data, "v2")
     frozen = json.loads(paths.lock.read_text())["splits"][SPLIT]
@@ -203,18 +210,21 @@ def main() -> None:
         rows[name, "refit"] = decisions(samples, values[name], refit)
 
     size, gap = 220, 90
-    canvas = Canvas(3 * (size + gap) + 40, size + 120, "B3 reliability: BF16 vs W4A16")
-    for i, (name, scheme, title) in enumerate(
-        (
-            (REFERENCE, "refit", "E0 BF16, refit"),
-            ("e2", "stock", "E2 W4A16, stock"),
-            ("e2", "refit", "E2 W4A16, refit"),
-        )
-    ):
+    panels = [
+        (REFERENCE, "refit", "E0 BF16, refit"),
+        ("e2", "stock", "E2 W4A16, stock"),
+        ("e2", "refit", "E2 W4A16, refit"),
+    ] + [
+        (name, scheme, f"{name}, {scheme}")
+        for name in args.add_row
+        for scheme in ("stock", "refit")
+    ]
+    canvas = Canvas(len(panels) * (size + gap) + 40, size + 120, "B3 reliability: BF16 vs W4A16")
+    for i, (name, scheme, title) in enumerate(panels):
         panel = Panel(canvas, 70 + i * (size + gap), 40, size, title)
         reliability(panel, rows[name, scheme])
         panel.labels("confidence", "accuracy")
-    canvas.save(PLOTS / "reliability.svg")
+    canvas.save(args.plots / "reliability.svg")
 
     canvas = Canvas(len(names) * (size + gap) + 40, 2 * (size + 90) + 30, "B3 reliability")
     for i, name in enumerate(names):
@@ -228,17 +238,18 @@ def main() -> None:
             )
             reliability(panel, rows[name, scheme])
             panel.labels("confidence", "accuracy")
-    canvas.save(PLOTS / "reliability_all.svg")
+    canvas.save(args.plots / "reliability_all.svg")
 
     top = 0.3
     shown = [(REFERENCE, "E0 BF16"), ("e2", "E2 W4A16"), ("e2-ple-int8", "E2-ple-int8")]
+    shown += [(name, name) for name in args.add_row]
     canvas = Canvas(2 * (size + 110) + 40, size + 120, "B3 risk-coverage")
     for j, scheme in enumerate(("stock", "refit")):
         panel = Panel(canvas, 70 + j * (size + 110), 60, size, f"{scheme} calibration", ytop=top)
         risk_coverage(panel, [(label, rows[name, scheme]) for name, label in shown], top)
         panel.labels("coverage (most confident first)", "selective error")
     legend(canvas, 70, 22, [label for _, label in shown])
-    canvas.save(PLOTS / "risk_coverage.svg")
+    canvas.save(args.plots / "risk_coverage.svg")
 
     others = [name for name in names if name != REFERENCE]
     canvas = Canvas(len(others) * (size + gap) + 40, size + 120, "B3 option-score drift vs E0")
@@ -273,8 +284,8 @@ def main() -> None:
                 "</title></rect>"
             )
         panel.labels(f"centered score difference (clipped to ±{limit:g})", "share of peak bin")
-    canvas.save(PLOTS / "score_drift.svg")
-    print(f"wrote {sorted(p.name for p in PLOTS.glob('*.svg'))}")
+    canvas.save(args.plots / "score_drift.svg")
+    print(f"wrote {sorted(p.name for p in args.plots.glob('*.svg'))}")
 
 
 if __name__ == "__main__":
