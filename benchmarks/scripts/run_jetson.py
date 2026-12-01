@@ -49,6 +49,14 @@ def run(command: list[str]) -> str:
     return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
 
 
+def plugin_env(runtime: Path) -> dict[str, str]:
+    """Environment for the runtime's tools: its plugin library is found only via this variable
+    (the default is a path relative to the working directory)."""
+    env = dict(os.environ)
+    env["EDGELLM_PLUGIN_PATH"] = str((runtime / "libNvInfer_edgellm_plugin.so").resolve())
+    return env
+
+
 def power_mode() -> dict[str, str]:
     """`nvpmodel -q` must report 40W, mode 4 (never MAXN_SUPER); refuse anything else."""
     lines = [line.strip() for line in run(["nvpmodel", "-q"]).splitlines() if line.strip()]
@@ -169,7 +177,7 @@ def main() -> None:
             f"--outputFile={response_file}",
         ]
         start = time.perf_counter()
-        subprocess.run(command, check=True)
+        subprocess.run(command, check=True, env=plugin_env(args.runtime))
         wall = time.perf_counter() - start
         responses = json.loads(response_file.read_text())["responses"]
     if [r["request_idx"] for r in responses] != list(range(len(records))):

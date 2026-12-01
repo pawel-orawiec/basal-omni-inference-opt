@@ -17,7 +17,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from run_jetson import EXPORT_RECORD, board, power_mode, run, sha256
+from run_jetson import EXPORT_RECORD, board, plugin_env, power_mode, run, sha256
 
 from basal_opt.common.platform import require_platform_architecture
 
@@ -64,7 +64,7 @@ def main() -> None:
     seconds = {}
     for name, command in commands.items():
         start = time.perf_counter()
-        subprocess.run(command, check=True)
+        subprocess.run(command, check=True, env=plugin_env(args.runtime))
         seconds[name] = time.perf_counter() - start
     files = sorted(p for p in args.engines.rglob("*") if p.is_file())
     repack = json.loads(REPACK_RECORD.read_text())

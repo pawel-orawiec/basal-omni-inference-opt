@@ -30,7 +30,16 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from run_jetson import EXPORT_RECORD, INPUTS_RECORD, VOCAB_RECORD, board, power_mode, run, sha256
+from run_jetson import (
+    EXPORT_RECORD,
+    INPUTS_RECORD,
+    VOCAB_RECORD,
+    board,
+    plugin_env,
+    power_mode,
+    run,
+    sha256,
+)
 
 from basal_opt.common.platform import require_platform_architecture
 
@@ -113,7 +122,7 @@ def main() -> None:
         for p in sorted(args.engines.rglob("*"))
         if p.is_file() and p.suffix in (".engine", ".json", ".safetensors")
     }
-    os.environ.setdefault("EDGELLM_PLUGIN_PATH", str(args.runtime / "libNvInfer_edgellm_plugin.so"))
+    os.environ["EDGELLM_PLUGIN_PATH"] = plugin_env(args.runtime)["EDGELLM_PLUGIN_PATH"]
     sys.path.insert(0, str(args.runtime / "pybind"))
     ellm: Any = importlib.import_module("_edgellm_runtime")
 
