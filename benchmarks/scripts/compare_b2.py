@@ -25,11 +25,13 @@ REFERENCE = Path("artifacts/b0/v2/baseline_eval.json")
 LOCK = Path("benchmarks/frozen/basal-mm-v2.lock.json")
 
 
-def logits(record: dict[str, Any], ids: list[str]) -> Any:
+def logits(record: dict[str, Any], ids: list[str], folder: Path | None = None) -> Any:
+    """The record's val_eval archive; `folder` holds it under its own name instead (B5 re-runs)."""
     archive = record["golden_logits"]["val_eval"]
-    if sha256(Path(archive["path"])) != archive["sha256"]:
-        raise ValueError(f"logit archive checksum mismatch for {archive['path']}")
-    with np.load(archive["path"], allow_pickle=False) as data:
+    path = Path(archive["path"]) if folder is None else folder / Path(archive["path"]).name
+    if sha256(path) != archive["sha256"]:
+        raise ValueError(f"logit archive checksum mismatch for {path}")
+    with np.load(path, allow_pickle=False) as data:
         if data["sample_ids"].tolist() != ids:
             raise ValueError(f"{archive['path']} is not in frozen val_eval order")
         return {key: data[key] for key in ("offsets", "option_logits", "option_token_ids")}
@@ -44,6 +46,12 @@ def main() -> None:
     parser.add_argument(
         "--reference", default=REFERENCE, type=Path, help="B = 1 reference evaluation JSON"
     )
+    parser.add_argument(
+        "--candidate-archives",
+        type=Path,
+        help="folder holding the candidate's archive (a re-run made in another checkout)",
+    )
+    parser.add_argument("--gate", default="B2", help="gate recorded in the output (B5 re-runs)")
     args = parser.parse_args()
 
     reference = json.loads(args.reference.read_text())
@@ -54,7 +62,7 @@ def main() -> None:
     lock = json.loads(LOCK.read_text())
     rows = read_split(args.data, "val_eval", lock["splits"]["val_eval"])
     ids = [row["sample_id"] for row in rows]
-    ref, test = logits(reference, ids), logits(candidate, ids)
+    ref, test = logits(reference, ids), logits(candidate, ids, args.candidate_archives)
     if not all(np.array_equal(ref[k], test[k]) for k in ("offsets", "option_token_ids")):
         raise ValueError("reference and candidate option positions are not aligned")
 
@@ -102,7 +110,7 @@ def main() -> None:
         args.output,
         {
             **{key: candidate[key] for key in ("platform", "hardware", "software", "model")},
-            "gate": "B2",
+            "gate": args.gate,
             "comparison": "candidate vs a B = 1 reference's golden logits, val_eval",
             "reference_eval": str(args.reference),
             "reference_git_commit": reference["git_commit"],
