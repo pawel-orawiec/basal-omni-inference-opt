@@ -3,6 +3,7 @@
 import numpy as np
 import pytest
 
+from basal_opt.quant.config_compat import to_global_head_dim
 from basal_opt.quant.gptq_layout import (
     gptq_zeros,
     pack_gptq,
@@ -49,3 +50,29 @@ def test_rejects_out_of_range() -> None:
         pack_gptq(np.full((1, 8), 8, dtype=np.int8))
     with pytest.raises(ValueError):
         unpack_compressed(np.zeros((2, 3), dtype=np.int32), 16)
+
+
+def gemma_config(overrides: dict[str, dict[str, int]]) -> dict[str, object]:
+    kinds = ["sliding_attention"] * 5 + ["full_attention"]
+    return {
+        "text_config": {"layer_types": kinds * 2, "head_dim": 256, "per_layer_config": overrides}
+    }
+
+
+def test_per_layer_config_folds_to_global_head_dim() -> None:
+    config = gemma_config({"05": {"head_dim": 512}, "11": {"head_dim": 512}})
+    text = to_global_head_dim(config)["text_config"]
+    assert isinstance(text, dict)
+    assert text["global_head_dim"] == 512 and "per_layer_config" not in text
+    assert "per_layer_config" in config["text_config"]  # type: ignore[operator]
+
+
+def test_per_layer_config_refuses_other_shapes() -> None:
+    with pytest.raises(ValueError):
+        to_global_head_dim(gemma_config({"05": {"head_dim": 512}}))
+    with pytest.raises(ValueError):
+        to_global_head_dim(gemma_config({"05": {"head_dim": 512}, "11": {"head_dim": 256}}))
+    with pytest.raises(ValueError):
+        to_global_head_dim(
+            gemma_config({"05": {"num_key_value_heads": 1}, "11": {"num_key_value_heads": 1}})
+        )

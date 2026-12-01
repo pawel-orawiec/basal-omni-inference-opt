@@ -28,6 +28,7 @@ import torch
 from build_dataset import sha256
 
 from basal_opt.common.platform import require_platform_architecture
+from basal_opt.quant.config_compat import to_global_head_dim
 from basal_opt.quant.gptq_layout import gptq_zeros, pack_gptq, unpack_compressed
 
 BUILD = Path("artifacts/b2/w4a16_build_gptq.json")
@@ -113,6 +114,8 @@ def main() -> None:
     for item in args.checkpoint.iterdir():
         if item.is_file() and item.name not in {"model.safetensors", "config.json", "recipe.yaml"}:
             shutil.copy2(item, args.output / item.name)
+    # transformers 5.14.1 (pinned by the exporter) cannot read per_layer_config
+    config = to_global_head_dim(config)
     config["quantization_config"] = {
         "quant_method": "gptq",
         "bits": 4,
@@ -153,6 +156,7 @@ def main() -> None:
         },
         "scheme": {"bits": 4, "group_size": group, "symmetric": True, "zero_point": 8},
         "converted_modules": len(converted),
+        "config_translation": "text_config.per_layer_config -> global_head_dim (exact inverse)",
         "checks": {
             "codes_equal_compressed_tensors_unpack": True,
             "codes_equal_edgellm_gptq_unpack": True,
