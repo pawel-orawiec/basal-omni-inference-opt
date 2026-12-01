@@ -7,7 +7,9 @@ host wall time around it is synchronized GPU time (Rule 1). Images are decoded o
 timing (PNG decode is not part of a decision); everything after that is inside the timed call:
 image upload, vision encoder, prefill, readout.
 
-Decisions are the frozen `cal_fit` inputs, in order, cycled. No labels are read.
+Decisions are the first `--pool` (default 100) frozen `cal_fit` inputs, in order, cycled. No
+labels are read. Their decoded images stay in pinned host memory for the whole run; the record
+gives those bytes so the model's own footprint can be separated from them.
 
 `--zero-copy` sets `EDGELLM_ZERO_COPY_IMAGES=1` (runtime patch 0004): the normalize kernel reads
 each pre-sized image from the pinned host buffer instead of a device copy. Process CPU time over the
@@ -122,6 +124,7 @@ def main() -> None:
     parser.add_argument("--engines", required=True, type=Path, help="engine root (llm/, visual/)")
     parser.add_argument("--batch-size", type=int, default=1, choices=(1, 4))
     parser.add_argument("--mode", choices=("latency", "soak"), default="latency")
+    parser.add_argument("--pool", type=int, default=100, help="decisions cycled (multiple of 4)")
     parser.add_argument("--warmup", type=int, default=20)
     parser.add_argument("--runs", type=int, default=200, help="timed requests (latency)")
     parser.add_argument("--seconds", type=float, default=1800.0, help="soak duration")
@@ -147,7 +150,10 @@ def main() -> None:
     manifest = args.inputs / "cal_fit.jsonl"
     if sha256(manifest) != inputs["manifest_sha256"]:
         raise RuntimeError("input manifest does not match its committed record")
-    records = [json.loads(line) for line in manifest.read_text().splitlines()]
+    records = [json.loads(line) for line in manifest.read_text().splitlines()][: args.pool]
+    if len(records) != args.pool or args.pool % 4:
+        raise SystemExit("--pool must be a multiple of 4 and at most the split size")
+    image_bytes = sum(r["image_height"] * r["image_width"] * 3 for r in records)
     engines = {
         str(p.relative_to(args.engines)): sha256(p)
         for p in sorted(args.engines.rglob("*"))
@@ -285,7 +291,12 @@ def main() -> None:
         },
         "engines": engines,
         "export_record": str(EXPORT_RECORD),
-        "inputs": {"split": "cal_fit", "manifest_sha256": inputs["manifest_sha256"]},
+        "inputs": {
+            "split": "cal_fit",
+            "manifest_sha256": inputs["manifest_sha256"],
+            "decisions_cycled": len(records),
+            "pinned_image_bytes": image_bytes,
+        },
         "mode": args.mode,
         "image_path": "zero_copy" if args.zero_copy else "device_copy",
         "profile_window": args.profile_window,
