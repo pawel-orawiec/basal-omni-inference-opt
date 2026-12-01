@@ -1,0 +1,672 @@
+{
+  "schema_version": "1.0",
+  "gate": "B5",
+  "platform": "rtx3090_server",
+  "git_commit": "0e4c095964aeb85c53e467b7d390233db22b11bc",
+  "timestamp_utc": "2026-12-01T17:33:04.753064+00:00",
+  "reproduction_command": "python3 benchmarks/scripts/compare_regeneration.py --clone /data/basal-omni-inference-opt/b5-fresh --output artifacts/b5/fresh_clone_regeneration.json",
+  "clone_head": "d5cf7d9b826c733e4f68ef5406a67621a7c68241",
+  "changed_files": 22,
+  "untracked_files": [],
+  "files_with_value_differences": [],
+  "status": "identical_values",
+  "files": {
+    "artifacts/b3/e0_refit.json": {
+      "kinds": [
+        "provenance",
+        "structural"
+      ],
+      "differences": [
+        {
+          "path": ".git_commit",
+          "kind": "provenance",
+          "committed": "86ed9c32635ffc02939fed4ec46c545d5f49e3a8",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".scores_platform",
+          "kind": "structural",
+          "committed": "<missing>",
+          "regenerated": "rtx3090_server"
+        },
+        {
+          "path": ".timestamp_utc",
+          "kind": "provenance",
+          "committed": "2026-12-01T10:27:50.696836+00:00",
+          "regenerated": "2026-12-01T17:26:33.071669+00:00"
+        }
+      ]
+    },
+    "artifacts/b3/e0_val_eval.json": {
+      "kinds": [
+        "provenance",
+        "structural"
+      ],
+      "differences": [
+        {
+          "path": ".calibration_files.refit.refit_git_commit",
+          "kind": "provenance",
+          "committed": "86ed9c32635ffc02939fed4ec46c545d5f49e3a8",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".git_commit",
+          "kind": "provenance",
+          "committed": "44378c8e67dd980d17ab2c1429f757ac6296b436",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".scores_platform",
+          "kind": "structural",
+          "committed": "<missing>",
+          "regenerated": "rtx3090_server"
+        },
+        {
+          "path": ".timestamp_utc",
+          "kind": "provenance",
+          "committed": "2026-12-01T10:46:13.919050+00:00",
+          "regenerated": "2026-12-01T17:26:47.774304+00:00"
+        }
+      ]
+    },
+    "artifacts/b3/e0d_refit.json": {
+      "kinds": [
+        "provenance",
+        "structural"
+      ],
+      "differences": [
+        {
+          "path": ".git_commit",
+          "kind": "provenance",
+          "committed": "86ed9c32635ffc02939fed4ec46c545d5f49e3a8",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".scores_platform",
+          "kind": "structural",
+          "committed": "<missing>",
+          "regenerated": "rtx3090_server"
+        },
+        {
+          "path": ".timestamp_utc",
+          "kind": "provenance",
+          "committed": "2026-12-01T10:27:54.139160+00:00",
+          "regenerated": "2026-12-01T17:26:36.013836+00:00"
+        }
+      ]
+    },
+    "artifacts/b3/e0d_val_eval.json": {
+      "kinds": [
+        "provenance",
+        "structural"
+      ],
+      "differences": [
+        {
+          "path": ".calibration_files.refit.refit_git_commit",
+          "kind": "provenance",
+          "committed": "86ed9c32635ffc02939fed4ec46c545d5f49e3a8",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".git_commit",
+          "kind": "provenance",
+          "committed": "44378c8e67dd980d17ab2c1429f757ac6296b436",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".scores_platform",
+          "kind": "structural",
+          "committed": "<missing>",
+          "regenerated": "rtx3090_server"
+        },
+        {
+          "path": ".timestamp_utc",
+          "kind": "provenance",
+          "committed": "2026-12-01T10:46:34.132613+00:00",
+          "regenerated": "2026-12-01T17:27:07.793861+00:00"
+        }
+      ]
+    },
+    "artifacts/b3/e1_refit.json": {
+      "kinds": [
+        "provenance",
+        "structural"
+      ],
+      "differences": [
+        {
+          "path": ".git_commit",
+          "kind": "provenance",
+          "committed": "bb6e247830fa65ee48afe0e153b590b653dd942d",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".scores_platform",
+          "kind": "structural",
+          "committed": "<missing>",
+          "regenerated": "rtx3090_server"
+        },
+        {
+          "path": ".timestamp_utc",
+          "kind": "provenance",
+          "committed": "2026-12-01T10:46:08.425429+00:00",
+          "regenerated": "2026-12-01T17:26:38.958873+00:00"
+        }
+      ]
+    },
+    "artifacts/b3/e1_val_eval.json": {
+      "kinds": [
+        "provenance",
+        "structural"
+      ],
+      "differences": [
+        {
+          "path": ".calibration_files.refit.refit_git_commit",
+          "kind": "provenance",
+          "committed": "bb6e247830fa65ee48afe0e153b590b653dd942d",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".git_commit",
+          "kind": "provenance",
+          "committed": "44378c8e67dd980d17ab2c1429f757ac6296b436",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".scores_platform",
+          "kind": "structural",
+          "committed": "<missing>",
+          "regenerated": "rtx3090_server"
+        },
+        {
+          "path": ".timestamp_utc",
+          "kind": "provenance",
+          "committed": "2026-12-01T10:47:34.339396+00:00",
+          "regenerated": "2026-12-01T17:28:08.040949+00:00"
+        }
+      ]
+    },
+    "artifacts/b3/e2-ple-int8_refit.json": {
+      "kinds": [
+        "provenance",
+        "structural"
+      ],
+      "differences": [
+        {
+          "path": ".git_commit",
+          "kind": "provenance",
+          "committed": "bb6e247830fa65ee48afe0e153b590b653dd942d",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".scores_platform",
+          "kind": "structural",
+          "committed": "<missing>",
+          "regenerated": "rtx3090_server"
+        },
+        {
+          "path": ".timestamp_utc",
+          "kind": "provenance",
+          "committed": "2026-12-01T10:42:55.440300+00:00",
+          "regenerated": "2026-12-01T17:26:45.007373+00:00"
+        }
+      ]
+    },
+    "artifacts/b3/e2-ple-int8_val_eval.json": {
+      "kinds": [
+        "provenance",
+        "structural"
+      ],
+      "differences": [
+        {
+          "path": ".calibration_files.refit.refit_git_commit",
+          "kind": "provenance",
+          "committed": "bb6e247830fa65ee48afe0e153b590b653dd942d",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".git_commit",
+          "kind": "provenance",
+          "committed": "44378c8e67dd980d17ab2c1429f757ac6296b436",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".scores_platform",
+          "kind": "structural",
+          "committed": "<missing>",
+          "regenerated": "rtx3090_server"
+        },
+        {
+          "path": ".timestamp_utc",
+          "kind": "provenance",
+          "committed": "2026-12-01T10:49:34.968668+00:00",
+          "regenerated": "2026-12-01T17:30:08.497581+00:00"
+        }
+      ]
+    },
+    "artifacts/b3/e2_refit.json": {
+      "kinds": [
+        "provenance",
+        "structural"
+      ],
+      "differences": [
+        {
+          "path": ".git_commit",
+          "kind": "provenance",
+          "committed": "bb6e247830fa65ee48afe0e153b590b653dd942d",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".scores_platform",
+          "kind": "structural",
+          "committed": "<missing>",
+          "regenerated": "rtx3090_server"
+        },
+        {
+          "path": ".timestamp_utc",
+          "kind": "provenance",
+          "committed": "2026-12-01T10:30:49.211730+00:00",
+          "regenerated": "2026-12-01T17:26:42.069442+00:00"
+        }
+      ]
+    },
+    "artifacts/b3/e2_val_eval.json": {
+      "kinds": [
+        "provenance",
+        "structural"
+      ],
+      "differences": [
+        {
+          "path": ".calibration_files.refit.refit_git_commit",
+          "kind": "provenance",
+          "committed": "bb6e247830fa65ee48afe0e153b590b653dd942d",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".git_commit",
+          "kind": "provenance",
+          "committed": "44378c8e67dd980d17ab2c1429f757ac6296b436",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".scores_platform",
+          "kind": "structural",
+          "committed": "<missing>",
+          "regenerated": "rtx3090_server"
+        },
+        {
+          "path": ".timestamp_utc",
+          "kind": "provenance",
+          "committed": "2026-12-01T10:48:34.685750+00:00",
+          "regenerated": "2026-12-01T17:29:08.258403+00:00"
+        }
+      ]
+    },
+    "artifacts/b3/plots/reliability.svg": {
+      "kinds": [
+        "style"
+      ],
+      "differences": [
+        {
+          "line": 4,
+          "kind": "style",
+          "committed": "  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; }",
+          "regenerated": "  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600; }"
+        },
+        {
+          "line": 7,
+          "kind": "style",
+          "committed": "  --series-3: #00a888; } }",
+          "regenerated": "  --series-3: #00a888; --series-4: #d28e05; } }"
+        }
+      ]
+    },
+    "artifacts/b3/plots/reliability_all.svg": {
+      "kinds": [
+        "style"
+      ],
+      "differences": [
+        {
+          "line": 4,
+          "kind": "style",
+          "committed": "  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; }",
+          "regenerated": "  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600; }"
+        },
+        {
+          "line": 7,
+          "kind": "style",
+          "committed": "  --series-3: #00a888; } }",
+          "regenerated": "  --series-3: #00a888; --series-4: #d28e05; } }"
+        }
+      ]
+    },
+    "artifacts/b3/plots/risk_coverage.svg": {
+      "kinds": [
+        "style"
+      ],
+      "differences": [
+        {
+          "line": 4,
+          "kind": "style",
+          "committed": "  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; }",
+          "regenerated": "  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600; }"
+        },
+        {
+          "line": 7,
+          "kind": "style",
+          "committed": "  --series-3: #00a888; } }",
+          "regenerated": "  --series-3: #00a888; --series-4: #d28e05; } }"
+        }
+      ]
+    },
+    "artifacts/b3/plots/score_drift.svg": {
+      "kinds": [
+        "style"
+      ],
+      "differences": [
+        {
+          "line": 4,
+          "kind": "style",
+          "committed": "  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; }",
+          "regenerated": "  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600; }"
+        },
+        {
+          "line": 7,
+          "kind": "style",
+          "committed": "  --series-3: #00a888; } }",
+          "regenerated": "  --series-3: #00a888; --series-4: #d28e05; } }"
+        }
+      ]
+    },
+    "artifacts/b4/jetson_int4_cal_fit_b4_parity.json": {
+      "kinds": [
+        "provenance"
+      ],
+      "differences": [
+        {
+          "path": ".git_commit",
+          "kind": "provenance",
+          "committed": "957d5064116d61531d541328c0169c6a70ad5a22",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".reproduction_command",
+          "kind": "provenance",
+          "committed": "/data/basal-omni-inference-opt/venv/bin/python benchmarks/scripts/compare_jetson.py --collection artifacts/b4/jetson_int4_cal_fit_b4_collection.json --baseline artifacts/b4/jetson_int4_cal_fit_collection.json --output artifacts/b4/jetson_int4_cal_fit_b4_parity.json",
+          "regenerated": "/data/basal-omni-inference-opt/b5-fresh/.venv/bin/python benchmarks/scripts/compare_jetson.py --collection artifacts/b4/jetson_int4_cal_fit_b4_collection.json --baseline artifacts/b4/jetson_int4_cal_fit_collection.json --output artifacts/b4/jetson_int4_cal_fit_b4_parity.json"
+        },
+        {
+          "path": ".timestamp_utc",
+          "kind": "provenance",
+          "committed": "2026-12-01T13:00:24.760859+00:00",
+          "regenerated": "2026-12-01T17:31:20.317971+00:00"
+        }
+      ]
+    },
+    "artifacts/b4/jetson_int4_cal_fit_parity.json": {
+      "kinds": [
+        "provenance"
+      ],
+      "differences": [
+        {
+          "path": ".git_commit",
+          "kind": "provenance",
+          "committed": "e69b333b0d1c623206166b26e18f566063bfe6c1",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".reproduction_command",
+          "kind": "provenance",
+          "committed": "/data/basal-omni-inference-opt/venv/bin/python benchmarks/scripts/compare_jetson.py --collection artifacts/b4/jetson_int4_cal_fit_collection.json --output artifacts/b4/jetson_int4_cal_fit_parity.json",
+          "regenerated": "/data/basal-omni-inference-opt/b5-fresh/.venv/bin/python benchmarks/scripts/compare_jetson.py --collection artifacts/b4/jetson_int4_cal_fit_collection.json --output artifacts/b4/jetson_int4_cal_fit_parity.json"
+        },
+        {
+          "path": ".timestamp_utc",
+          "kind": "provenance",
+          "committed": "2026-12-01T12:33:22.185830+00:00",
+          "regenerated": "2026-12-01T17:31:14.670277+00:00"
+        }
+      ]
+    },
+    "artifacts/b4/jetson_int4_cal_fit_smoke20_parity.json": {
+      "kinds": [
+        "provenance"
+      ],
+      "differences": [
+        {
+          "path": ".git_commit",
+          "kind": "provenance",
+          "committed": "d19ec99e0dd932cf4ee8521198e4931ebd968664",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".reproduction_command",
+          "kind": "provenance",
+          "committed": "/data/basal-omni-inference-opt/venv/bin/python benchmarks/scripts/compare_jetson.py --collection artifacts/b4/jetson_int4_cal_fit_smoke20_collection.json --output artifacts/b4/jetson_int4_cal_fit_smoke20_parity.json",
+          "regenerated": "/data/basal-omni-inference-opt/b5-fresh/.venv/bin/python benchmarks/scripts/compare_jetson.py --collection artifacts/b4/jetson_int4_cal_fit_smoke20_collection.json --output artifacts/b4/jetson_int4_cal_fit_smoke20_parity.json"
+        },
+        {
+          "path": ".timestamp_utc",
+          "kind": "provenance",
+          "committed": "2026-12-01T12:29:13.826743+00:00",
+          "regenerated": "2026-12-01T17:31:23.224335+00:00"
+        }
+      ]
+    },
+    "artifacts/b4/jetson_int4_refit.json": {
+      "kinds": [
+        "provenance"
+      ],
+      "differences": [
+        {
+          "path": ".git_commit",
+          "kind": "provenance",
+          "committed": "e69b333b0d1c623206166b26e18f566063bfe6c1",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".timestamp_utc",
+          "kind": "provenance",
+          "committed": "2026-12-01T12:33:38.093071+00:00",
+          "regenerated": "2026-12-01T17:31:26.180757+00:00"
+        }
+      ]
+    },
+    "artifacts/b4/jetson_int4_val_eval.json": {
+      "kinds": [
+        "provenance"
+      ],
+      "differences": [
+        {
+          "path": ".calibration_files.refit.refit_git_commit",
+          "kind": "provenance",
+          "committed": "e69b333b0d1c623206166b26e18f566063bfe6c1",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".git_commit",
+          "kind": "provenance",
+          "committed": "957d5064116d61531d541328c0169c6a70ad5a22",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".timestamp_utc",
+          "kind": "provenance",
+          "committed": "2026-12-01T13:00:52.312958+00:00",
+          "regenerated": "2026-12-01T17:31:48.988937+00:00"
+        }
+      ]
+    },
+    "artifacts/b4/jetson_int4_val_eval_parity.json": {
+      "kinds": [
+        "provenance"
+      ],
+      "differences": [
+        {
+          "path": ".git_commit",
+          "kind": "provenance",
+          "committed": "957d5064116d61531d541328c0169c6a70ad5a22",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".reproduction_command",
+          "kind": "provenance",
+          "committed": "/data/basal-omni-inference-opt/venv/bin/python benchmarks/scripts/compare_jetson.py --collection artifacts/b4/jetson_int4_val_eval_collection.json --output artifacts/b4/jetson_int4_val_eval_parity.json",
+          "regenerated": "/data/basal-omni-inference-opt/b5-fresh/.venv/bin/python benchmarks/scripts/compare_jetson.py --collection artifacts/b4/jetson_int4_val_eval_collection.json --output artifacts/b4/jetson_int4_val_eval_parity.json"
+        },
+        {
+          "path": ".timestamp_utc",
+          "kind": "provenance",
+          "committed": "2026-12-01T13:00:21.922352+00:00",
+          "regenerated": "2026-12-01T17:31:17.476935+00:00"
+        }
+      ]
+    },
+    "artifacts/summary/report.md": {
+      "kinds": [
+        "provenance"
+      ],
+      "differences": [
+        {
+          "line": 3,
+          "kind": "provenance",
+          "committed": "Generated by `basal-opt report` from committed evidence only; do not edit. Generator commit `b16c1b5db61abc7842f2f2cc95c55aa8cd54fef6`. Every input file is listed below with its SHA-256.",
+          "regenerated": "Generated by `basal-opt report` from committed evidence only; do not edit. Generator commit `d5cf7d9b826c733e4f68ef5406a67621a7c68241` (working tree had uncommitted changes). Every input file is listed below with its SHA-256."
+        },
+        {
+          "line": 88,
+          "kind": "provenance",
+          "committed": "| `artifacts/b3/e0_val_eval.json` | `6d9c5dad4e01b5e2\u2026` | `44378c8` | `rtx3090_server` |",
+          "regenerated": "| `artifacts/b3/e0_val_eval.json` | `3a85f0e5edd56d85\u2026` | `d5cf7d9` | `rtx3090_server` |"
+        },
+        {
+          "line": 89,
+          "kind": "provenance",
+          "committed": "| `artifacts/b3/e0d_val_eval.json` | `a68e0c8a95cc9865\u2026` | `44378c8` | `rtx3090_server` |",
+          "regenerated": "| `artifacts/b3/e0d_val_eval.json` | `c1e1877d2ccfa49f\u2026` | `d5cf7d9` | `rtx3090_server` |"
+        },
+        {
+          "line": 90,
+          "kind": "provenance",
+          "committed": "| `artifacts/b3/e1_val_eval.json` | `2013ae7593a537b2\u2026` | `44378c8` | `rtx3090_server` |",
+          "regenerated": "| `artifacts/b3/e1_val_eval.json` | `e54ac25589d9f47a\u2026` | `d5cf7d9` | `rtx3090_server` |"
+        },
+        {
+          "line": 91,
+          "kind": "provenance",
+          "committed": "| `artifacts/b3/e2-ple-int8_val_eval.json` | `643d935bba52ce6b\u2026` | `44378c8` | `rtx3090_server` |",
+          "regenerated": "| `artifacts/b3/e2-ple-int8_val_eval.json` | `dbbcc6e3b542d65f\u2026` | `d5cf7d9` | `rtx3090_server` |"
+        },
+        {
+          "line": 92,
+          "kind": "provenance",
+          "committed": "| `artifacts/b3/e2_val_eval.json` | `0d202a9f287260ae\u2026` | `44378c8` | `rtx3090_server` |",
+          "regenerated": "| `artifacts/b3/e2_val_eval.json` | `ef1a2ff799f1aa20\u2026` | `d5cf7d9` | `rtx3090_server` |"
+        },
+        {
+          "line": 95,
+          "kind": "provenance",
+          "committed": "| `artifacts/b4/jetson_int4_val_eval.json` | `25505dd8ba195b9d\u2026` | `957d506` | `rtx3090_server` |",
+          "regenerated": "| `artifacts/b4/jetson_int4_val_eval.json` | `ef27a26e87c0b5e4\u2026` | `d5cf7d9` | `rtx3090_server` |"
+        }
+      ]
+    },
+    "artifacts/summary/summary.json": {
+      "kinds": [
+        "provenance",
+        "regenerated_input_checksum"
+      ],
+      "differences": [
+        {
+          "path": ".git_commit",
+          "kind": "provenance",
+          "committed": "b16c1b5db61abc7842f2f2cc95c55aa8cd54fef6",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".git_dirty",
+          "kind": "provenance",
+          "committed": false,
+          "regenerated": true
+        },
+        {
+          "path": ".sources.artifacts/b3/e0_val_eval.json.git_commit",
+          "kind": "provenance",
+          "committed": "44378c8e67dd980d17ab2c1429f757ac6296b436",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".sources.artifacts/b3/e0_val_eval.json.sha256",
+          "kind": "regenerated_input_checksum",
+          "committed": "6d9c5dad4e01b5e29e31f501856ae36a48d6c7b51ff88527b75d995920094deb",
+          "regenerated": "3a85f0e5edd56d85cf709607a75f947ab457bdf620c48a12ad646f98f979adf2"
+        },
+        {
+          "path": ".sources.artifacts/b3/e0d_val_eval.json.git_commit",
+          "kind": "provenance",
+          "committed": "44378c8e67dd980d17ab2c1429f757ac6296b436",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".sources.artifacts/b3/e0d_val_eval.json.sha256",
+          "kind": "regenerated_input_checksum",
+          "committed": "a68e0c8a95cc98653b00f39bd0785509e89bf53752ebe49b943d6ef9fc525e96",
+          "regenerated": "c1e1877d2ccfa49fa915ef9d333c92bb5bd7a69728eaec73ea3fb51d3a6fea7a"
+        },
+        {
+          "path": ".sources.artifacts/b3/e1_val_eval.json.git_commit",
+          "kind": "provenance",
+          "committed": "44378c8e67dd980d17ab2c1429f757ac6296b436",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".sources.artifacts/b3/e1_val_eval.json.sha256",
+          "kind": "regenerated_input_checksum",
+          "committed": "2013ae7593a537b28da63527a722fb0ea9eadd5c4b486d16cbc4fc3441396e1a",
+          "regenerated": "e54ac25589d9f47a2214368e867771805862d5c74df82e251a9fb637109e41bf"
+        },
+        {
+          "path": ".sources.artifacts/b3/e2-ple-int8_val_eval.json.git_commit",
+          "kind": "provenance",
+          "committed": "44378c8e67dd980d17ab2c1429f757ac6296b436",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".sources.artifacts/b3/e2-ple-int8_val_eval.json.sha256",
+          "kind": "regenerated_input_checksum",
+          "committed": "643d935bba52ce6b1abee6ae018317f580be0b2e811689b68171c719e7ddad4d",
+          "regenerated": "dbbcc6e3b542d65f434b2e44fa8c93c6995334bef5fcf6e70b4197af7570747f"
+        },
+        {
+          "path": ".sources.artifacts/b3/e2_val_eval.json.git_commit",
+          "kind": "provenance",
+          "committed": "44378c8e67dd980d17ab2c1429f757ac6296b436",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".sources.artifacts/b3/e2_val_eval.json.sha256",
+          "kind": "regenerated_input_checksum",
+          "committed": "0d202a9f287260ae74d25032b666279249470231c1a092c8a4b9e2452dc4872b",
+          "regenerated": "ef1a2ff799f1aa2026f46292d8425e25fca7125ce48f6c09f9d9ad1f19926579"
+        },
+        {
+          "path": ".sources.artifacts/b4/jetson_int4_val_eval.json.git_commit",
+          "kind": "provenance",
+          "committed": "957d5064116d61531d541328c0169c6a70ad5a22",
+          "regenerated": "d5cf7d9b826c733e4f68ef5406a67621a7c68241"
+        },
+        {
+          "path": ".sources.artifacts/b4/jetson_int4_val_eval.json.sha256",
+          "kind": "regenerated_input_checksum",
+          "committed": "25505dd8ba195b9d973530ae17081b5d90776af9a008c33e906878c27afe80bc",
+          "regenerated": "ef27a26e87c0b5e403228bd30cc85d796a23e2337200d1293dfec2c19b025db4"
+        },
+        {
+          "path": ".timestamp_utc",
+          "kind": "provenance",
+          "committed": "2026-12-01T17:10:42.065426+00:00",
+          "regenerated": "2026-12-01T17:32:53.114636+00:00"
+        }
+      ]
+    }
+  }
+}
