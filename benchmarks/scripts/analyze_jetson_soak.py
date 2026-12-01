@@ -98,6 +98,14 @@ def main() -> None:
     oc_before = soak["throttle_before"]["oc_event_counts"]
     oc_after = soak["throttle_after"]["oc_event_counts"]
     clock_ok = busy.shape[0] > 0 and below.shape[0] == 0 and oc_before == oc_after
+    # Diagnostic only (does not change the verdict): where below-cap busy samples fall relative
+    # to request starts, and whether a new OC event lands in the same sample. A paced soak lets
+    # the frequency governor lower the clock between requests; it ramps up as a request starts.
+    starts = np.sort(np.asarray(soak["requests"], dtype=float)[:, 0])
+    after_start = (
+        below[:, 0] - starts[np.maximum(np.searchsorted(starts, below[:, 0], "right") - 1, 0)]
+    )
+    oc_times = gpu[oc_steps + 1, 0]
 
     total_kb = int(soak["memory_kb"]["idle_before_load"]["MemTotal"])
     series = np.asarray(soak["memory_series_kb"], dtype=float)
@@ -156,6 +164,15 @@ def main() -> None:
             if any("vdd_in_mw" in s for s in samples)
             else None,
             "passed": clock_ok,
+            "below_cap_diagnostic": {
+                "seconds_after_request_start_median": float(np.median(after_start))
+                if below.size
+                else None,
+                "share_within_0_2_s_of_request_start": float(np.mean(after_start < 0.2))
+                if below.size
+                else None,
+                "with_new_oc_event_in_same_sample": int(np.isin(below[:, 0], oc_times).sum()),
+            },
         },
         "memory": {
             "used_mb_minute2_mean": float(np.mean(used_mb[minute2])),
