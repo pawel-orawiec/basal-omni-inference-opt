@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.0",
+  "gate": "B5",
+  "platform": "jetson_edge_verified",
+  "git_commit": "0f3b769bb7ac2cb11c973ca7b20af37deecf5828",
+  "git_dirty": false,
+  "environment": "jetson-board",
+  "python": "3.10.12",
+  "machine": "aarch64",
+  "timestamp_utc": "2026-12-01T17:39:43.278973+00:00",
+  "command": "python benchmarks/scripts/list_licences.py --environment jetson-board --platform jetson_edge_verified --output artifacts/b5/licences/jetson-board.json",
+  "counts": {
+    "permissive": 11,
+    "proprietary": 5
+  },
+  "distributions": [
+    {
+      "name": "cmake",
+      "version": "3.31.6",
+      "licence": "Apache 2.0; Apache Software License; BSD License",
+      "class": "permissive"
+    },
+    {
+      "name": "cuda-bindings",
+      "version": "12.9.10",
+      "licence": "Apache-2.0",
+      "class": "permissive"
+    },
+    {
+      "name": "cuda-pathfinder",
+      "version": "1.8.3",
+      "licence": "Apache-2.0",
+      "class": "permissive"
+    },
+    {
+      "name": "cuda-python",
+      "version": "12.9.10",
+      "licence": "Apache-2.0",
+      "class": "permissive"
+    },
+    {
+      "name": "cupy-cuda12x",
+      "version": "12.3.0",
+      "licence": "MIT License; MIT License",
+      "class": "permissive"
+    },
+    {
+      "name": "fastrlock",
+      "version": "0.8.4",
+      "licence": "MIT",
+      "class": "permissive"
+    },
+    {
+      "name": "ninja",
+      "version": "1.11.1.4",
+      "licence": "Apache Software License; BSD License",
+      "class": "permissive"
+    },
+    {
+      "name": "numpy",
+      "version": "1.26.4",
+      "licence": "BSD License",
+      "class": "permissive"
+    },
+    {
+      "name": "nvidia-cuda-nvdisasm",
+      "version": "13.5.37",
+      "licence": "LicenseRef-NVIDIA-Proprietary",
+      "class": "proprietary"
+    },
+    {
+      "name": "nvidia-cutlass-dsl",
+      "version": "4.6.1",
+      "licence": "Other/Proprietary License",
+      "class": "proprietary"
+    },
+    {
+      "name": "nvidia-cutlass-dsl-libs-base",
+      "version": "4.6.1",
+      "licence": "Other/Proprietary License",
+      "class": "proprietary"
+    },
+    {
+      "name": "nvidia-cutlass-dsl-libs-core",
+      "version": "4.6.1",
+      "licence": "Other/Proprietary License",
+      "class": "proprietary"
+    },
+    {
+      "name": "nvidia-cutlass-dsl-libs-cu12",
+      "version": "4.6.1",
+      "licence": "Other/Proprietary License",
+      "class": "proprietary"
+    },
+    {
+      "name": "protobuf",
+      "version": "6.33.6",
+      "licence": "3-Clause BSD License",
+      "class": "permissive"
+    },
+    {
+      "name": "pybind11",
+      "version": "2.13.6",
+      "licence": "BSD; BSD License",
+      "class": "permissive"
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "licence": "PSF-2.0",
+      "class": "permissive"
+    }
+  ]
+}

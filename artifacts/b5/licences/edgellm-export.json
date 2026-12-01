@@ -1,0 +1,722 @@
+{
+  "schema_version": "1.0",
+  "gate": "B5",
+  "platform": "rtx3090_server",
+  "git_commit": "0f3b769bb7ac2cb11c973ca7b20af37deecf5828",
+  "git_dirty": false,
+  "environment": "edgellm-export",
+  "python": "3.12.3",
+  "machine": "x86_64",
+  "timestamp_utc": "2026-12-01T17:39:29.809110+00:00",
+  "command": "python benchmarks/scripts/list_licences.py --environment edgellm-export --output artifacts/b5/licences/edgellm-export.json",
+  "counts": {
+    "permissive": 99,
+    "proprietary": 15,
+    "unknown": 1,
+    "weak_copyleft": 2
+  },
+  "distributions": [
+    {
+      "name": "accelerate",
+      "version": "1.16.0",
+      "licence": "Apache; Apache Software License",
+      "class": "permissive"
+    },
+    {
+      "name": "aiohappyeyeballs",
+      "version": "2.7.1",
+      "licence": "PSF-2.0; Python Software Foundation License",
+      "class": "permissive"
+    },
+    {
+      "name": "aiohttp",
+      "version": "3.14.5",
+      "licence": "Apache-2.0 AND MIT",
+      "class": "permissive"
+    },
+    {
+      "name": "aiosignal",
+      "version": "1.4.0",
+      "licence": "Apache 2.0; Apache Software License",
+      "class": "permissive"
+    },
+    {
+      "name": "annotated-doc",
+      "version": "0.0.7",
+      "licence": "MIT",
+      "class": "permissive"
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "licence": "MIT",
+      "class": "permissive"
+    },
+    {
+      "name": "anyio",
+      "version": "4.16.0",
+      "licence": "MIT",
+      "class": "permissive"
+    },
+    {
+      "name": "attrs",
+      "version": "26.1.0",
+      "licence": "MIT",
+      "class": "permissive"
+    },
+    {
+      "name": "audioread",
+      "version": "3.1.0",
+      "licence": "MIT",
+      "class": "permissive"
+    },
+    {
+      "name": "backoff",
+      "version": "2.2.1",
+      "licence": "MIT; MIT License",
+      "class": "permissive"
+    },
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "licence": "MPL-2.0; Mozilla Public License 2.0 (MPL 2.0)",
+      "class": "weak_copyleft"
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "licence": "MIT-0",
+      "class": "permissive"
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "licence": "MIT",
+      "class": "permissive"
+    },
+    {
+      "name": "click",
+      "version": "8.5.1",
+      "licence": "BSD-3-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "cloudpickle",
+      "version": "3.1.3",
+      "licence": "BSD-3-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "compressed-tensors",
+      "version": "0.20.1",
+      "licence": "Apache 2.0",
+      "class": "permissive"
+    },
+    {
+      "name": "cuda-bindings",
+      "version": "13.5.0",
+      "licence": "Apache-2.0",
+      "class": "permissive"
+    },
+    {
+      "name": "cuda-pathfinder",
+      "version": "1.9.1",
+      "licence": "Apache-2.0",
+      "class": "permissive"
+    },
+    {
+      "name": "cuda-toolkit",
+      "version": "13.0.3.0",
+      "licence": "",
+      "class": "unknown"
+    },
+    {
+      "name": "datasets",
+      "version": "5.0.0",
+      "licence": "Apache 2.0; Apache Software License",
+      "class": "permissive"
+    },
+    {
+      "name": "decorator",
+      "version": "5.3.2",
+      "licence": "BSD-2-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "dill",
+      "version": "0.4.1",
+      "licence": "BSD-3-Clause; BSD License",
+      "class": "permissive"
+    },
+    {
+      "name": "einops",
+      "version": "0.8.2",
+      "licence": "MIT; MIT License",
+      "class": "permissive"
+    },
+    {
+      "name": "filelock",
+      "version": "4.3.2",
+      "licence": "MIT",
+      "class": "permissive"
+    },
+    {
+      "name": "frozenlist",
+      "version": "1.8.0",
+      "licence": "Apache-2.0",
+      "class": "permissive"
+    },
+    {
+      "name": "fsspec",
+      "version": "2026.4.0",
+      "licence": "BSD-3-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "licence": "MIT; MIT License",
+      "class": "permissive"
+    },
+    {
+      "name": "hf-xet",
+      "version": "1.8.0",
+      "licence": "Apache-2.0",
+      "class": "permissive"
+    },
+    {
+      "name": "httpcore",
+      "version": "1.0.9",
+      "licence": "BSD-3-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "httpx",
+      "version": "0.29.0",
+      "licence": "BSD-3-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "huggingface_hub",
+      "version": "1.33.0",
+      "licence": "Apache-2.0; Apache Software License",
+      "class": "permissive"
+    },
+    {
+      "name": "idna",
+      "version": "3.20",
+      "licence": "BSD-3-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "Jinja2",
+      "version": "3.1.6",
+      "licence": "BSD License",
+      "class": "permissive"
+    },
+    {
+      "name": "joblib",
+      "version": "1.6.0",
+      "licence": "BSD-3-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "lazy-loader",
+      "version": "0.6",
+      "licence": "BSD-3-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "librosa",
+      "version": "0.11.0",
+      "licence": "ISC; ISC License (ISCL)",
+      "class": "permissive"
+    },
+    {
+      "name": "llvmlite",
+      "version": "0.50.0",
+      "licence": "BSD-2-Clause AND Apache-2.0 WITH LLVM-exception",
+      "class": "permissive"
+    },
+    {
+      "name": "loguru",
+      "version": "0.8.0",
+      "licence": "MIT License",
+      "class": "permissive"
+    },
+    {
+      "name": "markdown-it-py",
+      "version": "4.3.0",
+      "licence": "MIT License",
+      "class": "permissive"
+    },
+    {
+      "name": "MarkupSafe",
+      "version": "3.0.4",
+      "licence": "BSD-3-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "mdurl",
+      "version": "0.1.2",
+      "licence": "MIT License",
+      "class": "permissive"
+    },
+    {
+      "name": "ml_dtypes",
+      "version": "0.7.0",
+      "licence": "Apache-2.0",
+      "class": "permissive"
+    },
+    {
+      "name": "mpmath",
+      "version": "1.3.0",
+      "licence": "BSD; BSD License",
+      "class": "permissive"
+    },
+    {
+      "name": "msgpack",
+      "version": "1.2.4",
+      "licence": "Apache-2.0",
+      "class": "permissive"
+    },
+    {
+      "name": "multidict",
+      "version": "7.2.1",
+      "licence": "Apache-2.0",
+      "class": "permissive"
+    },
+    {
+      "name": "multiprocess",
+      "version": "0.70.19",
+      "licence": "BSD-3-Clause; BSD License",
+      "class": "permissive"
+    },
+    {
+      "name": "narwhals",
+      "version": "2.30.0",
+      "licence": "MIT",
+      "class": "permissive"
+    },
+    {
+      "name": "networkx",
+      "version": "3.7",
+      "licence": "BSD-3-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "ninja",
+      "version": "1.13.2",
+      "licence": "Apache-2.0",
+      "class": "permissive"
+    },
+    {
+      "name": "numba",
+      "version": "0.68.1",
+      "licence": "BSD; BSD License",
+      "class": "permissive"
+    },
+    {
+      "name": "numpy",
+      "version": "2.2.6",
+      "licence": "BSD License",
+      "class": "permissive"
+    },
+    {
+      "name": "nvidia-cublas",
+      "version": "13.1.1.3",
+      "licence": "LicenseRef-NVIDIA-Proprietary",
+      "class": "proprietary"
+    },
+    {
+      "name": "nvidia-cuda-cupti",
+      "version": "13.0.85",
+      "licence": "LicenseRef-NVIDIA-Proprietary; Other/Proprietary License",
+      "class": "proprietary"
+    },
+    {
+      "name": "nvidia-cuda-nvrtc",
+      "version": "13.0.88",
+      "licence": "LicenseRef-NVIDIA-Proprietary; Other/Proprietary License",
+      "class": "proprietary"
+    },
+    {
+      "name": "nvidia-cuda-runtime",
+      "version": "13.0.96",
+      "licence": "LicenseRef-NVIDIA-Proprietary",
+      "class": "proprietary"
+    },
+    {
+      "name": "nvidia-cudnn-cu13",
+      "version": "9.20.0.48",
+      "licence": "LicenseRef-NVIDIA-Proprietary",
+      "class": "proprietary"
+    },
+    {
+      "name": "nvidia-cufft",
+      "version": "12.0.0.61",
+      "licence": "LicenseRef-NVIDIA-Proprietary; Other/Proprietary License",
+      "class": "proprietary"
+    },
+    {
+      "name": "nvidia-cufile",
+      "version": "1.15.1.6",
+      "licence": "LicenseRef-NVIDIA-Proprietary; Other/Proprietary License",
+      "class": "proprietary"
+    },
+    {
+      "name": "nvidia-curand",
+      "version": "10.4.0.35",
+      "licence": "LicenseRef-NVIDIA-Proprietary; Other/Proprietary License",
+      "class": "proprietary"
+    },
+    {
+      "name": "nvidia-cusolver",
+      "version": "12.0.4.66",
+      "licence": "LicenseRef-NVIDIA-Proprietary; Other/Proprietary License",
+      "class": "proprietary"
+    },
+    {
+      "name": "nvidia-cusparse",
+      "version": "12.6.3.3",
+      "licence": "LicenseRef-NVIDIA-Proprietary; Other/Proprietary License",
+      "class": "proprietary"
+    },
+    {
+      "name": "nvidia-cusparselt-cu13",
+      "version": "0.8.1",
+      "licence": "NVIDIA Proprietary Software",
+      "class": "proprietary"
+    },
+    {
+      "name": "nvidia-ml-py",
+      "version": "13.615.71",
+      "licence": "BSD; BSD License",
+      "class": "permissive"
+    },
+    {
+      "name": "nvidia-modelopt",
+      "version": "0.45.0",
+      "licence": "Apache-2.0",
+      "class": "permissive"
+    },
+    {
+      "name": "nvidia-nccl-cu13",
+      "version": "2.29.7",
+      "licence": "LicenseRef-NVIDIA-Proprietary",
+      "class": "proprietary"
+    },
+    {
+      "name": "nvidia-nvjitlink",
+      "version": "13.5.37",
+      "licence": "LicenseRef-NVIDIA-Proprietary",
+      "class": "proprietary"
+    },
+    {
+      "name": "nvidia-nvshmem-cu13",
+      "version": "3.4.5",
+      "licence": "LicenseRef-NVIDIA-Proprietary",
+      "class": "proprietary"
+    },
+    {
+      "name": "nvidia-nvtx",
+      "version": "13.0.85",
+      "licence": "Apache 2.0; Other/Proprietary License",
+      "class": "proprietary"
+    },
+    {
+      "name": "omegaconf",
+      "version": "2.4.0",
+      "licence": "BSD License",
+      "class": "permissive"
+    },
+    {
+      "name": "onnx",
+      "version": "1.19.0",
+      "licence": "Apache License v2.0",
+      "class": "permissive"
+    },
+    {
+      "name": "onnx-ir",
+      "version": "1.1.0",
+      "licence": "Apache-2.0",
+      "class": "permissive"
+    },
+    {
+      "name": "onnx_graphsurgeon",
+      "version": "0.6.1",
+      "licence": "Apache 2.0",
+      "class": "permissive"
+    },
+    {
+      "name": "onnxscript",
+      "version": "0.7.1",
+      "licence": "MIT License",
+      "class": "permissive"
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "licence": "Apache-2.0 OR BSD-2-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "pandas",
+      "version": "3.1.2",
+      "licence": "BSD-3-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "peft",
+      "version": "0.19.1",
+      "licence": "Apache; Apache Software License",
+      "class": "permissive"
+    },
+    {
+      "name": "pillow",
+      "version": "13.0.0",
+      "licence": "MIT-CMU",
+      "class": "permissive"
+    },
+    {
+      "name": "platformdirs",
+      "version": "4.14.9",
+      "licence": "MIT",
+      "class": "permissive"
+    },
+    {
+      "name": "pooch",
+      "version": "1.9.0",
+      "licence": "BSD-3-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "propcache",
+      "version": "0.5.4",
+      "licence": "Apache-2.0",
+      "class": "permissive"
+    },
+    {
+      "name": "protobuf",
+      "version": "7.36.2",
+      "licence": "3-Clause BSD License",
+      "class": "permissive"
+    },
+    {
+      "name": "psutil",
+      "version": "7.2.2",
+      "licence": "BSD-3-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "PuLP",
+      "version": "3.3.2",
+      "licence": "MIT",
+      "class": "permissive"
+    },
+    {
+      "name": "pyarrow",
+      "version": "26.0.1",
+      "licence": "Apache-2.0",
+      "class": "permissive"
+    },
+    {
+      "name": "pycparser",
+      "version": "3.12",
+      "licence": "BSD-3-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.4",
+      "licence": "MIT",
+      "class": "permissive"
+    },
+    {
+      "name": "pydantic_core",
+      "version": "2.50.5",
+      "licence": "MIT",
+      "class": "permissive"
+    },
+    {
+      "name": "Pygments",
+      "version": "2.21.0",
+      "licence": "BSD-2-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "python-dateutil",
+      "version": "4.0.0",
+      "licence": "BSD-3-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "PyYAML",
+      "version": "6.0.4",
+      "licence": "MIT; MIT License",
+      "class": "permissive"
+    },
+    {
+      "name": "regex",
+      "version": "2026.11.30",
+      "licence": "Apache-2.0 AND CNRI-Python",
+      "class": "permissive"
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "licence": "Apache-2.0; Apache Software License",
+      "class": "permissive"
+    },
+    {
+      "name": "rich",
+      "version": "15.0.0",
+      "licence": "MIT; MIT License",
+      "class": "permissive"
+    },
+    {
+      "name": "safetensors",
+      "version": "0.8.0",
+      "licence": "Apache Software License",
+      "class": "permissive"
+    },
+    {
+      "name": "scikit-learn",
+      "version": "1.9.1",
+      "licence": "BSD-3-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "scipy",
+      "version": "1.18.1",
+      "licence": "BSD License",
+      "class": "permissive"
+    },
+    {
+      "name": "setuptools",
+      "version": "84.2.1",
+      "licence": "MIT",
+      "class": "permissive"
+    },
+    {
+      "name": "shellingham",
+      "version": "1.5.4",
+      "licence": "ISC License; ISC License (ISCL)",
+      "class": "permissive"
+    },
+    {
+      "name": "soundfile",
+      "version": "0.14.0",
+      "licence": "BSD 3-Clause License; BSD License",
+      "class": "permissive"
+    },
+    {
+      "name": "soxr",
+      "version": "1.2.0",
+      "licence": "LGPL-2.1-or-later",
+      "class": "weak_copyleft"
+    },
+    {
+      "name": "sympy",
+      "version": "1.14.0",
+      "licence": "BSD; BSD License",
+      "class": "permissive"
+    },
+    {
+      "name": "tensorrt-edgellm",
+      "version": "0.10.0",
+      "licence": "Apache-2.0 (licence file)",
+      "class": "permissive"
+    },
+    {
+      "name": "threadpoolctl",
+      "version": "3.8.0",
+      "licence": "BSD-3-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "tiktoken",
+      "version": "0.13.0",
+      "licence": "MIT License\n\nCopyright (c) 2022 OpenAI, Shantanu Jain\n\nPermission is hereby granted, free of charge, to any person obtai",
+      "class": "permissive"
+    },
+    {
+      "name": "tokenizers",
+      "version": "0.22.2",
+      "licence": "Apache Software License",
+      "class": "permissive"
+    },
+    {
+      "name": "torch",
+      "version": "2.13.0",
+      "licence": "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND MIT",
+      "class": "permissive"
+    },
+    {
+      "name": "torchvision",
+      "version": "0.28.0",
+      "licence": "BSD",
+      "class": "permissive"
+    },
+    {
+      "name": "tqdm",
+      "version": "4.69.0",
+      "licence": "MPL-2.0 AND MIT",
+      "class": "permissive"
+    },
+    {
+      "name": "transformers",
+      "version": "5.14.1",
+      "licence": "Apache 2.0 License",
+      "class": "permissive"
+    },
+    {
+      "name": "triton",
+      "version": "3.7.1",
+      "licence": "MIT License",
+      "class": "permissive"
+    },
+    {
+      "name": "typer",
+      "version": "0.29.3",
+      "licence": "MIT",
+      "class": "permissive"
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "licence": "MIT",
+      "class": "permissive"
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "licence": "PSF-2.0",
+      "class": "permissive"
+    },
+    {
+      "name": "tzdata",
+      "version": "2026.6",
+      "licence": "Apache-2.0",
+      "class": "permissive"
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.0",
+      "licence": "MIT",
+      "class": "permissive"
+    },
+    {
+      "name": "xxhash",
+      "version": "4.1.0",
+      "licence": "BSD-2-Clause",
+      "class": "permissive"
+    },
+    {
+      "name": "yarl",
+      "version": "1.25.1",
+      "licence": "Apache-2.0",
+      "class": "permissive"
+    }
+  ]
+}
