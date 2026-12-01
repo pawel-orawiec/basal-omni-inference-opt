@@ -36,6 +36,7 @@ from PIL import Image
 from run_bf16 import benchmark_paths, header, read_split, save_json
 from transformers import AutoProcessor
 
+from basal_opt.eval.guards import verified_bytes, worst
 from basal_opt.kernels.gemma4_image_prep import Gemma4ImagePrep
 
 ARTIFACTS = Path("artifacts/b2")
@@ -86,16 +87,20 @@ def parity(processor: Any, raw: list[bytes]) -> dict[str, Any]:
         b = served([np.asarray(image) for image in images])
         shapes_equal &= a.pixel_values.shape == reference.shape == b.pixel_values.shape
         shapes_equal &= a.position_ids.shape == enc["image_position_ids"].shape
-        worst_f32 = max(worst_f32, float((a.pixel_values - reference).abs().max()))
-        worst_bf16 = max(worst_bf16, float((b.pixel_values.float() - cast.float()).abs().max()))
-        worst_bf16_vs_f32 = max(
+        shapes_equal &= b.position_ids.shape == enc["image_position_ids"].shape
+        worst_f32 = worst(worst_f32, float((a.pixel_values - reference).abs().max()))
+        worst_bf16 = worst(worst_bf16, float((b.pixel_values.float() - cast.float()).abs().max()))
+        worst_bf16_vs_f32 = worst(
             worst_bf16_vs_f32, float((b.pixel_values.float() - reference).abs().max())
         )
         mismatched_f32 += int((a.pixel_values != reference).sum())
         mismatched_bf16 += int((b.pixel_values != cast).sum())
-        mismatched_positions += int((a.position_ids.cpu() != enc["image_position_ids"]).sum())
         expected = [int(n) for n in enc["num_soft_tokens_per_image"]]
-        mismatched_tokens += sum(x != y for x, y in zip(a.num_soft_tokens, expected, strict=True))
+        for out in (a, b):  # float32 and BF16 calls
+            mismatched_positions += int((out.position_ids.cpu() != enc["image_position_ids"]).sum())
+            mismatched_tokens += sum(
+                x != y for x, y in zip(out.num_soft_tokens, expected, strict=True)
+            )
     passed = (
         shapes_equal
         and worst_f32 <= 1e-3
@@ -155,7 +160,7 @@ def main() -> None:
     frozen = json.loads(paths.lock.read_text())
     rows = read_split(paths.production, "val_eval", frozen["splits"]["val_eval"])
     processor = AutoProcessor.from_pretrained(args.model).image_processor
-    raw = [(paths.production / row["image_relpath"]).read_bytes() for row in rows]
+    raw = [verified_bytes(paths.production / r["image_relpath"], r["image_sha256"]) for r in rows]
     result: dict[str, Any] = {**provenance, "parity": parity(processor, raw)}
     print(result["parity"], flush=True)
     sequence = list(range(len(rows)))

@@ -23,6 +23,7 @@ from basal_opt.common.provenance import portable
 from basal_opt.runners.base import DecisionSample
 
 B0_EVAL = Path("artifacts/b0/v2/baseline_eval.json")
+V2_LOCK = Path("benchmarks/frozen/basal-mm-v2.lock.json")
 ARTIFACTS = Path("artifacts/b3")
 CALIBRATIONS = ARTIFACTS / "calibration"
 
@@ -73,7 +74,42 @@ def source(row: str, split: str) -> tuple[Path, dict[str, Any], dict[str, str]]:
         if record["split"] != split or record["engine_row"] != row:
             raise ValueError(f"{artifact} is not the {split} collection of {row}")
         entry = record["option_logprobs"]
+    frozen_provenance(artifact, record, split)
     return artifact, record, {"path": entry["path"], "sha256": entry["sha256"]}
+
+
+def frozen_provenance(artifact: Path, record: dict[str, Any], split: str) -> None:
+    """A score source must come from the frozen v2 lock and, when it records one, this split."""
+    if record["dataset"]["lockfile_sha256"] != sha256(V2_LOCK):
+        raise ValueError(f"{artifact} was not produced from the frozen v2 lockfile")
+    records_sha256 = json.loads(V2_LOCK.read_text())["splits"][split]["records_sha256"]
+    if record.get("split_records_sha256", records_sha256) != records_sha256:
+        raise ValueError(f"{artifact} records another split than {split}")
+
+
+def refit_record(name: str, stock_sha256: str) -> dict[str, Any]:
+    """The row's refit record, checked to be its own cal_fit-only fit on the pinned stock file."""
+    row = ROWS[name]
+    record: dict[str, Any] = json.loads((row.artifacts / f"{name}_refit.json").read_text())
+    cal_fit = json.loads(V2_LOCK.read_text())["splits"]["cal_fit"]["records_sha256"]
+    checks = {
+        "engine row": record["engine_row"] == row.label,
+        "split": record["split"] == "cal_fit" and record["split_records_sha256"] == cal_fit,
+        "val_eval unread": record["val_eval_read"] is False,
+        "stock calibration": record["stock_calibration_sha256"] == stock_sha256,
+        "calibration file": record["calibration_file"]["sha256"]
+        == sha256(row.calibrations / f"CALIBRATION.{name}.json"),
+    }
+    failed = [check for check, ok in checks.items() if not ok]
+    if failed:
+        raise ValueError(f"{name}_refit.json fails: {', '.join(failed)}")
+    return record
+
+
+def require_reproduced(row: str, reproduction: dict[str, Any] | None) -> None:
+    """B3 requires a row's val_eval collection to equal its B2 archive (spec, Rows)."""
+    if reproduction is not None and not reproduction["identical"]:
+        raise ValueError(f"{row} val_eval collection differs from its B2 archive")
 
 
 def served_folder(row: str, model: Path) -> Path:

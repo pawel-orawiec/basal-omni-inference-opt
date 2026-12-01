@@ -26,9 +26,10 @@ from typing import Any
 
 from b3_rows import ROWS, header, scores, served_folder, source
 from build_dataset import sha256
-from run_bf16 import benchmark_paths, read_split, save_json
+from run_bf16 import CHECKSUMS_SHA, benchmark_paths, read_split, save_json
 
 from basal_opt.common.platform import require_platform_architecture
+from basal_opt.eval.guards import pinned_file
 from basal_opt.eval.recalibration import FIT_SPLIT, upstream_rows
 
 TARGETS = (0.01, 0.05)
@@ -75,7 +76,7 @@ def main() -> None:
     frozen = json.loads(paths.lock.read_text())["splits"][FIT_SPLIT]
     samples = read_split(paths.production, FIT_SPLIT, frozen)
     rows = upstream_rows(samples, scores(row.name, FIT_SPLIT, samples))
-    stock_path = args.model / "CALIBRATION.json"
+    stock_path = pinned_file(args.model, "CALIBRATION.json", CHECKSUMS_SHA)
     stock = json.loads(stock_path.read_text())
     cal, report = calibrate.fit(
         rows, stock, TARGETS, min_per_type=MIN_PER_TYPE, fmt=2, min_family=MIN_FAMILY

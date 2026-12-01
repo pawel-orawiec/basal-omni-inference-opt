@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
+from basal_opt.eval.guards import at_least, at_most
 from basal_opt.eval.metrics import Metric
 
 LIMITS = {
@@ -48,7 +49,7 @@ def judge(
     }
     result: dict[str, Any] = {}
     for name, (value, limit, op) in checks.items():
-        ok = value <= limit if op == "<=" else value >= limit
+        ok = at_most(value, limit) if op == "<=" else at_least(value, limit)
         result[name] = {"value": value, "limit": limit, "comparison": op, "passed": ok}
     return {
         "checks": result,

@@ -24,12 +24,13 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from b3_rows import B3_ROWS, ROWS, header, scores, source
+from b3_rows import B3_ROWS, ROWS, header, refit_record, require_reproduced, scores, source
 from build_dataset import sha256
-from run_bf16 import benchmark_paths, quality_values, read_split, save_json
+from run_bf16 import CHECKSUMS_SHA, benchmark_paths, quality_values, read_split, save_json
 
 from basal_opt.common.platform import require_platform_architecture
 from basal_opt.eval.calibration import StockCalibration
+from basal_opt.eval.guards import above, at_most, pinned_file
 from basal_opt.eval.metrics import (
     Decision,
     Metric,
@@ -55,16 +56,14 @@ Thresholds = dict[float, dict[str, float | None]]
 
 def calibrations(model: Path, names: Sequence[str]) -> dict[str, dict[str, Any]]:
     """Every calibration this run uses, verified before `val_eval` is read."""
-    stock_path = model / "CALIBRATION.json"
+    stock_path = pinned_file(model, "CALIBRATION.json", CHECKSUMS_SHA)
     out: dict[str, dict[str, Any]] = {
         "stock": {"path": str(stock_path), "sha256": sha256(stock_path)},
     }
     for name in names:
         row = ROWS[name]
         path = row.calibrations / f"CALIBRATION.{name}.json"
-        refit = json.loads((row.artifacts / f"{name}_refit.json").read_text())
-        if refit["calibration_file"]["sha256"] != sha256(path) or refit["val_eval_read"]:
-            raise ValueError(f"{path} does not match its cal_fit-only refit artifact")
+        refit = refit_record(name, out["stock"]["sha256"])
         out[name] = {
             "path": str(path),
             "sha256": sha256(path),
@@ -138,10 +137,12 @@ def criteria(observed: dict[str, Metric], intervals: dict[str, Any]) -> dict[str
     return {
         "top1_change_pp": top1_pp,
         "top1_change_pp_95_ci": [100 * x for x in intervals["accuracy"]],
-        "top1_loss_below_1pp": top1_pp > -TOP1_LOSS_LIMIT_PP,
+        "top1_loss_below_1pp": above(top1_pp, -TOP1_LOSS_LIMIT_PP),
         "ece_change": eces,
         "ece_change_95_ci": {key: intervals[key] for key in eces},
-        "ece_within_0_01": all(v is not None and v <= ECE_INCREASE_LIMIT for v in eces.values()),
+        "ece_within_0_01": all(
+            v is not None and at_most(v, ECE_INCREASE_LIMIT) for v in eces.values()
+        ),
         "basis": "point estimates on val_eval against E0 under the same scheme",
     }
 
@@ -153,7 +154,7 @@ def jetson_criterion(observed: dict[str, Metric], intervals: dict[str, Any]) -> 
     return {
         "top1_change_pp": 100 * top1,
         "top1_change_pp_95_ci": [100 * x for x in intervals["accuracy"]],
-        "top1_drop_below_1_5pp": 100 * top1 > -JETSON_TOP1_DROP_LIMIT_PP,
+        "top1_drop_below_1_5pp": above(100 * top1, -JETSON_TOP1_DROP_LIMIT_PP),
         "basis": "point estimate on val_eval against E0 (BF16 server) under the same scheme",
     }
 
@@ -204,6 +205,8 @@ def main() -> None:
         if name == REFERENCE:
             reference_values = values
         artifact, record, entry = source(name, SPLIT)
+        reproduced = reproduction(name, values)
+        require_reproduced(name, reproduced)
         result: dict[str, Any] = {
             **header({str(artifact): record}),
             "engine_row": ROWS[name].label,
@@ -213,7 +216,7 @@ def main() -> None:
             "samples": len(samples),
             "scores": {"artifact": str(artifact), "git_commit": record["git_commit"], **entry},
             "calibration_files": {"stock": files["stock"], "refit": files[name]},
-            "reproduction_of_b2": reproduction(name, values),
+            "reproduction_of_b2": reproduced,
             "score_drift_vs_e0": None
             if name == REFERENCE
             else drift(samples, reference_values, values),

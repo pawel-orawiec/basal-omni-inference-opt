@@ -15,9 +15,10 @@ from typing import Any
 
 import numpy as np
 from build_dataset import sha256
-from run_bf16 import quality_values, read_split, save_json
+from run_bf16 import CHECKSUMS_SHA, quality_values, read_split, save_json
 
 from basal_opt.eval.calibration import StockCalibration
+from basal_opt.eval.guards import pinned_file
 from basal_opt.eval.metrics import Decision, Metric, bootstrap, parity, quality
 from basal_opt.eval.parity_rule import judge
 
@@ -66,7 +67,7 @@ def main() -> None:
     if not all(np.array_equal(ref[k], test[k]) for k in ("offsets", "option_token_ids")):
         raise ValueError("reference and candidate option positions are not aligned")
 
-    calibration = StockCalibration.load(args.model / "CALIBRATION.json")
+    calibration = StockCalibration.load(pinned_file(args.model, "CALIBRATION.json", CHECKSUMS_SHA))
     pairs = []
     for i, row in enumerate(rows):
         start, end = ref["offsets"][i : i + 2]

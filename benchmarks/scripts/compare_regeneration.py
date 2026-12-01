@@ -2,11 +2,14 @@
 
 Run after `benchmarks/scripts/regenerate_cpu.sh` in a fresh clone. Every changed file is classified:
 
-- JSON: each differing leaf is provenance (commit, time stamp, command, the checksum of a
-  regenerated input), structural (a field added or removed by later code), or a value change.
-  Any value change fails the check.
-- Other text (SVG plots, report.md): changed lines are listed. A changed line that carries a
-  number outside a CSS style rule counts as a value change.
+- JSON: each differing leaf is provenance (commit, time stamp, command, the checksum of an input
+  file the clone itself regenerated), structural (a field added by later code), or a value
+  change. A removed field is a value change. Any value change fails the check.
+- Other text (SVG plots, report.md): changed lines are listed. A changed line whose signed decimal
+  numbers differ, outside a CSS style rule and a quoted commit or checksum, is a value change.
+  A quoted commit or checksum must contain a hex letter; an all-digit token is a number.
+
+Changed files are found against HEAD, so a staged change is compared too.
 
 Writes one JSON record; exit status 1 when any value differs. CPU only.
 """
@@ -31,9 +34,9 @@ PROVENANCE_KEYS = {
     "command",
 }
 MISSING = "<missing>"
-NUMBER = re.compile(r"\d")
+NUMBER = re.compile(r"[-+\u2212]?\d[\d,]*(?:\.\d+)?")
 STYLE = re.compile(r"^\s*(svg|@media|text|\.|--|<style|</style)")
-HASH = re.compile(r"`[0-9a-f]{7,64}…?`")
+HASH = re.compile(r"`(?=[0-9]*[a-f])[0-9a-f]{7,64}…?`")
 DIRTY_NOTE = " (working tree had uncommitted changes)"  # basal-opt report's git_dirty
 
 
@@ -43,20 +46,36 @@ def git(repo: Path, *args: str) -> str:
     ).stdout
 
 
-def json_differences(old: Any, new: Any, path: str, out: list[dict[str, Any]]) -> None:
+def json_differences(
+    old: Any,
+    new: Any,
+    path: str,
+    out: list[dict[str, Any]],
+    regenerated: frozenset[str] = frozenset(),
+    source: str | None = None,
+) -> None:
+    """Classify every differing leaf. `regenerated`: files the clone rewrote; `source`: the file a
+    `sources` entry describes (its `path`, or its key), whose checksum may change only if the
+    clone regenerated that file."""
     if isinstance(old, dict) and isinstance(new, dict):
         for key in sorted(set(old) | set(new)):
-            json_differences(old.get(key, MISSING), new.get(key, MISSING), f"{path}.{key}", out)
+            child = f"{path}.{key}"
+            entry = source
+            if path.endswith(".sources") and isinstance(old.get(key), dict):
+                entry = str(old[key].get("path", key))
+            json_differences(
+                old.get(key, MISSING), new.get(key, MISSING), child, out, regenerated, entry
+            )
     elif isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
         for i, (a, b) in enumerate(zip(old, new)):
-            json_differences(a, b, f"{path}[{i}]", out)
+            json_differences(a, b, f"{path}[{i}]", out, regenerated, source)
     elif old != new:
         key = path.rsplit(".", 1)[-1]
         if key in PROVENANCE_KEYS:
             kind = "provenance"
-        elif MISSING in (old, new):
+        elif old == MISSING:
             kind = "structural"
-        elif key == "sha256" and ".sources." in path:
+        elif key == "sha256" and source is not None and source in regenerated:
             kind = "regenerated_input_checksum"
         else:
             kind = "value"
@@ -93,7 +112,7 @@ def main() -> None:
     parser.add_argument("--clone", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
-    changed = git(args.clone, "diff", "--name-only").split()
+    changed = git(args.clone, "diff", "--name-only", "HEAD").split()
     untracked = git(args.clone, "ls-files", "--others", "--exclude-standard").split()
     files: dict[str, Any] = {}
     for rel in changed:
@@ -101,7 +120,7 @@ def main() -> None:
         new = (args.clone / rel).read_text()
         diffs: list[dict[str, Any]] = []
         if rel.endswith(".json"):
-            json_differences(json.loads(old), json.loads(new), "", diffs)
+            json_differences(json.loads(old), json.loads(new), "", diffs, frozenset(changed))
         else:
             diffs = text_differences(old, new)
         kinds = sorted({d["kind"] for d in diffs})

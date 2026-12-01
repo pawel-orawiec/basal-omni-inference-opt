@@ -32,6 +32,7 @@ import numpy as np
 from basal import server
 from build_dataset import sha256
 from run_bf16 import (
+    CHECKSUMS_SHA,
     LISTENERS,
     BenchmarkPaths,
     benchmark_paths,
@@ -46,6 +47,7 @@ from run_bf16 import (
 from run_pilot import request_for
 
 from basal_opt.eval.calibration import StockCalibration
+from basal_opt.eval.guards import same_base_snapshot, selection_matches_build
 from basal_opt.eval.metrics import Decision, parity, quality, stratified_quality
 from basal_opt.runners.base import DecisionSample as Sample
 
@@ -138,6 +140,7 @@ def checkpoint_record(checkpoint: Path, model: Path, build: Path | None) -> dict
     manifest = json.loads(build.read_text())
     if Path(manifest["output"]).resolve() != checkpoint.resolve():
         raise ValueError("the build manifest describes another checkpoint")
+    same_base_snapshot(manifest, CHECKSUMS_SHA)
     for name, digest in manifest["weights"].items():
         if sha256(checkpoint / name) != digest:
             raise ValueError(f"checkpoint weight {name} does not match its build manifest")
@@ -158,6 +161,8 @@ async def select(
     srv: Any, client: Any, paths: BenchmarkPaths, cal: StockCalibration, base: dict[str, Any]
 ) -> None:
     selection = json.loads(SELECTION.read_text())
+    if base["served_checkpoint"]["build_manifest"] is not None:
+        selection_matches_build(selection, base["served_checkpoint"])
     frozen = json.loads(paths.lock.read_text())["splits"]["cal_fit"]
     chosen = set(selection["selection_sample_ids"])
     rows = [r for r in read_split(paths.production, "cal_fit", frozen) if r["sample_id"] in chosen]

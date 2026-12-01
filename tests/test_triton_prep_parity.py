@@ -7,6 +7,7 @@ frozen image. It needs `BASAL_MODEL` (the verified snapshot) and the regenerated
 
 from __future__ import annotations
 
+import io
 import json
 import os
 from pathlib import Path
@@ -77,6 +78,7 @@ def test_kernel_matches_the_processor_on_every_val_eval_image() -> None:
     from PIL import Image
     from transformers import AutoProcessor
 
+    from basal_opt.eval.guards import verified_bytes
     from basal_opt.kernels.gemma4_image_prep import Gemma4ImagePrep
 
     root = Path("benchmarks/data/v2")
@@ -84,9 +86,12 @@ def test_kernel_matches_the_processor_on_every_val_eval_image() -> None:
         pytest.skip("regenerate the v2 benchmark data first")
     processor = AutoProcessor.from_pretrained(os.environ["BASAL_MODEL"]).image_processor
     rows = [json.loads(line) for line in (root / "val_eval.jsonl").read_text().splitlines()]
+    assert len(rows) == 800  # an empty or truncated split must not pass with zero comparisons
     exact, served = Gemma4ImagePrep("cuda", torch.float32), Gemma4ImagePrep("cuda", torch.bfloat16)
     for start in range(0, len(rows), 8):
-        images = [Image.open(root / r["image_relpath"]).convert("RGB") for r in rows[start:][:8]]
+        batch = rows[start:][:8]
+        raw = [verified_bytes(root / r["image_relpath"], r["image_sha256"]) for r in batch]
+        images = [Image.open(io.BytesIO(data)).convert("RGB") for data in raw]
         enc = processor(images=images, max_soft_tokens=280, return_tensors="pt")
         arrays = [np.asarray(image) for image in images]
         a, b = exact(arrays), served(arrays)
@@ -94,5 +99,6 @@ def test_kernel_matches_the_processor_on_every_val_eval_image() -> None:
         assert a.pixel_values.shape == reference.shape
         assert float((a.pixel_values - reference).abs().max()) <= 1e-3
         assert torch.equal(b.pixel_values, reference.to(torch.bfloat16))
-        assert torch.equal(a.position_ids.cpu(), enc["image_position_ids"])
-        assert a.num_soft_tokens == [int(n) for n in enc["num_soft_tokens_per_image"]]
+        for out in (a, b):  # float32 and BF16 calls
+            assert torch.equal(out.position_ids.cpu(), enc["image_position_ids"])
+            assert out.num_soft_tokens == [int(n) for n in enc["num_soft_tokens_per_image"]]

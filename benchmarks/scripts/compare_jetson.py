@@ -28,6 +28,7 @@ from run_bf16 import benchmark_paths, read_split, save_json
 
 from basal_opt.common.platform import require_platform_architecture
 from basal_opt.common.provenance import command_line
+from basal_opt.eval.guards import same_option_ids
 from basal_opt.eval.metrics import Decision, parity
 from basal_opt.runners.base import DecisionSample
 
@@ -94,7 +95,13 @@ def main() -> None:
     if base_record is not None:
         if base_record["split"] != split:
             raise ValueError("baseline collection is for another split")
-        rows["baseline"] = decisions(samples, groups(load(base_record["option_logprobs"]), ids))
+        baseline = load(base_record["option_logprobs"])
+        same_option_ids(
+            baseline["option_token_ids"][: int(baseline["offsets"][n])].tolist(),
+            jetson["option_token_ids"].tolist(),
+            "Jetson collection vs its baseline collection",
+        )
+        rows["baseline"] = decisions(samples, groups(baseline, ids))
     agreement = {
         f"{a}_vs_{b}": int(
             sum(

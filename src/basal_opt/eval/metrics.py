@@ -171,6 +171,12 @@ def stratified_quality(
 
 
 def parity(reference: Sequence[Decision], candidate: Sequence[Decision]) -> dict[str, float]:
+    """Score parity of `candidate` against `reference` (KL is reference to candidate).
+
+    `max_abs_raw` and `rmse_raw` are raw score differences. They measure logit error only when
+    both sides use the same readout; between logits and log-probabilities (vLLM, Jetson) they
+    include each sample's normalization constant. The centered metrics and KL do not.
+    """
     if not reference or len(reference) != len(candidate):
         raise ValueError("parity requires aligned, nonempty samples")
     differences, centered, kl = [], [], []

@@ -20,16 +20,18 @@ from basal_opt.report.plots import write_plots
 from basal_opt.report.summary import build
 
 
-def _git(*args: str) -> str:
-    return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout.strip()
+def _git(root: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", "-C", str(root), *args], check=True, capture_output=True, text=True
+    ).stdout.strip()
 
 
 def report(root: Path, out: Path) -> dict[str, Any]:
     summary, sources = build(root)
     record: dict[str, Any] = {
         **summary,
-        "git_commit": _git("rev-parse", "HEAD"),
-        "git_dirty": bool(_git("status", "--porcelain", "--untracked-files=no")),
+        "git_commit": _git(root, "rev-parse", "HEAD"),
+        "git_dirty": bool(_git(root, "status", "--porcelain", "--untracked-files=no")),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "command": shlex.join(["basal-opt", *sys.argv[1:]]),
         "sources": sources.records,
