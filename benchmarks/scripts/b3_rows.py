@@ -32,6 +32,11 @@ class Row:
     label: str
     engine: str  # basal engine kind, also the calibration file's "engine"
     weights: str
+    artifacts: Path = ARTIFACTS  # where its collection, refit and scores live
+
+    @property
+    def calibrations(self) -> Path:
+        return self.artifacts / "calibration"
 
 
 ROWS = {
@@ -42,8 +47,16 @@ ROWS = {
         Row("e1", "E1", "vllm", "BF16"),
         Row("e2", "E2", "vllm", "W4A16"),
         Row("e2-ple-int8", "E2-ple-int8", "vllm", "W4A16 + INT8 PLE"),
+        Row(
+            "jetson_int4",
+            "Jetson W4A16 (TensorRT-Edge-LLM, 40W)",
+            "tensorrt-edgellm",
+            "W4A16",
+            Path("artifacts/b4"),
+        ),
     )
 }
+B3_ROWS = [name for name, row in ROWS.items() if row.artifacts == ARTIFACTS]
 EAGER_SOURCES = {"e0": B0_EVAL, "e0d": Path("artifacts/b2/e0v_compile_ple-offload_eval.json")}
 
 
@@ -54,7 +67,7 @@ def source(row: str, split: str) -> tuple[Path, dict[str, Any], dict[str, str]]:
         record = json.loads(artifact.read_text())
         entry = record["golden_logits"][split]
     else:
-        artifact = ARTIFACTS / f"{row}_{split}_collection.json"
+        artifact = ROWS[row].artifacts / f"{row}_{split}_collection.json"
         record = json.loads(artifact.read_text())
         if record["split"] != split or record["engine_row"] != row:
             raise ValueError(f"{artifact} is not the {split} collection of {row}")
@@ -102,7 +115,9 @@ def header(sources: dict[str, dict[str, Any]]) -> dict[str, Any]:
     """Provenance of a CPU-side B3 artifact computed from recorded scores.
 
     Hardware, model and dataset come from the score archives' producing artifacts, which must
-    agree on all three; this process adds its own commit and software versions.
+    agree on all three; this process adds its own commit and software versions. `platform` is
+    where this computation ran (these tools run only on the workstation); `scores_platform` is
+    where the scores were produced (`jetson_edge_verified` for the B4 row).
     """
     from importlib.metadata import version
 
@@ -119,7 +134,8 @@ def header(sources: dict[str, dict[str, Any]]) -> dict[str, Any]:
     return {
         "schema_version": "1.0",
         "gate": "B3",
-        "platform": first["platform"],
+        "platform": "rtx3090_server",
+        "scores_platform": first["platform"],
         "git_commit": commit,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "hardware": first["hardware"],

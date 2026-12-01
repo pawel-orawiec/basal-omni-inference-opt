@@ -19,7 +19,7 @@ from html import escape
 from pathlib import Path
 
 import numpy as np
-from b3_rows import ARTIFACTS, ROWS, scores
+from b3_rows import ARTIFACTS, B3_ROWS, ROWS, scores
 from run_bf16 import benchmark_paths, read_split
 from score_b3 import REFERENCE, SPLIT, calibrations, decisions
 
@@ -189,7 +189,7 @@ def main() -> None:
     parser.add_argument("--data", type=Path, default=Path("benchmarks/data"))
     args = parser.parse_args()
     require_platform_architecture("rtx3090_server")
-    names = list(ROWS)
+    names = list(B3_ROWS)
     files = calibrations(args.model, names)
     paths = benchmark_paths(args.data, "v2")
     frozen = json.loads(paths.lock.read_text())["splits"][SPLIT]

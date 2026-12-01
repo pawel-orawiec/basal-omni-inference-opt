@@ -11,7 +11,8 @@ read. The fit is `basal.calibrate.fit`, the method the stock `CALIBRATION.json` 
 Types or buckets with fewer than 50 FIT decisions are blended with the stock temperature, as
 upstream does. The written `CALIBRATION.<row>.json` is then loaded through the pinned basal
 server's own loader and checks; it must keep its thresholds and match the served model folder.
-Writes `artifacts/b3/calibration/CALIBRATION.<row>.json` and `artifacts/b3/<row>_refit.json`.
+Writes `<row artifacts>/calibration/CALIBRATION.<row>.json` and `<row artifacts>/<row>_refit.json`
+(`artifacts/b3` for the B3 rows, `artifacts/b4` for the Jetson row).
 CPU only.
 """
 
@@ -23,7 +24,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from b3_rows import CALIBRATIONS, ROWS, header, scores, served_folder, source
+from b3_rows import ROWS, header, scores, served_folder, source
 from build_dataset import sha256
 from run_bf16 import benchmark_paths, read_split, save_json
 
@@ -100,12 +101,12 @@ def main() -> None:
     }
     cal["certified_on"] = f"CERT part of {FIT_SPLIT} (30% by group)"
     cal["baseline"] = "stock CALIBRATION.json of the pinned snapshot"
-    out = CALIBRATIONS / f"CALIBRATION.{row.name}.json"
+    out = row.calibrations / f"CALIBRATION.{row.name}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(cal, indent=1, ensure_ascii=False, allow_nan=False) + "\n")
     checks = validate(out, served, row.engine)
     save_json(
-        Path("artifacts/b3") / f"{row.name}_refit.json",
+        row.artifacts / f"{row.name}_refit.json",
         {
             **header({str(artifact): record}),
             "engine_row": row.label,

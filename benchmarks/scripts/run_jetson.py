@@ -87,6 +87,25 @@ def board() -> dict[str, Any]:
     }
 
 
+def served_checkpoint() -> dict[str, Any]:
+    """The weights the engines were built from: the export and repack records' checkpoint."""
+    export = json.loads(EXPORT_RECORD.read_text())
+    repack = json.loads(Path(export["inputs"]["repack_record"]).read_text())
+    if repack["weights"]["model.safetensors"] != export["inputs"]["checkpoint_sha256"]:
+        raise RuntimeError("export and repack records name different checkpoints")
+    return {
+        "path": repack["output"],
+        "precision": "W4A16",
+        "format": "AutoGPTQ repack of the B2 GPTQ build",
+        "export_record": str(EXPORT_RECORD),
+        "export_git_commit": export["git_commit"],
+        "repack_record": export["inputs"]["repack_record"],
+        "build_record": repack["source"]["build_record"],
+        "calibration_split": repack["source"]["calibration_split"],
+        "weights_sha256": {"model.safetensors": repack["weights"]["model.safetensors"]},
+    }
+
+
 def request(record: dict[str, Any], root: Path) -> dict[str, Any]:
     image = (root / record["image"]).resolve()
     return {
@@ -132,14 +151,15 @@ def main() -> None:
     parser.add_argument("--runtime", required=True, type=Path, help="Edge-LLM build directory")
     parser.add_argument("--engines", required=True, type=Path, help="engine root (llm/, visual/)")
     parser.add_argument("--batch-size", type=int, default=1, choices=(1, 4))
-    parser.add_argument("--row", default="jetson-int4")
+    parser.add_argument("--row", default="jetson_int4")
     parser.add_argument("--output", required=True, type=Path, help="option-score .npz")
     parser.add_argument("--artifact", type=Path, help="collection record JSON")
     args = parser.parse_args()
     require_platform_architecture("jetson_edge_verified")
     mode = power_mode()
     codes = json.loads(VOCAB_RECORD.read_text())["code_token_ids"]
-    inputs = json.loads(INPUTS_RECORD.read_text())["splits"][args.split]
+    frozen_inputs = json.loads(INPUTS_RECORD.read_text())
+    inputs = frozen_inputs["splits"][args.split]
     manifest = args.inputs / f"{args.split}.jsonl"
     if sha256(manifest) != inputs["manifest_sha256"]:
         raise RuntimeError("input manifest does not match its committed record")
@@ -215,12 +235,11 @@ def main() -> None:
             "tensorrt_edgellm": "0.10.0 + patches/trt-edgellm-0.10.0",
             "runtime_dir": str(args.runtime),
         },
+        "model": frozen_inputs["model"],
+        "dataset": frozen_inputs["dataset"],
         "engine_row": args.row,
         "engines": engines,
-        "export_record": str(EXPORT_RECORD),
-        "served_checkpoint": json.loads(EXPORT_RECORD.read_text())["inputs"]
-        if EXPORT_RECORD.exists()
-        else None,
+        "served_checkpoint": served_checkpoint(),
         "split": args.split,
         "samples": len(records),
         "smoke_limit": args.limit,

@@ -9,7 +9,8 @@ The script reports the full `val_eval` task and calibration metrics with the sch
 thresholds, overall and by option-count bucket, plus 95% bootstrap intervals (1,000 resamples,
 seed 42). For every row other than E0, it also reports paired differences against E0 under the
 same scheme, and, for `refit`, the brief's criteria. Every calibration file must exist and match
-its refit artifact before `val_eval` is read. Writes `artifacts/b3/<row>_val_eval.json`.
+its refit artifact before `val_eval` is read. Writes `<row artifacts>/<row>_val_eval.json` for the
+requested rows (E0 is always computed as the paired reference).
 CPU only.
 """
 
@@ -23,7 +24,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from b3_rows import ARTIFACTS, CALIBRATIONS, ROWS, header, scores, source
+from b3_rows import B3_ROWS, ROWS, header, scores, source
 from build_dataset import sha256
 from run_bf16 import benchmark_paths, quality_values, read_split, save_json
 
@@ -46,6 +47,7 @@ B2_ARCHIVES = {
     "e2-ple-int8": Path("artifacts/b2/e2-ple-int8_eval.json"),
 }
 TOP1_LOSS_LIMIT_PP = 1.0
+JETSON_TOP1_DROP_LIMIT_PP = 1.5  # B4: Top-1 drop against the BF16 server
 ECE_INCREASE_LIMIT = 0.01
 
 Thresholds = dict[float, dict[str, float | None]]
@@ -58,8 +60,9 @@ def calibrations(model: Path, names: Sequence[str]) -> dict[str, dict[str, Any]]
         "stock": {"path": str(stock_path), "sha256": sha256(stock_path)},
     }
     for name in names:
-        path = CALIBRATIONS / f"CALIBRATION.{name}.json"
-        refit = json.loads((ARTIFACTS / f"{name}_refit.json").read_text())
+        row = ROWS[name]
+        path = row.calibrations / f"CALIBRATION.{name}.json"
+        refit = json.loads((row.artifacts / f"{name}_refit.json").read_text())
         if refit["calibration_file"]["sha256"] != sha256(path) or refit["val_eval_read"]:
             raise ValueError(f"{path} does not match its cal_fit-only refit artifact")
         out[name] = {
@@ -143,6 +146,18 @@ def criteria(observed: dict[str, Metric], intervals: dict[str, Any]) -> dict[str
     }
 
 
+def jetson_criterion(observed: dict[str, Metric], intervals: dict[str, Any]) -> dict[str, Any]:
+    """B4: "Top-1 drop < 1.5 pp against the 16-bit server", on the point estimate."""
+    top1 = observed["accuracy"]
+    assert top1 is not None
+    return {
+        "top1_change_pp": 100 * top1,
+        "top1_change_pp_95_ci": [100 * x for x in intervals["accuracy"]],
+        "top1_drop_below_1_5pp": 100 * top1 > -JETSON_TOP1_DROP_LIMIT_PP,
+        "basis": "point estimate on val_eval against E0 (BF16 server) under the same scheme",
+    }
+
+
 def reproduction(row: str, values: list[tuple[float, ...]]) -> dict[str, Any] | None:
     """For rows with a B2 archive: how far the B3 collection is from it."""
     if row not in B2_ARCHIVES:
@@ -166,7 +181,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True, type=Path)
     parser.add_argument("--data", type=Path, default=Path("benchmarks/data"))
-    parser.add_argument("--rows", nargs="+", default=list(ROWS), choices=list(ROWS))
+    parser.add_argument("--rows", nargs="+", default=B3_ROWS, choices=list(ROWS))
     args = parser.parse_args()
     require_platform_architecture("rtx3090_server")
     names = [REFERENCE, *(row for row in args.rows if row != REFERENCE)]
@@ -231,8 +246,12 @@ def main() -> None:
                 entry_["vs_e0"] = {"observed": observed, "paired_bootstrap_95_ci": intervals}
                 if scheme_name == "refit":
                     entry_["vs_e0"]["b3_criteria"] = criteria(observed, intervals)
+                if name == "jetson_int4":
+                    entry_["vs_e0"]["b4_criterion"] = jetson_criterion(observed, intervals)
             result["schemes"][scheme_name] = entry_
-        save_json(ARTIFACTS / f"{name}_val_eval.json", result)
+        if name not in args.rows:
+            continue  # the reference is recomputed for pairing, not rewritten
+        save_json(ROWS[name].artifacts / f"{name}_val_eval.json", result)
         overall = {
             s: {
                 k: round(v["quality"]["overall"][k], 4)
