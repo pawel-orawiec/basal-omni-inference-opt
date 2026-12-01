@@ -35,7 +35,7 @@ The Jetson's option scores against the same 4-bit weights on vLLM (E2) and again
 | | E2 vs E0 | 0.0089 | 0.131 | 36 (4.5%) | 0.170 | 1.29 |
 | `cal_fit`, B = 4 | vs B = 1 on the board | 1.5e-6 | 2.3e-5 | 0 | 0.0027 | 0.017 |
 
-The Jetson is about 8× closer to E2 than either is to E0: the board adds FP16-activation noise on top of the 4-bit weights, an order of magnitude below quantization's own. Tokenization equals the reference processor on all 1,300 prompts (`tokenization_check.json`). Files: `jetson_int4_*_parity.json`, `jetson_int4_*_collection.json`.
+The Jetson is about 8× closer to E2 than either is to E0: the board adds FP16-activation noise on top of the 4-bit weights, an order of magnitude below quantization's own. KL and flips in this table use the softmax of the option scores at temperature 1 for every row; B2's KL figures use the stock temperatures, so the two are not directly comparable. The runtime's text tokenization and image-token layout equal the reference processor on all 1,300 prompts (`tokenization_check.json`); that check takes the number of image tokens from the reference, and the timing harness compares the runtime's own prompt-token counts with the reference on every timed request. Files: `jetson_int4_*_parity.json`, `jetson_int4_*_collection.json`.
 
 ## Calibration: the Jetson row in the B3 tables (`val_eval`, 800 decisions)
 
@@ -63,7 +63,7 @@ Paired differences against E0 under the same scheme (1,000 resamples, seed 42):
 | refit | −0.12 [−1.25, +1.00] | +0.0069 [−0.0106, +0.0223] | +0.0022 [−0.0132, +0.0194] | +0.0050 [−0.0030, +0.0132] |
 
 The B3 findings hold on the board:
-- 4-bit weights do not damage stock calibration: ECE 0.039 against 0.056 for BF16, and the stock 5% rule holds at 4.38% error.
+- 4-bit weights do not damage stock calibration: ECE 0.039 against 0.056 for BF16, and the stock 5% rule holds at 4.38% error, pooled over types (not for yes/no on its own, as on every B3 row).
 - Refit certifies only `choice` at 5% (threshold 0.940) and nothing at 1%, as on every B3 row.
 - Refit lowers NLL and Brier but raises pooled ECE, as in B3.
 - Every interval spans zero. Unlike E2's, the Jetson's refit NLL interval includes zero.

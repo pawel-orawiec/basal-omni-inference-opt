@@ -64,7 +64,7 @@ On all 800 `val_eval` images, in batches of 8, the kernel's output equals the pr
 - the float32 output against the processor's float32 `pixel_values`;
 - the BF16 output against the server's BF16 cast of them, which is what the model receives.
 
-The maximum absolute error is 0.0 for both, against a limit of 1e-3. Shapes, position IDs and soft-token counts are identical. BF16 against float32 differs by up to 1.95e-3. That is BF16 spacing in the served input, not kernel error. [Parity and timing](image_prep.json)
+The maximum absolute error is 0.0 for both, against a limit of 1e-3. Shapes are identical for both outputs. Position IDs and soft-token counts were compared on the float32 call; the BF16 call computes them with the same code, and the parity script and test now compare both calls. BF16 against float32 differs by up to 1.95e-3. That is BF16 spacing in the served input, not kernel error. [Parity and timing](image_prep.json)
 
 Served end to end on top of E0v (row E0v+prep), the 800 `val_eval` option logits are bit-identical to E0v: RMSE 0, KL 0, no flips. So the row passes the B2 rule against the B0 golden logits with exactly E0v's numbers. [Against B0](e0v_prep_comparison.json) · [Against E0v](e0v_prep_vs_e0v.json)
 

@@ -22,7 +22,7 @@ A clone of the repository on the workstation (`uv sync --locked --python 3.12 --
 - **Style:** the 4 B3 plots gain a fourth series colour variable, which the B4 plot code added. No drawn element changes.
 - **Input checksums:** `summary.json` records new checksums for the regenerated B3 and B4 files it reads. These follow from the two changes above.
 
-No value differs. The calibration files themselves are byte-identical. The committed B3 files are kept as they are: they are evidence, and they still hold the same numbers. [Comparison](fresh_clone_regeneration.json)
+No value differs. The calibration files themselves are byte-identical. After the pre-publication review ([`docs/reviews/`](../../docs/reviews/2026-12-sol-review.md)) the comparator became stricter: a removed field, a sign change in text, an all-digit token in backticks and the checksum of an input the clone did not regenerate now count as value changes, and staged changes are compared too. Every difference in this record classifies the same under the stricter rules (`tests/test_review_fixes.py`). The committed B3 files are kept as they are: they are evidence, and they still hold the same numbers. [Comparison](fresh_clone_regeneration.json)
 
 ## RTX 3090 spot re-run (default server, ADR-0005)
 
@@ -81,7 +81,7 @@ The repository policy asks for permissive licences for every third-party model, 
 
 ## Reproduce
 
-In a fresh clone (`F`), with the logit archives copied into its `build/`, `PY` its server python and `M` the verified snapshot:
+In a fresh clone (`F`), with the logit archives copied into its `build/`, `PY` its server python and `M` the verified snapshot. The refits record the served model folder's path (`fitted_on.model`), so `M` and the W4A16 checkpoint must be at the paths the committed runs used; elsewhere the calibration files differ in that field:
 
 ```bash
 PY=$PY M=$M benchmarks/scripts/regenerate_cpu.sh

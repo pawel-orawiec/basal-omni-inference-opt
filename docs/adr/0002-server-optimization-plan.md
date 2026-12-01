@@ -31,7 +31,7 @@ B2 re-enables the memory-efficient kernel in BF16 for the vision tower only. The
 
 vLLM already runs this kernel (`fmha_cutlassF_bf16`) and spends 39.9 ms of vision GPU time per image.
 
-Option logits move by up to 0.218 (centered max), with mean KL 4.0e-4. The [layer probe](../../artifacts/b1/vision_layer_sdpa_probe.json) shows that the math and memory-efficient FP32 kernels land on the same BF16 rounding of a float64 reference. The drift is BF16 rounding amplified through the model, not a kernel error. The change is therefore judged by Rule 2 parity and full Rule 3 `val_eval` quality, as for any other engine change. It is not judged against the 0.01 batch-parity limit; that limit is an open owner question in the [B0 spec](../specs/b0-baseline-and-eval.md).
+Option logits move by up to 0.218 (centered max), with mean KL 4.0e-4. The [layer probe](../../artifacts/b1/vision_layer_sdpa_probe.json) puts the math kernel's and the memory-efficient kernel's errors against a float64 reference at the scale of BF16 rounding, on one layer. The drift is consistent with BF16 rounding amplified through the model rather than a kernel error. The change is therefore judged by Rule 2 parity and full Rule 3 `val_eval` quality, as for any other engine change. It is not judged against the 0.01 batch-parity limit; that limit is an open owner question in the [B0 spec](../specs/b0-baseline-and-eval.md).
 
 This change is engine configuration, not quantization. B2 reports it as its own row (`E0v`: eager BF16 with memory-efficient vision attention) and applies it to every eager variant. That way the W4A16 gain is never mixed with it.
 

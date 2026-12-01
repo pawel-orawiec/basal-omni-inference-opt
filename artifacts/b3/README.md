@@ -7,7 +7,7 @@ Plain summary of the generated files in this folder. The JSON files are the evid
 - **Criteria met on every row.** Quantization changes neither accuracy nor calibration beyond the B3 limits.
   - Top-1 changes by −0.25 pp (E2) and +0.38 pp (E2-ple-int8) against E0 BF16. The limit is a loss under 1 pp.
   - Refitted ECE is within +0.0074 of BF16 refitted the same way. The limit is +0.01.
-- **Quantization did not degrade stock calibration either.** Under the stock `CALIBRATION.json`, both W4A16 rows have a lower ECE than E0 (uniform 0.041 / 0.046 against 0.056). Their 5% certified threshold also holds on `val_eval`: 4.6% error.
+- **Quantization did not degrade stock calibration either.** Under the stock `CALIBRATION.json`, both W4A16 rows have a lower ECE than E0 (uniform 0.041 / 0.046 against 0.056). Their 5% certified threshold also holds on `val_eval`: 4.6% error, pooled over types. Per type it does not hold for yes/no, on any row including E0 (per-type tables below).
 - **The 5% violation under stock calibration is BF16's own, not quantization's.** E0 has 6.24% error over 449 accepted decisions at the stock 5% threshold. That is not statistically above 5%: the one-sided 95% interval reaches 8.45%, and the lower bound does not exceed 5%. The stock thresholds were certified on upstream's data, not on this benchmark.
 - **The refit with upstream's own fitter mainly shows how little 500 labelled decisions can certify.**
   - Only `choice` at 5% certifies, for every row. 1% needs at least 299 accepted FIT decisions of one type with zero errors, and FIT holds about 350 decisions in total.

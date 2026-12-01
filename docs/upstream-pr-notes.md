@@ -20,7 +20,7 @@ Scope: basal 2.8.1 at commit `50ce7997520b336e214d6f916aa3e0e4ed83cdc7` with `Re
 - Vision stage p50 falls from 116.50 to 41.85 ms, and the direct request p50 from 179.23 to 104.42 ms ([ADR-0002](adr/0002-server-optimization-plan.md), [probe](../artifacts/b1/vision_sdpa_probe.json)).
 - Extra vision allocation falls from 729 MB to 62 MB ([ADR-0002](adr/0002-server-optimization-plan.md)).
 - Against the BF16 math-kernel logits: centered-logit RMSE 0.0402, mean KL 4.17e-4, Top-1 76.125% → 76.000% ([B2 evidence](../artifacts/b2/README.md)).
-- The layer probe shows both kernels land on the same BF16 rounding of a float64 reference; the drift is BF16 rounding amplified through the model, not a kernel error ([ADR-0002](adr/0002-server-optimization-plan.md)).
+- On one layer, the layer probe puts both kernels' errors against a float64 reference at the scale of BF16 rounding; the drift is consistent with BF16 rounding amplified through the model rather than a kernel error ([ADR-0002](adr/0002-server-optimization-plan.md)).
 
 vLLM already runs this kernel for the vision tower (`fmha_cutlassF_bf16`).
 
@@ -43,7 +43,7 @@ Upstream's own `--ple-offload on` keeps the per-layer embedding table in pinned 
 
 A spot re-run in a fresh clone reproduced this configuration's 800 `val_eval` logits byte for byte ([B5 evidence](../artifacts/b5/README.md)).
 
-## 4. Calibration after 4-bit quantization: the stock file holds
+## 4. Calibration after 4-bit quantization: the stock file holds as well as for BF16
 
 W4A16 (GPTQ fitted on this benchmark's `cal_fit` split, Marlin kernels, served by vLLM 0.31.0) was scored with the checkpoint's own `CALIBRATION.json` and with a per-row refit from upstream's own fitter on 500 `cal_fit` decisions ([ADR-0004](adr/0004-post-quant-calibration.md)).
 
@@ -52,6 +52,7 @@ W4A16 (GPTQ fitted on this benchmark's `cal_fit` split, Marlin kernels, served b
 - Refitted temperatures match BF16's for choice and are 7% lower for yes/no ([ADR-0004](adr/0004-post-quant-calibration.md)).
 - A refit on 500 decisions lowers NLL and Brier but raises pooled ECE, and certifies only choice at 5%. Certifying 1% needs at least 299 accepted fit decisions of one type with zero errors ([ADR-0004](adr/0004-post-quant-calibration.md)).
 - Yes/no stays poorly calibrated for every row and scheme (ECE ≥ 0.12); a single temperature does not fix it ([ADR-0004](adr/0004-post-quant-calibration.md)).
+- The threshold results above are pooled over decision types. On its own, yes/no exceeds the stock 5% target for BF16 and W4A16 alike ([B3 evidence](../artifacts/b3/README.md)).
 
 Suggestion for the docs: a quantized deployment can keep the stock `CALIBRATION.json` on this evidence, and `basal.calibrate` refits need far more labelled decisions per type than one small benchmark provides before they help.
 
@@ -67,7 +68,7 @@ Server and Jetson timings use different methods (HTTP end to end against one dir
 
 ## 6. Fused Triton image prep for Gemma 4
 
-`src/basal_opt/kernels/gemma4_image_prep.py` replaces the processor's CPU resize, rescale, patch layout and padding with two Triton kernels. It ports PyTorch's `uint8` antialiased bicubic resize with the same int16 fixed-point weights, so it is exact rather than close. On all 800 `val_eval` images the output equals the processor's bit for bit, as float32 and as BF16 (maximum absolute error 0.0), and the served option logits are bit-identical ([B2 evidence](../artifacts/b2/README.md), [parity](../artifacts/b2/image_prep.json)).
+`src/basal_opt/kernels/gemma4_image_prep.py` replaces the processor's CPU resize, rescale, patch layout and padding with two Triton kernels. It ports PyTorch's `uint8` antialiased bicubic resize with the same int16 fixed-point weights, so it is exact rather than close. On all 800 `val_eval` images the output equals the processor's bit for bit, as float32 and as BF16 (maximum absolute error 0.0), and the served option logits are bit-identical ([B2 evidence](../artifacts/b2/README.md), [parity](../artifacts/b2/image_prep.json)). Images so thin that the aspect-preserving grid rounds one side to zero patches are refused with an error: the processor has special cases there that the port does not reproduce.
 
 - Batch prep including CPU decode and upload: p50 62.76 → 20.23 ms at B = 8 (3.10×) and 289.05 → 106.37 ms at B = 32 (2.72×) ([B2 evidence](../artifacts/b2/README.md)).
 - End to end over HTTP the gain is small, 2.7–3.6% lower p50, because prep was a small share of a request ([B2 evidence](../artifacts/b2/README.md)). CPU decode is now most of the fused time.
@@ -81,4 +82,4 @@ GPTQ, symmetric, group 128, on every decoder linear layer, with vision, audio, t
 
 ## Measurement caveat for anyone re-timing basal over HTTP
 
-This repository's in-process harness first bound its listener with `socket.socket()` (protocol number 0). asyncio sets `TCP_NODELAY` only on `IPPROTO_TCP` sockets, so the response body waited for the client's delayed ACK. That added about 40 ms to every C = 1 request. It is a harness issue, not a basal one: request handling outside the model took under 3 ms ([B2 evidence](../artifacts/b2/README.md)). The speed numbers above use a `TCP_NODELAY` listener.
+This repository's in-process harness first bound its listener with `socket.socket()` (protocol number 0). asyncio sets `TCP_NODELAY` only on `IPPROTO_TCP` sockets, so the response body waited for the client's delayed ACK. That added about 40 ms to every C = 1 request. It is a harness issue, not a basal one: request handling outside the model took under 3 ms ([B2 evidence](../artifacts/b2/README.md)). The speed numbers above use a `TCP_NODELAY` listener, except the end-to-end HTTP comparison in section 6, which ran both sides with the original listener: its relative gain is like for like, its absolute latencies include the stall.

@@ -4,7 +4,7 @@
 
 Version: TensorRT-Edge-LLM 0.10.0 (git `71dd1bae`) on a Jetson Orin NX 16 GB, JetPack 6.2, with a Gemma 4 E4B checkpoint (`Remek/basal-omni-1.0-mini`) exported with `tensorrt-edgellm-export` ([ADR-0003](../adr/0003-jetson-edge-runtime.md)). Both fixes are small patches kept in [`patches/trt-edgellm-0.10.0/`](../../patches/trt-edgellm-0.10.0/). Every number below links to the committed evidence it comes from.
 
-**Combined effect.** Before both fixes, the runtime ran end to end, but on the first 20 `cal_fit` decisions its scores were much flatter than the reference: mean KL 0.54 against the BF16 server, with 11 of 20 top-1 flips ([ADR-0003](../adr/0003-jetson-edge-runtime.md)). After both, the runtime is within mean KL 0.0004 and 0 of 20 flips of the same 4-bit weights served by vLLM ([ADR-0003](../adr/0003-jetson-edge-runtime.md)).
+**Combined effect.** Before both fixes, the runtime ran end to end, but on the first 20 `cal_fit` decisions its scores were much flatter than the reference: mean KL 0.54 against the BF16 server, with 11 of 20 top-1 flips ([ADR-0003](../adr/0003-jetson-edge-runtime.md)). After both, the runtime is within mean KL 0.0004 and 0 of 20 flips of the same 4-bit weights served by vLLM ([ADR-0003](../adr/0003-jetson-edge-runtime.md)). That is a different reference from the BF16 server used for the figures before the fixes; against the BF16 server, what remains is mostly the 4-bit weights' own difference ([B4 parity](../../artifacts/b4/README.md)).
 
 ## Bug 1: BPE merge loop updates the left neighbour with the wrong pair
 
