@@ -1,0 +1,117 @@
+"""B4: build the TensorRT engines on the physical Jetson from the exported ONNX, with a record.
+
+Checks the copied ONNX against the committed export record, then runs the runtime's own
+`llm_build` and `visual_build`. The record ties the engines back through the export and repack
+records to the B2 GPTQ build (quantizer, settings, `cal_fit` calibration checksum) and lists
+every engine file's size and SHA-256. Runs only on the Jetson in 40W mode.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shlex
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+from run_jetson import EXPORT_RECORD, board, power_mode, run, sha256
+
+from basal_opt.common.platform import require_platform_architecture
+
+REPACK_RECORD = Path("artifacts/b4/w4a16_repack_autogptq.json")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--onnx", required=True, type=Path, help="exported ONNX root")
+    parser.add_argument("--runtime", required=True, type=Path, help="Edge-LLM build directory")
+    parser.add_argument("--engines", required=True, type=Path, help="new engine root")
+    parser.add_argument("--max-input-len", type=int, default=512)
+    parser.add_argument("--max-kv-cache", type=int, default=1024)
+    parser.add_argument("--max-batch-size", type=int, default=4)
+    parser.add_argument("--max-image-tokens-per-image", type=int, default=280)
+    parser.add_argument("--artifact", required=True, type=Path)
+    args = parser.parse_args()
+    require_platform_architecture("jetson_edge_verified")
+    mode = power_mode()
+    export = json.loads(EXPORT_RECORD.read_text())
+    for name, item in export["files"].items():
+        if sha256(args.onnx / name) != item["sha256"]:
+            raise RuntimeError(f"{name} does not match the export record")
+    if args.engines.exists():
+        raise RuntimeError(f"{args.engines} exists; choose a new engine directory")
+    max_image_tokens = args.max_batch_size * args.max_image_tokens_per_image
+    commands = {
+        "llm": [
+            str(args.runtime / "examples/llm/llm_build"),
+            f"--onnxDir={args.onnx / 'llm'}",
+            f"--engineDir={args.engines / 'llm'}",
+            f"--maxInputLen={args.max_input_len}",
+            f"--maxKVCacheCapacity={args.max_kv_cache}",
+            f"--maxBatchSize={args.max_batch_size}",
+        ],
+        "visual": [
+            str(args.runtime / "examples/multimodal/visual_build"),
+            f"--onnxDir={args.onnx / 'visual'}",
+            f"--engineDir={args.engines}",
+            f"--maxImageTokens={max_image_tokens}",
+            f"--maxImageTokensPerImage={args.max_image_tokens_per_image}",
+        ],
+    }
+    seconds = {}
+    for name, command in commands.items():
+        start = time.perf_counter()
+        subprocess.run(command, check=True)
+        seconds[name] = time.perf_counter() - start
+    files = sorted(p for p in args.engines.rglob("*") if p.is_file())
+    repack = json.loads(REPACK_RECORD.read_text())
+    gptq = json.loads(Path(repack["source"]["build_record"]).read_text())
+    record = {
+        "schema_version": "1.0",
+        "gate": "B4",
+        "platform": "jetson_edge_verified",
+        "git_commit": run(["git", "rev-parse", "HEAD"]),
+        "git_dirty": bool(run(["git", "status", "--porcelain", "--untracked-files=no"])),
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "command": shlex.join([sys.executable, *sys.argv]),
+        "build_commands": {k: shlex.join(v) for k, v in commands.items()},
+        "hardware": board(),
+        "power": mode,
+        "software": {
+            "tensorrt_edgellm": "0.10.0 + patches/trt-edgellm-0.10.0",
+            "runtime_dir": str(args.runtime),
+        },
+        "quantization": {
+            "weights": "B2 W4A16 GPTQ, repacked losslessly to the runtime's AutoGPTQ layout",
+            "repack_record": str(REPACK_RECORD),
+            "repack_source": repack["source"],
+            "quantizer": f"{gptq['recipe_name']} (B2 build record {gptq['git_commit'][:12]})",
+            "quantizer_settings": gptq["recipe"],
+            "calibration": gptq["calibration"],
+            "export_record": str(EXPORT_RECORD),
+            "export_inputs": export["inputs"],
+        },
+        "settings": {
+            "max_input_len": args.max_input_len,
+            "max_kv_cache_capacity": args.max_kv_cache,
+            "max_batch_size": args.max_batch_size,
+            "max_image_tokens": max_image_tokens,
+            "max_image_tokens_per_image": args.max_image_tokens_per_image,
+        },
+        "build_seconds": seconds,
+        "engine_bytes_total": sum(p.stat().st_size for p in files),
+        "files": {
+            str(p.relative_to(args.engines)): {"sha256": sha256(p), "bytes": p.stat().st_size}
+            for p in files
+        },
+    }
+    args.artifact.parent.mkdir(parents=True, exist_ok=True)
+    args.artifact.write_text(json.dumps(record, indent=2) + "\n")
+    print(json.dumps({k: record[k] for k in ("build_seconds", "engine_bytes_total")}, indent=1))
+
+
+if __name__ == "__main__":
+    main()
