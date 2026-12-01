@@ -129,6 +129,7 @@ The runtime loads all of it into unified memory. Reaching 4.5 GB needs the PLE t
 **The no-throttling criterion is missed.** The soctherm over-current alarm OC3 fires about 18 times per second under this load. Throttling is enabled for it (`oc3_throt_en = 1`), so each event is a brief hardware throttle. This run does not establish which power rail drives OC3. Junction temperature reached 94.0 °C, with 30.7 W mean input power.
 - The devfreq GPU clock never left 1173 MHz, so the throttling acts below what devfreq reports (sub-second hardware clock slowdown).
 - Its cost shows in the median, not the tail: p50 rose from 410.1 ms in the first 5 minutes to 423.5 ms in the last 5 (+3.3%), while p99 stayed flat.
+- The board has no fan: it is passively cooled (owner; `pwm_tach` reads 0 rpm while `pwmfan` duty is 255). OC3 is a current alarm, not a temperature limit; this run does not establish whether the passive cooling contributes.
 - No fan, power-mode or clock setting was changed (owner rule). Over-current events were also counted during the latency runs, so the Rule-1 numbers above were measured under the same throttling.
 
 ## Files

@@ -15,8 +15,10 @@ gives those bytes so the model's own footprint can be separated from them.
 each pre-sized image from the pinned host buffer instead of a device copy. Process CPU time over the
 timed loop is recorded as the CPU load of either path.
 
-`--mode latency` runs >= 20 warmup and >= 200 timed requests. `--mode soak` runs back to back for
-`--seconds`. Both run `tegrastats --interval 1000` and sample `/proc/meminfo` every 200 ms, with
+`--mode latency` runs >= 20 warmup and >= 200 timed requests. `--mode soak` runs for `--seconds`,
+back to back, or with `--rate R` paced at R decisions/s: request k starts at t0 + k * B / R (or at
+once if the previous one ran late), so the GPU idles between requests (a duty-cycled soak).
+Both run `tegrastats --interval 1000` and sample `/proc/meminfo` every 200 ms, with
 an idle baseline taken before the engines load. Runs only on the Jetson in 40W mode.
 """
 
@@ -66,6 +68,7 @@ def meminfo() -> dict[str, int]:
 GPU_DEVFREQ = Path("/sys/class/devfreq/17000000.gpu")
 GPU_LOAD = Path("/sys/devices/platform/gpu.0/load")  # per mille, 0-1000
 OC_EVENTS = Path("/sys/devices/platform/soctherm-oc-event")
+HWMON = Path("/sys/class/hwmon")
 
 
 def oc_counters() -> dict[str, int]:
@@ -117,10 +120,25 @@ def throttle_state() -> dict[str, Any]:
     }
 
 
+def fan_state() -> dict[str, int | None]:
+    """Fan PWM duty (0-255) and tachometer rpm; rpm 0 at a non-zero duty means no fan turns."""
+    names = {h.joinpath("name").read_text().strip(): h for h in HWMON.glob("hwmon*")}
+
+    def read(name: str, field: str) -> int | None:
+        path = names[name] / field if name in names else None
+        return int(path.read_text()) if path is not None and path.exists() else None
+
+    return {"pwm": read("pwmfan", "pwm1"), "rpm": read("pwm_tach", "rpm")}
+
+
 def board_state() -> dict[str, Any]:
-    """Load and the busiest processes, to show the board was otherwise idle."""
+    """Load and the busiest processes, to show the board was otherwise idle; fan state."""
     top = run(["ps", "-eo", "pid,user,pcpu,pmem,comm", "--sort=-pcpu"]).splitlines()[:8]
-    return {"loadavg": Path("/proc/loadavg").read_text().split()[:3], "top_processes": top}
+    return {
+        "loadavg": Path("/proc/loadavg").read_text().split()[:3],
+        "top_processes": top,
+        "fan": fan_state(),
+    }
 
 
 def percentiles(values: list[float]) -> dict[str, float]:
@@ -147,6 +165,9 @@ def main() -> None:
     parser.add_argument("--runs", type=int, default=200, help="timed requests (latency)")
     parser.add_argument("--seconds", type=float, default=1800.0, help="soak duration")
     parser.add_argument(
+        "--rate", type=float, default=None, help="soak pace in decisions/s (default: back to back)"
+    )
+    parser.add_argument(
         "--zero-copy", action="store_true", help="copy-free image path (patch 0004)"
     )
     parser.add_argument(
@@ -160,6 +181,8 @@ def main() -> None:
     require_platform_architecture("jetson_edge_verified")
     if args.warmup < 20 or (args.mode == "latency" and args.runs < 200):
         raise SystemExit("Rule 1 needs >= 20 warmup and >= 200 timed requests")
+    if args.rate is not None and (args.mode != "soak" or args.rate <= 0):
+        raise SystemExit("--rate needs --mode soak and a positive rate")
     mode = power_mode()
     state_before = board_state()
     throttle_before = throttle_state()
@@ -272,7 +295,12 @@ def main() -> None:
                     timings.append(call(i))
                     i += 1
             else:
+                period = None if args.rate is None else b / args.rate
                 while time.monotonic() - t0 < args.seconds:
+                    if period is not None:
+                        delay = t0 + len(timings) * period - time.monotonic()
+                        if delay > 0:
+                            time.sleep(delay)
                     timings.append(call(i))
                     i += 1
             wall = time.monotonic() - t0
@@ -316,6 +344,7 @@ def main() -> None:
             "pinned_image_bytes": image_bytes,
         },
         "mode": args.mode,
+        "target_rate_decisions_per_second": args.rate,
         "image_path": "zero_copy" if args.zero_copy else "device_copy",
         "profile_window": args.profile_window,
         "batch_size": b,
