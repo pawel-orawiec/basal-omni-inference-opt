@@ -143,6 +143,13 @@ def reliability(panel: Panel, rows: Sequence[Decision]) -> None:
         )
     result = quality(rows)
     panel.canvas.text(
+        panel.x + panel.size / 2,
+        panel.y + panel.size + 50,
+        "bars: accuracy · black tick: mean confidence",
+        "muted",
+        "middle",
+    )
+    panel.canvas.text(
         panel.x + 6,
         panel.y + 16,
         f"ECE {result.ece_uniform:.3f} · adaptive {result.ece_adaptive:.3f}",
@@ -164,17 +171,16 @@ def risk_coverage(panel: Panel, series: list[tuple[str, Sequence[Decision]]], to
             f'<polyline points="{points}" fill="none" stroke="{SERIES[slot]}" stroke-width="2">'
             f"<title>{escape(label)}: error {risk[-1]:.3f} at full coverage</title></polyline>"
         )
-        ex, ey = panel.px(1, min(risk[-1] / top, 1))
-        panel.canvas.text(ex + 6, ey + 4 + 14 * (slot - 1), label)
 
 
 def legend(canvas: Canvas, x: float, y: float, labels: Sequence[str]) -> None:
+    """One row of swatches; the curves overlap too closely for direct labels."""
     for slot, label in enumerate(labels):
+        left = x + 140 * slot
         canvas.add(
-            f'<rect x="{x}" y="{y + 18 * slot - 9}" width="12" height="12" rx="2" '
-            f'fill="{SERIES[slot]}"/>'
+            f'<rect x="{left}" y="{y - 10}" width="12" height="12" rx="2" fill="{SERIES[slot]}"/>'
         )
-        canvas.text(x + 18, y + 18 * slot + 1, label)
+        canvas.text(left + 18, y, label)
 
 
 def main() -> None:
@@ -226,12 +232,12 @@ def main() -> None:
 
     top = 0.3
     shown = [(REFERENCE, "E0 BF16"), ("e2", "E2 W4A16"), ("e2-ple-int8", "E2-ple-int8")]
-    canvas = Canvas(2 * (size + 150) + 60, size + 140, "B3 risk-coverage")
+    canvas = Canvas(2 * (size + 110) + 40, size + 120, "B3 risk-coverage")
     for j, scheme in enumerate(("stock", "refit")):
-        panel = Panel(canvas, 70 + j * (size + 150), 40, size, f"{scheme} calibration", ytop=top)
+        panel = Panel(canvas, 70 + j * (size + 110), 60, size, f"{scheme} calibration", ytop=top)
         risk_coverage(panel, [(label, rows[name, scheme]) for name, label in shown], top)
         panel.labels("coverage (most confident first)", "selective error")
-    legend(canvas, 70, size + 120, [label for _, label in shown])
+    legend(canvas, 70, 22, [label for _, label in shown])
     canvas.save(PLOTS / "risk_coverage.svg")
 
     others = [name for name in names if name != REFERENCE]
