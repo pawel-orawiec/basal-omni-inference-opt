@@ -74,7 +74,7 @@ def _keys(value: Any) -> set[str]:
 
 def test_no_cross_platform_ratio(built: dict[str, Any]) -> None:
     keys = _keys(built["summary"])
-    banned = {"ratio", "speedup", "vs"}
+    banned = {"ratio", "speedup"}  # speed ratios; quality deltas against E0 are allowed
     assert not {k for k in keys if banned & set(k.split("_"))}
 
 
