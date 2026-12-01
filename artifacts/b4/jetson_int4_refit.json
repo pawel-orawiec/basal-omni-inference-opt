@@ -1,0 +1,196 @@
+{
+  "schema_version": "1.0",
+  "gate": "B3",
+  "platform": "rtx3090_server",
+  "scores_platform": "jetson_edge_verified",
+  "git_commit": "e69b333b0d1c623206166b26e18f566063bfe6c1",
+  "timestamp_utc": "2026-12-01T12:33:38.093071+00:00",
+  "hardware": {
+    "soc": "Jetson Orin NX 16 GB (SM 8.7)",
+    "device_tree_model": "NVIDIA Jetson Orin NX Engineering Reference Developer Kit Super",
+    "l4t": "# R36 (release), REVISION: 4.3, GCID: 38968081, BOARD: generic, EABI: aarch64, DATE: Wed Jan  8 01:49:37 UTC 2025",
+    "jetpack": "6.2",
+    "cuda": "12.6.11",
+    "tensorrt": "10.3.0.30-1+cuda12.5",
+    "mem_total": "16031652 kB",
+    "machine": "aarch64",
+    "kernel": "5.15.148-tegra"
+  },
+  "software": {
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "torch": "2.11.0+cu128",
+    "basal_version": "2.8.1",
+    "basal_commit": "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
+  },
+  "model": {
+    "repo_id": "Remek/basal-omni-1.0-mini",
+    "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+    "license": "Apache-2.0",
+    "dtype": "bfloat16",
+    "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+  },
+  "dataset": {
+    "name": "basal-mm-v2",
+    "lockfile_sha256": "081065f8bed8ab872757c842874f773640e6f180669db48cd4e10a0400848fb0"
+  },
+  "reproduction_command": "benchmarks/scripts/refit_calibration.py --row jetson_int4 --model /data/basal-omni-inference-opt/model",
+  "engine_row": "Jetson W4A16 (TensorRT-Edge-LLM, 40W)",
+  "split": "cal_fit",
+  "split_records_sha256": "4eadb22a1bcd5bc67c91923bafa801a1f585f24deb1998093b3ddd28dc9dbcaa",
+  "val_eval_read": false,
+  "scores": {
+    "artifact": "artifacts/b4/jetson_int4_cal_fit_collection.json",
+    "git_commit": "d19ec99e0dd932cf4ee8521198e4931ebd968664",
+    "path": "build/b4/jetson_int4_cal_fit_logits.npz",
+    "sha256": "0c953999d1904c8a7071c28977aded6b295bbf8a6e21b2394c85a29067a6c976"
+  },
+  "stock_calibration_sha256": "8260018e60d80fe7462533d291a8473f586cb0ee94908fad688798dcfc634997",
+  "calibration_file": {
+    "path": "artifacts/b4/calibration/CALIBRATION.jetson_int4.json",
+    "sha256": "83bb030f1582c89d3c70c9a836fadc4e623695e985c1c51b710e2d1177853998"
+  },
+  "fit_settings": {
+    "targets": [
+      0.01,
+      0.05
+    ],
+    "min_per_type": 50,
+    "min_blend": 10,
+    "min_family": 30,
+    "temperature_grid": [
+      0.25,
+      8.0
+    ]
+  },
+  "types": {
+    "choice": {
+      "n": 250,
+      "n_fit": 163,
+      "n_cert": 87,
+      "fit_groups": 163,
+      "icc": 0.0,
+      "design_effect": 1.0,
+      "accuracy": 0.768,
+      "T_shipped": 1.1387886347566916,
+      "T": 0.6869768237290445,
+      "source": "fitted on 163 FIT decisions",
+      "ece_shipped": 0.08612615058476897,
+      "ece": 0.061891136840842284,
+      "not_served": {
+        "shipped": true,
+        "fitted": true
+      }
+    },
+    "noul": {
+      "n": 150,
+      "n_fit": 111,
+      "n_cert": 39,
+      "fit_groups": 111,
+      "icc": 0.0,
+      "design_effect": 1.0,
+      "accuracy": 0.7266666666666667,
+      "T_shipped": 1.2065045308005216,
+      "T": 1.7817974362806785,
+      "source": "fitted on 111 FIT decisions",
+      "ece_shipped": 0.20176348319420448,
+      "ece": 0.1479634841283162
+    },
+    "score": {
+      "n": 100,
+      "n_fit": 73,
+      "n_cert": 27,
+      "fit_groups": 73,
+      "icc": 0.0,
+      "design_effect": 1.0,
+      "accuracy": 0.74,
+      "T_shipped": 1.4142135623730947,
+      "T": 1.1224620483093728,
+      "source": "fitted on 73 FIT decisions",
+      "ece_shipped": 0.21944740469808927,
+      "ece": 0.2149145227891427
+    }
+  },
+  "buckets": {
+    "2-10": {
+      "n": 200,
+      "n_cert": 71,
+      "T_shipped": 1.1387886347566916,
+      "T_shipped_type": false,
+      "T": 0.7173918861555001,
+      "T_type": false,
+      "source": "fitted on 129 FIT decisions",
+      "ece_shipped": 0.07741979813911545,
+      "ece": 0.09188559987175637
+    },
+    "11-26": {
+      "n": 50,
+      "n_cert": 16,
+      "T_shipped": 0.9856631986401876,
+      "T_shipped_type": false,
+      "T": 0.7269862586601553,
+      "T_type": false,
+      "source": "blended: 68% fitted on 34 FIT decisions, 32% shipped bucket",
+      "ece_shipped": 0.19713523145765066,
+      "ece": 0.17344029247760773
+    }
+  },
+  "gates": {
+    "ece_lofo": {
+      "choice": {
+        "n": 87,
+        "n_families": 1,
+        "pooled": 0.08612615058476897,
+        "mean": 0.08612615058476897,
+        "max": 0.08612615058476897,
+        "worst_family": "Which direction does the yellow pointer extend from the hub?",
+        "mean_floor": 0.09295508609420951,
+        "reference": null,
+        "regression": null
+      },
+      "noul": {
+        "n": 39,
+        "n_families": 1,
+        "pooled": 0.20176348319420448,
+        "mean": 0.20176348319420448,
+        "max": 0.20176348319420448,
+        "worst_family": "Is the orange scratch on the darker pad?",
+        "mean_floor": 0.09245059777528812,
+        "reference": null,
+        "regression": null
+      },
+      "score": {
+        "n": 27,
+        "n_families": 0,
+        "pooled": 0.21944740469808927,
+        "mean": null,
+        "reason": "no family has 30 CERT decisions of this type",
+        "reference": null,
+        "regression": null
+      }
+    },
+    "automated_at": {
+      "0.01": 0.0,
+      "0.05": 0.2875816993464052
+    },
+    "automated_error": {
+      "0.01": null,
+      "0.05": 0.0
+    },
+    "automated_at_pooled": {
+      "0.01": 0.0,
+      "0.05": 0.3333333333333333
+    },
+    "min_family": 30
+  },
+  "basal_load_checks": {
+    "check_calibration": "passed",
+    "load_calibration_unvalidated_reason": null,
+    "identity_mismatch": null,
+    "certified_table": {
+      "0.05": {
+        "choice": 0.9399380683898926
+      }
+    }
+  }
+}
