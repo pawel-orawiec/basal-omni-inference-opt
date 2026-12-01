@@ -12,7 +12,7 @@
     "direct_runtime_call": "one synchronized runtime call per request (no HTTP)"
   },
   "memory_definitions": {
-    "gpu_peak_allocation": "peak PyTorch GPU allocation during the timed run",
+    "gpu_peak_allocation": "peak PyTorch GPU allocation; eager rows during the timed run, vLLM rows in the B2 memory run (C = 32, 2 GiB KV pool; vLLM otherwise reserves 90% of the GPU)",
     "unified_footprint": "unified-memory model footprint: idle MemAvailable minus the run's minimum, benchmark images excluded"
   },
   "quality_split": "val_eval (800 decisions); stock = upstream CALIBRATION.json, refit = per-row CALIBRATION fitted on cal_fit only",
@@ -470,7 +470,9 @@
           1.0000000000000009
         ]
       },
-      "notes": []
+      "notes": [
+        "vLLM memory from the C = 32 run with a 2 GiB KV pool (B2 definition)"
+      ]
     },
     {
       "id": "e2-ple-offload",
@@ -568,6 +570,7 @@
         "top1_ci95_vs_e0_pp": null
       },
       "notes": [
+        "vLLM memory from the C = 32 run with a 2 GiB KV pool (B2 definition)",
         "no B3 scoring: stock quality from its B2 evaluation; refit not measured"
       ]
     },
@@ -684,6 +687,7 @@
         ]
       },
       "notes": [
+        "vLLM memory from the C = 32 run with a 2 GiB KV pool (B2 definition)",
         "no TCP_NODELAY run exists: timed with the harness listener"
       ]
     },
@@ -776,9 +780,9 @@
       ]
     }
   ],
-  "git_commit": "b16c1b5db61abc7842f2f2cc95c55aa8cd54fef6",
+  "git_commit": "5039d36be1a5890ebebc7b35ca46948a9cd623f9",
   "git_dirty": false,
-  "timestamp_utc": "2026-12-01T17:10:42.065426+00:00",
+  "timestamp_utc": "2026-12-01T19:18:24.418065+00:00",
   "command": "basal-opt report",
   "sources": {
     "artifacts/b2/baseline_ipproto_tcp_timing.json": {

@@ -8,7 +8,7 @@ Review spec, prompts and rules: [`docs/specs/review-sol.md`](../specs/review-sol
 - **38 confirmed, 3 plausible, 0 rejected, 1 duplicate** (A6-03 repeats A4-01).
 - **Fixed in code, with a test that failed before the fix:** 19 findings. The scripts now refuse inputs they used to accept, and pass/fail limits are exact at the boundary. No recorded value changes.
 - **Fixed in wording:** 18 findings in the READMEs, ADRs, specs, upstream drafts and one docstring. No measured number was added or changed; one fix corrects a commit count in the provenance README.
-- **Left for the owner** because the fix changes a committed artifact or a published number: 6 items (last section).
+- **Left for the owner** because the fix changes a committed artifact or a published number: 6 items (last section). The owner approved three, now applied; the other three stay as listed limitations.
 
 Verdicts: `confirmed` (demonstrated by a test or a concrete input), `plausible` (real but not demonstrated on this data, or a matter of definition), `rejected` (wrong). "Sol severity" is the reviewer's. "Ours" is the severity after triage: `high` means a published statement misleads as written; `medium` means a check could accept a bad input, or a statement lacks a caveat its evidence carries; `low` means a negligible effect. No finding changes a committed result, so none is rated above `high`.
 
@@ -51,7 +51,7 @@ Verdicts: `confirmed` (demonstrated by a test or a concrete input), `plausible` 
 
 | ID | Sol severity | Ours | Verdict | Reason | Action |
 |---|---|---|---|---|---|
-| A4-01 (= A6-03) | critical | medium | confirmed | vLLM rows take memory from the C = 32 run with a 2 GiB KV pool (B2's definition: vLLM otherwise reserves 90% of the GPU), but only E1's row note says so, and the definition reads "during the timed run". | Owner: the note belongs in the generated summary |
+| A4-01 (= A6-03) | critical | medium | confirmed | vLLM rows take memory from the C = 32 run with a 2 GiB KV pool (B2's definition: vLLM otherwise reserves 90% of the GPU), but only E1's row note says so, and the definition reads "during the timed run". | Owner approved: note on every vLLM row and in the memory definition; summary regenerated, no value changed |
 | A4-02 | critical | low | confirmed | The commit map has 111 changed IDs and 20 unchanged ones; the first 20 commits were made under a different address. | `docs/provenance/README.md` corrected |
 | A4-03 | high | medium | confirmed | A deleted JSON field counted as "structural". | Fixed: only an added field is structural |
 | A4-04 | high | medium | confirmed | The text check compared digits only (sign lost), and any backticked hex-looking token, all-digit numbers included, counted as a checksum. | Fixed: signed decimal tokens; a checksum must contain a hex letter |
@@ -82,13 +82,15 @@ The GPU test change (`tests/test_triton_prep_parity.py`) has not been run: the r
 | A6-02 | critical | high | confirmed | The stock 5% rule holds pooled over types only. Yes/no alone accepts 143 at 11.2% error (E2, Jetson) and 155 at 16.1% (E0, BF16). | Caveat in README, B3, B4, ADR-0004 and the upstream note; per-type numbers in prose: owner |
 | A6-03 | — | — | duplicate | Same as A4-01. | Owner |
 | A6-04 | critical | high | confirmed | The layer probe does not show both kernels on the same BF16 rounding: BF16 memory-efficient max error 0.0193 vs 0.0156 for rounded float64. | Upstream note and ADR-0002 reworded |
-| A6-05 | critical | high | confirmed | 73.13 GB is the whole vision stage; the named math-attention kernels move 56.7 GB. | Owner: number change in the B1 README and the upstream note |
+| A6-05 | critical | high | confirmed | 73.13 GB is the whole vision stage; the named math-attention kernels move 56.7 GB. | Owner approved: about 57 GB of the stage's 73 GB (61 ms, not 78 ms) in the B1 README, ADR-0002 and the upstream note |
 | A6-06 | critical | medium | confirmed | The note said every speed number used `TCP_NODELAY`; section 6's HTTP comparison ran on the original listener. | Caveat reworded |
-| A6-07 | critical | low | confirmed | "256 soft tokens per image" is one decision's count; the benchmark ranges 256–266. | Owner: number change |
+| A6-07 | critical | low | confirmed | "256 soft tokens per image" is one decision's count; the benchmark ranges 256–266. | Owner approved: corrected in the note |
 | A6-08 | high | medium | confirmed | The notes test checks that a number appears in its cited evidence, not that it belongs to the stated metric. The PLE reproduction needs the checkpoint and is not run by the test. | README claim reworded; the test is unchanged |
 | A6-09 | medium | medium | confirmed | "Combined effect" compares pre-fix scores against BF16 with post-fix scores against W4A16 on vLLM. | Note states the change of reference; adding the post-fix BF16 figures: owner |
 
 ## Left for the owner
+
+Owner decision (2026-12-01): the first three rows are applied; the last three are not, and stand as known limitations.
 
 | Item | Findings | Proposed fix | What changes |
 |---|---|---|---|
