@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="340" viewBox="0 0 1280 340" role="img"><title>B3 option-score drift vs E0</title>
+<style>
+svg { --surface: #ffffff; --text: #191919; --muted: #666666; --grid: #e6e6e6;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; }
+@media (prefers-color-scheme: dark) { svg { --surface: #191919; --text: #efefef;
+  --muted: #9c9c9c; --grid: #333333; --series-1: #338ced; --series-2: #e76624;
+  --series-3: #00a888; } }
+text { font: 12px system-ui, sans-serif; fill: var(--text); }
+.muted { fill: var(--muted); } .title { font-weight: 600; font-size: 13px; }
+.grid { stroke: var(--grid); stroke-width: 1; }
+.axis { stroke: var(--muted); stroke-width: 1; }
+.ideal { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; fill: none; }
+</style>
+<rect width="1280" height="340" fill="var(--surface)"/>
+<text x="70.0" y="30.0" text-anchor="start" class="title">E0d (ADR-0005 default): RMSE 0.045</text>
+<line class="grid" x1="70" y1="260.0" x2="290" y2="260.0"/>
+<text x="64.0" y="264.0" text-anchor="end" class="muted">0</text>
+<text x="70.0" y="276.0" text-anchor="middle" class="muted">-1</text>
+<line class="grid" x1="70" y1="205.0" x2="290" y2="205.0"/>
+<text x="64.0" y="209.0" text-anchor="end" class="muted">0.25</text>
+<text x="125.0" y="276.0" text-anchor="middle" class="muted">-0.5</text>
+<line class="grid" x1="70" y1="150.0" x2="290" y2="150.0"/>
+<text x="64.0" y="154.0" text-anchor="end" class="muted">0.5</text>
+<text x="180.0" y="276.0" text-anchor="middle" class="muted">0</text>
+<line class="grid" x1="70" y1="95.0" x2="290" y2="95.0"/>
+<text x="64.0" y="99.0" text-anchor="end" class="muted">0.75</text>
+<text x="235.0" y="276.0" text-anchor="middle" class="muted">0.5</text>
+<line class="grid" x1="70" y1="40.0" x2="290" y2="40.0"/>
+<text x="64.0" y="44.0" text-anchor="end" class="muted">1</text>
+<text x="290.0" y="276.0" text-anchor="middle" class="muted">1</text>
+<line class="axis" x1="70" y1="260" x2="290" y2="260"/>
+<rect x="120.0" y="259.9" width="4.5" height="0.1" rx="1" fill="var(--series-1)"><title>-0.55 to -0.50: 0.0% of option scores</title></rect>
+<rect x="147.5" y="259.7" width="4.5" height="0.3" rx="1" fill="var(--series-1)"><title>-0.30 to -0.25: 0.1% of option scores</title></rect>
+<rect x="153.0" y="258.9" width="4.5" height="1.1" rx="1" fill="var(--series-1)"><title>-0.25 to -0.20: 0.2% of option scores</title></rect>
+<rect x="158.5" y="259.1" width="4.5" height="0.9" rx="1" fill="var(--series-1)"><title>-0.20 to -0.15: 0.2% of option scores</title></rect>
+<rect x="164.0" y="254.7" width="4.5" height="5.3" rx="1" fill="var(--series-1)"><title>-0.15 to -0.10: 1.0% of option scores</title></rect>
+<rect x="169.5" y="229.2" width="4.5" height="30.8" rx="1" fill="var(--series-1)"><title>-0.10 to -0.05: 6.1% of option scores</title></rect>
+<rect x="175.0" y="40.0" width="4.5" height="220.0" rx="1" fill="var(--series-1)"><title>-0.05 to +0.00: 43.4% of option scores</title></rect>
+<rect x="180.5" y="49.1" width="4.5" height="210.9" rx="1" fill="var(--series-1)"><title>+0.00 to +0.05: 41.6% of option scores</title></rect>
+<rect x="186.0" y="230.2" width="4.5" height="29.8" rx="1" fill="var(--series-1)"><title>+0.05 to +0.10: 5.9% of option scores</title></rect>
+<rect x="191.5" y="255.2" width="4.5" height="4.8" rx="1" fill="var(--series-1)"><title>+0.10 to +0.15: 0.9% of option scores</title></rect>
+<rect x="197.0" y="258.6" width="4.5" height="1.4" rx="1" fill="var(--series-1)"><title>+0.15 to +0.20: 0.3% of option scores</title></rect>
+<rect x="202.5" y="258.9" width="4.5" height="1.1" rx="1" fill="var(--series-1)"><title>+0.20 to +0.25: 0.2% of option scores</title></rect>
+<rect x="208.0" y="259.8" width="4.5" height="0.2" rx="1" fill="var(--series-1)"><title>+0.25 to +0.30: 0.0% of option scores</title></rect>
+<rect x="219.0" y="259.9" width="4.5" height="0.1" rx="1" fill="var(--series-1)"><title>+0.35 to +0.40: 0.0% of option scores</title></rect>
+<rect x="274.0" y="259.9" width="4.5" height="0.1" rx="1" fill="var(--series-1)"><title>+0.85 to +0.90: 0.0% of option scores</title></rect>
+<text x="180.0" y="294.0" text-anchor="middle" class="muted">centered score difference (clipped to ±1)</text>
+<text x="36.0" y="150.0" class="muted" text-anchor="middle" transform="rotate(-90 36.0 150.0)">share of peak bin</text>
+<text x="380.0" y="30.0" text-anchor="start" class="title">E1: RMSE 0.061</text>
+<line class="grid" x1="380" y1="260.0" x2="600" y2="260.0"/>
+<text x="374.0" y="264.0" text-anchor="end" class="muted">0</text>
+<text x="380.0" y="276.0" text-anchor="middle" class="muted">-1</text>
+<line class="grid" x1="380" y1="205.0" x2="600" y2="205.0"/>
+<text x="374.0" y="209.0" text-anchor="end" class="muted">0.25</text>
+<text x="435.0" y="276.0" text-anchor="middle" class="muted">-0.5</text>
+<line class="grid" x1="380" y1="150.0" x2="600" y2="150.0"/>
+<text x="374.0" y="154.0" text-anchor="end" class="muted">0.5</text>
+<text x="490.0" y="276.0" text-anchor="middle" class="muted">0</text>
+<line class="grid" x1="380" y1="95.0" x2="600" y2="95.0"/>
+<text x="374.0" y="99.0" text-anchor="end" class="muted">0.75</text>
+<text x="545.0" y="276.0" text-anchor="middle" class="muted">0.5</text>
+<line class="grid" x1="380" y1="40.0" x2="600" y2="40.0"/>
+<text x="374.0" y="44.0" text-anchor="end" class="muted">1</text>
+<text x="600.0" y="276.0" text-anchor="middle" class="muted">1</text>
+<line class="axis" x1="380" y1="260" x2="600" y2="260"/>
+<rect x="452.0" y="259.8" width="4.5" height="0.2" rx="1" fill="var(--series-1)"><title>-0.35 to -0.30: 0.0% of option scores</title></rect>
+<rect x="457.5" y="259.8" width="4.5" height="0.2" rx="1" fill="var(--series-1)"><title>-0.30 to -0.25: 0.0% of option scores</title></rect>
+<rect x="463.0" y="259.7" width="4.5" height="0.3" rx="1" fill="var(--series-1)"><title>-0.25 to -0.20: 0.0% of option scores</title></rect>
+<rect x="468.5" y="254.8" width="4.5" height="5.2" rx="1" fill="var(--series-1)"><title>-0.20 to -0.15: 0.7% of option scores</title></rect>
+<rect x="474.0" y="232.1" width="4.5" height="27.9" rx="1" fill="var(--series-1)"><title>-0.15 to -0.10: 3.9% of option scores</title></rect>
+<rect x="479.5" y="148.7" width="4.5" height="111.3" rx="1" fill="var(--series-1)"><title>-0.10 to -0.05: 15.4% of option scores</title></rect>
+<rect x="485.0" y="40.0" width="4.5" height="220.0" rx="1" fill="var(--series-1)"><title>-0.05 to +0.00: 30.4% of option scores</title></rect>
+<rect x="490.5" y="49.8" width="4.5" height="210.2" rx="1" fill="var(--series-1)"><title>+0.00 to +0.05: 29.1% of option scores</title></rect>
+<rect x="496.0" y="147.4" width="4.5" height="112.6" rx="1" fill="var(--series-1)"><title>+0.05 to +0.10: 15.6% of option scores</title></rect>
+<rect x="501.5" y="230.8" width="4.5" height="29.2" rx="1" fill="var(--series-1)"><title>+0.10 to +0.15: 4.0% of option scores</title></rect>
+<rect x="507.0" y="255.5" width="4.5" height="4.5" rx="1" fill="var(--series-1)"><title>+0.15 to +0.20: 0.6% of option scores</title></rect>
+<rect x="512.5" y="259.2" width="4.5" height="0.8" rx="1" fill="var(--series-1)"><title>+0.20 to +0.25: 0.1% of option scores</title></rect>
+<rect x="518.0" y="259.8" width="4.5" height="0.2" rx="1" fill="var(--series-1)"><title>+0.25 to +0.30: 0.0% of option scores</title></rect>
+<rect x="523.5" y="259.8" width="4.5" height="0.2" rx="1" fill="var(--series-1)"><title>+0.30 to +0.35: 0.0% of option scores</title></rect>
+<text x="490.0" y="294.0" text-anchor="middle" class="muted">centered score difference (clipped to ±1)</text>
+<text x="346.0" y="150.0" class="muted" text-anchor="middle" transform="rotate(-90 346.0 150.0)">share of peak bin</text>
+<text x="690.0" y="30.0" text-anchor="start" class="title">E2: RMSE 0.170</text>
+<line class="grid" x1="690" y1="260.0" x2="910" y2="260.0"/>
+<text x="684.0" y="264.0" text-anchor="end" class="muted">0</text>
+<text x="690.0" y="276.0" text-anchor="middle" class="muted">-1</text>
+<line class="grid" x1="690" y1="205.0" x2="910" y2="205.0"/>
+<text x="684.0" y="209.0" text-anchor="end" class="muted">0.25</text>
+<text x="745.0" y="276.0" text-anchor="middle" class="muted">-0.5</text>
+<line class="grid" x1="690" y1="150.0" x2="910" y2="150.0"/>
+<text x="684.0" y="154.0" text-anchor="end" class="muted">0.5</text>
+<text x="800.0" y="276.0" text-anchor="middle" class="muted">0</text>
+<line class="grid" x1="690" y1="95.0" x2="910" y2="95.0"/>
+<text x="684.0" y="99.0" text-anchor="end" class="muted">0.75</text>
+<text x="855.0" y="276.0" text-anchor="middle" class="muted">0.5</text>
+<line class="grid" x1="690" y1="40.0" x2="910" y2="40.0"/>
+<text x="684.0" y="44.0" text-anchor="end" class="muted">1</text>
+<text x="910.0" y="276.0" text-anchor="middle" class="muted">1</text>
+<line class="axis" x1="690" y1="260" x2="910" y2="260"/>
+<rect x="690.5" y="259.3" width="4.5" height="0.7" rx="1" fill="var(--series-1)"><title>-1.00 to -0.95: 0.0% of option scores</title></rect>
+<rect x="696.0" y="259.7" width="4.5" height="0.3" rx="1" fill="var(--series-1)"><title>-0.95 to -0.90: 0.0% of option scores</title></rect>
+<rect x="707.0" y="259.7" width="4.5" height="0.3" rx="1" fill="var(--series-1)"><title>-0.85 to -0.80: 0.0% of option scores</title></rect>
+<rect x="712.5" y="259.0" width="4.5" height="1.0" rx="1" fill="var(--series-1)"><title>-0.80 to -0.75: 0.1% of option scores</title></rect>
+<rect x="718.0" y="259.0" width="4.5" height="1.0" rx="1" fill="var(--series-1)"><title>-0.75 to -0.70: 0.1% of option scores</title></rect>
+<rect x="723.5" y="259.0" width="4.5" height="1.0" rx="1" fill="var(--series-1)"><title>-0.70 to -0.65: 0.1% of option scores</title></rect>
+<rect x="734.5" y="257.9" width="4.5" height="2.1" rx="1" fill="var(--series-1)"><title>-0.60 to -0.55: 0.1% of option scores</title></rect>
+<rect x="740.0" y="256.2" width="4.5" height="3.8" rx="1" fill="var(--series-1)"><title>-0.55 to -0.50: 0.2% of option scores</title></rect>
+<rect x="745.5" y="255.5" width="4.5" height="4.5" rx="1" fill="var(--series-1)"><title>-0.50 to -0.45: 0.3% of option scores</title></rect>
+<rect x="751.0" y="249.3" width="4.5" height="10.7" rx="1" fill="var(--series-1)"><title>-0.45 to -0.40: 0.7% of option scores</title></rect>
+<rect x="756.5" y="248.6" width="4.5" height="11.4" rx="1" fill="var(--series-1)"><title>-0.40 to -0.35: 0.7% of option scores</title></rect>
+<rect x="762.0" y="237.6" width="4.5" height="22.4" rx="1" fill="var(--series-1)"><title>-0.35 to -0.30: 1.5% of option scores</title></rect>
+<rect x="767.5" y="224.5" width="4.5" height="35.5" rx="1" fill="var(--series-1)"><title>-0.30 to -0.25: 2.3% of option scores</title></rect>
+<rect x="773.0" y="204.5" width="4.5" height="55.5" rx="1" fill="var(--series-1)"><title>-0.25 to -0.20: 3.6% of option scores</title></rect>
+<rect x="778.5" y="171.7" width="4.5" height="88.3" rx="1" fill="var(--series-1)"><title>-0.20 to -0.15: 5.7% of option scores</title></rect>
+<rect x="784.0" y="117.6" width="4.5" height="142.4" rx="1" fill="var(--series-1)"><title>-0.15 to -0.10: 9.2% of option scores</title></rect>
+<rect x="789.5" y="83.1" width="4.5" height="176.9" rx="1" fill="var(--series-1)"><title>-0.10 to -0.05: 11.5% of option scores</title></rect>
+<rect x="795.0" y="63.8" width="4.5" height="196.2" rx="1" fill="var(--series-1)"><title>-0.05 to +0.00: 12.7% of option scores</title></rect>
+<rect x="800.5" y="40.0" width="4.5" height="220.0" rx="1" fill="var(--series-1)"><title>+0.00 to +0.05: 14.2% of option scores</title></rect>
+<rect x="806.0" y="85.2" width="4.5" height="174.8" rx="1" fill="var(--series-1)"><title>+0.05 to +0.10: 11.3% of option scores</title></rect>
+<rect x="811.5" y="110.7" width="4.5" height="149.3" rx="1" fill="var(--series-1)"><title>+0.10 to +0.15: 9.7% of option scores</title></rect>
+<rect x="817.0" y="164.5" width="4.5" height="95.5" rx="1" fill="var(--series-1)"><title>+0.15 to +0.20: 6.2% of option scores</title></rect>
+<rect x="822.5" y="194.8" width="4.5" height="65.2" rx="1" fill="var(--series-1)"><title>+0.20 to +0.25: 4.2% of option scores</title></rect>
+<rect x="828.0" y="225.5" width="4.5" height="34.5" rx="1" fill="var(--series-1)"><title>+0.25 to +0.30: 2.2% of option scores</title></rect>
+<rect x="833.5" y="235.9" width="4.5" height="24.1" rx="1" fill="var(--series-1)"><title>+0.30 to +0.35: 1.6% of option scores</title></rect>
+<rect x="839.0" y="250.0" width="4.5" height="10.0" rx="1" fill="var(--series-1)"><title>+0.35 to +0.40: 0.6% of option scores</title></rect>
+<rect x="844.5" y="254.1" width="4.5" height="5.9" rx="1" fill="var(--series-1)"><title>+0.40 to +0.45: 0.4% of option scores</title></rect>
+<rect x="850.0" y="256.6" width="4.5" height="3.4" rx="1" fill="var(--series-1)"><title>+0.45 to +0.50: 0.2% of option scores</title></rect>
+<rect x="855.5" y="257.6" width="4.5" height="2.4" rx="1" fill="var(--series-1)"><title>+0.50 to +0.55: 0.2% of option scores</title></rect>
+<rect x="861.0" y="257.6" width="4.5" height="2.4" rx="1" fill="var(--series-1)"><title>+0.55 to +0.60: 0.2% of option scores</title></rect>
+<rect x="866.5" y="259.0" width="4.5" height="1.0" rx="1" fill="var(--series-1)"><title>+0.60 to +0.65: 0.1% of option scores</title></rect>
+<rect x="872.0" y="259.7" width="4.5" height="0.3" rx="1" fill="var(--series-1)"><title>+0.65 to +0.70: 0.0% of option scores</title></rect>
+<rect x="888.5" y="259.7" width="4.5" height="0.3" rx="1" fill="var(--series-1)"><title>+0.80 to +0.85: 0.0% of option scores</title></rect>
+<rect x="894.0" y="259.7" width="4.5" height="0.3" rx="1" fill="var(--series-1)"><title>+0.85 to +0.90: 0.0% of option scores</title></rect>
+<rect x="899.5" y="259.7" width="4.5" height="0.3" rx="1" fill="var(--series-1)"><title>+0.90 to +0.95: 0.0% of option scores</title></rect>
+<rect x="905.0" y="259.3" width="4.5" height="0.7" rx="1" fill="var(--series-1)"><title>+0.95 to +1.00: 0.0% of option scores</title></rect>
+<text x="800.0" y="294.0" text-anchor="middle" class="muted">centered score difference (clipped to ±1)</text>
+<text x="656.0" y="150.0" class="muted" text-anchor="middle" transform="rotate(-90 656.0 150.0)">share of peak bin</text>
+<text x="1000.0" y="30.0" text-anchor="start" class="title">E2-ple-int8: RMSE 0.175</text>
+<line class="grid" x1="1000" y1="260.0" x2="1220" y2="260.0"/>
+<text x="994.0" y="264.0" text-anchor="end" class="muted">0</text>
+<text x="1000.0" y="276.0" text-anchor="middle" class="muted">-1</text>
+<line class="grid" x1="1000" y1="205.0" x2="1220" y2="205.0"/>
+<text x="994.0" y="209.0" text-anchor="end" class="muted">0.25</text>
+<text x="1055.0" y="276.0" text-anchor="middle" class="muted">-0.5</text>
+<line class="grid" x1="1000" y1="150.0" x2="1220" y2="150.0"/>
+<text x="994.0" y="154.0" text-anchor="end" class="muted">0.5</text>
+<text x="1110.0" y="276.0" text-anchor="middle" class="muted">0</text>
+<line class="grid" x1="1000" y1="95.0" x2="1220" y2="95.0"/>
+<text x="994.0" y="99.0" text-anchor="end" class="muted">0.75</text>
+<text x="1165.0" y="276.0" text-anchor="middle" class="muted">0.5</text>
+<line class="grid" x1="1000" y1="40.0" x2="1220" y2="40.0"/>
+<text x="994.0" y="44.0" text-anchor="end" class="muted">1</text>
+<text x="1220.0" y="276.0" text-anchor="middle" class="muted">1</text>
+<line class="axis" x1="1000" y1="260" x2="1220" y2="260"/>
+<rect x="1000.5" y="259.3" width="4.5" height="0.7" rx="1" fill="var(--series-1)"><title>-1.00 to -0.95: 0.0% of option scores</title></rect>
+<rect x="1006.0" y="259.6" width="4.5" height="0.4" rx="1" fill="var(--series-1)"><title>-0.95 to -0.90: 0.0% of option scores</title></rect>
+<rect x="1011.5" y="258.9" width="4.5" height="1.1" rx="1" fill="var(--series-1)"><title>-0.90 to -0.85: 0.1% of option scores</title></rect>
+<rect x="1017.0" y="259.3" width="4.5" height="0.7" rx="1" fill="var(--series-1)"><title>-0.85 to -0.80: 0.0% of option scores</title></rect>
+<rect x="1022.5" y="259.3" width="4.5" height="0.7" rx="1" fill="var(--series-1)"><title>-0.80 to -0.75: 0.0% of option scores</title></rect>
+<rect x="1028.0" y="259.6" width="4.5" height="0.4" rx="1" fill="var(--series-1)"><title>-0.75 to -0.70: 0.0% of option scores</title></rect>
+<rect x="1033.5" y="258.9" width="4.5" height="1.1" rx="1" fill="var(--series-1)"><title>-0.70 to -0.65: 0.1% of option scores</title></rect>
+<rect x="1039.0" y="258.5" width="4.5" height="1.5" rx="1" fill="var(--series-1)"><title>-0.65 to -0.60: 0.1% of option scores</title></rect>
+<rect x="1044.5" y="257.1" width="4.5" height="2.9" rx="1" fill="var(--series-1)"><title>-0.60 to -0.55: 0.2% of option scores</title></rect>
+<rect x="1050.0" y="255.6" width="4.5" height="4.4" rx="1" fill="var(--series-1)"><title>-0.55 to -0.50: 0.3% of option scores</title></rect>
+<rect x="1055.5" y="255.6" width="4.5" height="4.4" rx="1" fill="var(--series-1)"><title>-0.50 to -0.45: 0.3% of option scores</title></rect>
+<rect x="1061.0" y="251.6" width="4.5" height="8.4" rx="1" fill="var(--series-1)"><title>-0.45 to -0.40: 0.5% of option scores</title></rect>
+<rect x="1066.5" y="244.0" width="4.5" height="16.0" rx="1" fill="var(--series-1)"><title>-0.40 to -0.35: 1.0% of option scores</title></rect>
+<rect x="1072.0" y="236.3" width="4.5" height="23.7" rx="1" fill="var(--series-1)"><title>-0.35 to -0.30: 1.5% of option scores</title></rect>
+<rect x="1077.5" y="225.0" width="4.5" height="35.0" rx="1" fill="var(--series-1)"><title>-0.30 to -0.25: 2.1% of option scores</title></rect>
+<rect x="1083.0" y="190.1" width="4.5" height="69.9" rx="1" fill="var(--series-1)"><title>-0.25 to -0.20: 4.3% of option scores</title></rect>
+<rect x="1088.5" y="163.5" width="4.5" height="96.5" rx="1" fill="var(--series-1)"><title>-0.20 to -0.15: 5.9% of option scores</title></rect>
+<rect x="1094.0" y="124.1" width="4.5" height="135.9" rx="1" fill="var(--series-1)"><title>-0.15 to -0.10: 8.3% of option scores</title></rect>
+<rect x="1099.5" y="70.6" width="4.5" height="189.4" rx="1" fill="var(--series-1)"><title>-0.10 to -0.05: 11.6% of option scores</title></rect>
+<rect x="1105.0" y="52.4" width="4.5" height="207.6" rx="1" fill="var(--series-1)"><title>-0.05 to +0.00: 12.7% of option scores</title></rect>
+<rect x="1110.5" y="40.0" width="4.5" height="220.0" rx="1" fill="var(--series-1)"><title>+0.00 to +0.05: 13.5% of option scores</title></rect>
+<rect x="1116.0" y="71.7" width="4.5" height="188.3" rx="1" fill="var(--series-1)"><title>+0.05 to +0.10: 11.5% of option scores</title></rect>
+<rect x="1121.5" y="109.2" width="4.5" height="150.8" rx="1" fill="var(--series-1)"><title>+0.10 to +0.15: 9.2% of option scores</title></rect>
+<rect x="1127.0" y="152.2" width="4.5" height="107.8" rx="1" fill="var(--series-1)"><title>+0.15 to +0.20: 6.6% of option scores</title></rect>
+<rect x="1132.5" y="192.6" width="4.5" height="67.4" rx="1" fill="var(--series-1)"><title>+0.20 to +0.25: 4.1% of option scores</title></rect>
+<rect x="1138.0" y="218.1" width="4.5" height="41.9" rx="1" fill="var(--series-1)"><title>+0.25 to +0.30: 2.6% of option scores</title></rect>
+<rect x="1143.5" y="240.3" width="4.5" height="19.7" rx="1" fill="var(--series-1)"><title>+0.30 to +0.35: 1.2% of option scores</title></rect>
+<rect x="1149.0" y="247.6" width="4.5" height="12.4" rx="1" fill="var(--series-1)"><title>+0.35 to +0.40: 0.8% of option scores</title></rect>
+<rect x="1154.5" y="251.3" width="4.5" height="8.7" rx="1" fill="var(--series-1)"><title>+0.40 to +0.45: 0.5% of option scores</title></rect>
+<rect x="1160.0" y="255.3" width="4.5" height="4.7" rx="1" fill="var(--series-1)"><title>+0.45 to +0.50: 0.3% of option scores</title></rect>
+<rect x="1165.5" y="256.4" width="4.5" height="3.6" rx="1" fill="var(--series-1)"><title>+0.50 to +0.55: 0.2% of option scores</title></rect>
+<rect x="1171.0" y="257.8" width="4.5" height="2.2" rx="1" fill="var(--series-1)"><title>+0.55 to +0.60: 0.1% of option scores</title></rect>
+<rect x="1176.5" y="259.6" width="4.5" height="0.4" rx="1" fill="var(--series-1)"><title>+0.60 to +0.65: 0.0% of option scores</title></rect>
+<rect x="1182.0" y="259.3" width="4.5" height="0.7" rx="1" fill="var(--series-1)"><title>+0.65 to +0.70: 0.0% of option scores</title></rect>
+<rect x="1187.5" y="259.3" width="4.5" height="0.7" rx="1" fill="var(--series-1)"><title>+0.70 to +0.75: 0.0% of option scores</title></rect>
+<rect x="1193.0" y="259.3" width="4.5" height="0.7" rx="1" fill="var(--series-1)"><title>+0.75 to +0.80: 0.0% of option scores</title></rect>
+<rect x="1198.5" y="259.6" width="4.5" height="0.4" rx="1" fill="var(--series-1)"><title>+0.80 to +0.85: 0.0% of option scores</title></rect>
+<rect x="1209.5" y="259.6" width="4.5" height="0.4" rx="1" fill="var(--series-1)"><title>+0.90 to +0.95: 0.0% of option scores</title></rect>
+<rect x="1215.0" y="259.6" width="4.5" height="0.4" rx="1" fill="var(--series-1)"><title>+0.95 to +1.00: 0.0% of option scores</title></rect>
+<text x="1110.0" y="294.0" text-anchor="middle" class="muted">centered score difference (clipped to ±1)</text>
+<text x="966.0" y="150.0" class="muted" text-anchor="middle" transform="rotate(-90 966.0 150.0)">share of peak bin</text>
+</svg>
