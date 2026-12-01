@@ -11,6 +11,9 @@ requires-python = ">=3.10"
 license = "Apache-2.0"
 dependencies = ["numpy>=2.2,<3", "pillow==12.3.0"]
 
+[project.scripts]
+basal-opt = "basal_opt.cli:main"
+
 [project.optional-dependencies]
 server = ["basal[media]==2.8.1", "torch==2.11.0", "torchvision==0.26.0"]
 
