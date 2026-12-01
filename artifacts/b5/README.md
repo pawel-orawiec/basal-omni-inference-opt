@@ -9,7 +9,7 @@ Plain summary of the generated files in this folder. The JSON files are the evid
 | A fresh clone regenerates the CPU-derived files (B3 and B4 scoring, refits, parity, B3 plots, summary) | **met**: no value differs in any of 22 regenerated files |
 | RTX 3090 spot re-run of the default server passes the parity rule | **met**: logit archive byte-identical to the committed run; B2 rule passed against it and against E0 |
 | A 20-decision Jetson re-run matches the committed scores, at 40W, labelled `jetson_edge_verified` | **met**: 20 of 20 Top-1 agree, max absolute difference 9.2e-6 |
-| Every reproduce command in the READMEs names an existing script and accepted options | **met**: 89 commands checked by `tests/test_reproduce_commands.py` |
+| Every reproduce command in the READMEs names an existing script and accepted options | **met**: 91 commands checked by `tests/test_reproduce_commands.py` |
 
 ## Fresh clone
 
