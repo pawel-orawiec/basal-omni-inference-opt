@@ -1,0 +1,193 @@
+{
+  "schema_version": "1.0",
+  "gate": "B3",
+  "platform": "rtx3090_server",
+  "git_commit": "86ed9c32635ffc02939fed4ec46c545d5f49e3a8",
+  "timestamp_utc": "2026-12-01T10:27:54.139160+00:00",
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "compute_capability": "8.6",
+    "vram_total_mb": 24576,
+    "driver_version": "580.178.04",
+    "cuda_version": "12.8",
+    "power_mode": null,
+    "gpu_power_limit_w": 420.0
+  },
+  "software": {
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "torch": "2.11.0+cu128",
+    "basal_version": "2.8.1",
+    "basal_commit": "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
+  },
+  "model": {
+    "repo_id": "Remek/basal-omni-1.0-mini",
+    "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+    "license": "Apache-2.0",
+    "dtype": "bfloat16",
+    "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+  },
+  "dataset": {
+    "name": "basal-mm-v2",
+    "lockfile_sha256": "081065f8bed8ab872757c842874f773640e6f180669db48cd4e10a0400848fb0"
+  },
+  "reproduction_command": "benchmarks/scripts/refit_calibration.py --row e0d --model /data/basal-omni-inference-opt/model",
+  "engine_row": "E0d (ADR-0005 default)",
+  "split": "cal_fit",
+  "split_records_sha256": "4eadb22a1bcd5bc67c91923bafa801a1f585f24deb1998093b3ddd28dc9dbcaa",
+  "val_eval_read": false,
+  "scores": {
+    "artifact": "artifacts/b2/e0v_compile_ple-offload_eval.json",
+    "git_commit": "12de5d6b66396efbcecd6b550255186c0d60aeb1",
+    "path": "build/b2/e0v_compile_ple-offload_cal_fit_logits.npz",
+    "sha256": "7e4fad5c951d93ea7df11012041e7a5fd682f8a5da601ec3b48dfe85c8033d6e"
+  },
+  "stock_calibration_sha256": "8260018e60d80fe7462533d291a8473f586cb0ee94908fad688798dcfc634997",
+  "calibration_file": {
+    "path": "artifacts/b3/calibration/CALIBRATION.e0d.json",
+    "sha256": "272107560cf79a70906d58e3416db6414a90287c2f5004e1d8e9f9de763a489c"
+  },
+  "fit_settings": {
+    "targets": [
+      0.01,
+      0.05
+    ],
+    "min_per_type": 50,
+    "min_blend": 10,
+    "min_family": 30,
+    "temperature_grid": [
+      0.25,
+      8.0
+    ]
+  },
+  "types": {
+    "choice": {
+      "n": 250,
+      "n_fit": 163,
+      "n_cert": 87,
+      "fit_groups": 163,
+      "icc": 0.0,
+      "design_effect": 1.0,
+      "accuracy": 0.784,
+      "T_shipped": 1.1387886347566916,
+      "T": 0.6869768237290445,
+      "source": "fitted on 163 FIT decisions",
+      "ece_shipped": 0.10414655917677385,
+      "ece": 0.054445611676950556,
+      "not_served": {
+        "shipped": true,
+        "fitted": true
+      }
+    },
+    "noul": {
+      "n": 150,
+      "n_fit": 111,
+      "n_cert": 39,
+      "fit_groups": 111,
+      "icc": 0.0,
+      "design_effect": 1.0,
+      "accuracy": 0.72,
+      "T_shipped": 1.2065045308005216,
+      "T": 1.9152065613971467,
+      "source": "fitted on 111 FIT decisions",
+      "ece_shipped": 0.16678712459710932,
+      "ece": 0.180880008599697
+    },
+    "score": {
+      "n": 100,
+      "n_fit": 73,
+      "n_cert": 27,
+      "fit_groups": 73,
+      "icc": 0.0,
+      "design_effect": 1.0,
+      "accuracy": 0.75,
+      "T_shipped": 1.4142135623730947,
+      "T": 1.1224620483093728,
+      "source": "fitted on 73 FIT decisions",
+      "ece_shipped": 0.12057239479488795,
+      "ece": 0.1387435694535573
+    }
+  },
+  "buckets": {
+    "2-10": {
+      "n": 200,
+      "n_cert": 71,
+      "T_shipped": 1.1387886347566916,
+      "T_shipped_type": false,
+      "T": 0.7278265914210937,
+      "T_type": false,
+      "source": "fitted on 129 FIT decisions",
+      "ece_shipped": 0.09895908748599841,
+      "ece": 0.08435383564989331
+    },
+    "11-26": {
+      "n": 50,
+      "n_cert": 16,
+      "T_shipped": 0.9856631986401876,
+      "T_shipped_type": false,
+      "T": 0.7128481367613263,
+      "T_type": false,
+      "source": "blended: 68% fitted on 34 FIT decisions, 32% shipped bucket",
+      "ece_shipped": 0.16940685268491507,
+      "ece": 0.20530910976231098
+    }
+  },
+  "gates": {
+    "ece_lofo": {
+      "choice": {
+        "n": 87,
+        "n_families": 1,
+        "pooled": 0.10414655917677385,
+        "mean": 0.10414655917677385,
+        "max": 0.10414655917677385,
+        "worst_family": "Which direction does the yellow pointer extend from the hub?",
+        "mean_floor": 0.09743694313641252,
+        "reference": null,
+        "regression": null
+      },
+      "noul": {
+        "n": 39,
+        "n_families": 1,
+        "pooled": 0.16678712459710932,
+        "mean": 0.16678712459710932,
+        "max": 0.16678712459710932,
+        "worst_family": "Is the orange scratch on the darker pad?",
+        "mean_floor": 0.08695509702731402,
+        "reference": null,
+        "regression": null
+      },
+      "score": {
+        "n": 27,
+        "n_families": 0,
+        "pooled": 0.12057239479488795,
+        "mean": null,
+        "reason": "no family has 30 CERT decisions of this type",
+        "reference": null,
+        "regression": null
+      }
+    },
+    "automated_at": {
+      "0.01": 0.0,
+      "0.05": 0.28104575163398693
+    },
+    "automated_error": {
+      "0.01": null,
+      "0.05": 0.0
+    },
+    "automated_at_pooled": {
+      "0.01": 0.0,
+      "0.05": 0.3464052287581699
+    },
+    "min_family": 30
+  },
+  "basal_load_checks": {
+    "check_calibration": "passed",
+    "load_calibration_unvalidated_reason": null,
+    "identity_mismatch": null,
+    "certified_table": {
+      "0.05": {
+        "choice": 0.9477359652519226
+      }
+    }
+  }
+}

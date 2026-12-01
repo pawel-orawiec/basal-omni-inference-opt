@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "gate": "B3",
+  "platform": "rtx3090_server",
+  "git_commit": "86ed9c32635ffc02939fed4ec46c545d5f49e3a8",
+  "timestamp_utc": "2026-12-01T10:28:25.345035+00:00",
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "compute_capability": "8.6",
+    "vram_total_mb": 24576,
+    "driver_version": "580.178.04",
+    "cuda_version": "13.0",
+    "power_mode": null,
+    "gpu_power_limit_w": 420.0
+  },
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.13.0+cu130",
+    "transformers": "5.17.0",
+    "vllm": "0.31.0",
+    "tensorrt": null,
+    "basal_version": "2.8.1",
+    "basal_commit": "50ce7997520b336e214d6f916aa3e0e4ed83cdc7"
+  },
+  "model": {
+    "repo_id": "Remek/basal-omni-1.0-mini",
+    "revision": "7aa563b413674ddf2418ff85395aff74a12128d3",
+    "license": "Apache-2.0",
+    "dtype": "bfloat16",
+    "weights_sha256": "dd79e50cad8858c1593efab8b301a538059d68e3b70dd8768ade2f790ae6ac9b"
+  },
+  "dataset": {
+    "name": "basal-mm-v2",
+    "lockfile_sha256": "081065f8bed8ab872757c842874f773640e6f180669db48cd4e10a0400848fb0"
+  },
+  "command": "/data/basal-omni-inference-opt/venv-vllm/bin/python benchmarks/scripts/run_vllm_w4a16.py --model /data/basal-omni-inference-opt/model --checkpoint /data/basal-omni-inference-opt/quant/w4a16-gptq --build artifacts/b2/w4a16_build_gptq.json --row e2-ple-int8 --ple int8 --collect cal_fit",
+  "engine_row": "e2-ple-int8",
+  "served_checkpoint": {
+    "path": "/data/basal-omni-inference-opt/quant/w4a16-gptq",
+    "precision": "W4A16",
+    "build_manifest": "artifacts/b2/w4a16_build_gptq.json",
+    "build_git_commit": "143f1f5bfcbcc91ccbc714a0b181f3bf57a6f7cd",
+    "recipe_name": "gptq",
+    "recipe": {
+      "algorithm": "GPTQ",
+      "scheme": "W4A16",
+      "actorder": "static",
+      "dampening_frac": 0.01,
+      "block_size": 128,
+      "ignore": [
+        "lm_head",
+        "re:.*vision_tower.*",
+        "re:.*audio_tower.*",
+        "re:.*embed_vision.*",
+        "re:.*embed_audio.*",
+        "re:.*per_layer.*"
+      ]
+    },
+    "calibration": {
+      "source_split": "cal_fit",
+      "manifest": "artifacts/b2/w4a16_calibration.json",
+      "inputs_file_sha256": "163c0ddf9edea8665c3ed1f2dbcdafcd5342680d508c31359b7c0e2b50df693b",
+      "samples": 256,
+      "smoke_limit": null
+    },
+    "weights_sha256": {
+      "model.safetensors": "fa121aed08a6f94b5d3385c2a7eba47a318768bc3b30a6e24b06ef8a35b2346c"
+    },
+    "weights_bytes": 10108006332
+  },
+  "ple": "int8",
+  "vllm_max_model_length": 1024,
+  "vllm_gpu_memory_fraction": 0.9,
+  "vllm_kv_cache_memory_bytes": null,
+  "ple_report": {
+    "variant": "int8",
+    "table_shape": [
+      262144,
+      10752
+    ],
+    "references_replaced": 2,
+    "table_bytes_bf16": 5637144576,
+    "allocated_bytes_change": -2774532096
+  },
+  "startup_peak_allocated_bytes": 21775726592,
+  "steady_allocated_bytes": 21250689024,
+  "listener": "harness",
+  "split": "cal_fit",
+  "samples": 500,
+  "split_records_sha256": "4eadb22a1bcd5bc67c91923bafa801a1f585f24deb1998093b3ddd28dc9dbcaa",
+  "readout": "option log-probabilities over the full vocabulary, E0 option order",
+  "option_token_reference": "artifacts/b0/v2/baseline_eval.json",
+  "option_logprobs": {
+    "path": "build/b3/e2-ple-int8_cal_fit_logprobs.npz",
+    "sha256": "7a4f0d0b076cc298cfbceb25a532b9fc75772358e0ac97dfa519dddf7aa5e078"
+  }
+}

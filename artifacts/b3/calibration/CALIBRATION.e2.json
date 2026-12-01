@@ -1,0 +1,148 @@
+{
+ "prompt": 2,
+ "temperature_per_prim": {
+  "choice": 0.6869768237290445,
+  "noul": 1.7817974362806785,
+  "score": 1.1224620483093728
+ },
+ "temperature_per_bucket": {
+  "choice": {
+   "2-10": 0.7173918861555001,
+   "11-26": 0.7341601266218615,
+   "27-255": 0.8908987181403392
+  }
+ },
+ "temperature_source": {
+  "choice": "fitted on 163 FIT decisions",
+  "noul": "fitted on 111 FIT decisions",
+  "score": "fitted on 73 FIT decisions",
+  "choice 2-10": "fitted on 129 FIT decisions",
+  "choice 11-26": "blended: 68% fitted on 34 FIT decisions, 32% shipped bucket",
+  "choice 27-255": "shipped (0 FIT decisions < 50)"
+ },
+ "thresholds": {
+  "0.01": {
+   "confidence": null,
+   "method": "bound-controlled (one-sided 95% Clopper-Pearson on FIT)",
+   "reason": "the first level tested (confidence 0.5697, the top 301 FIT decisions, 57 errors) does not meet the bound (upper bound 0.230), and the fixed sequence stops there",
+   "per_type": {
+    "choice": {
+     "confidence": null,
+     "reason": "a 0.01 bound needs at least 299 accepted FIT decisions without an error; FIT has 163"
+    },
+    "noul": {
+     "confidence": null,
+     "reason": "a 0.01 bound needs at least 299 accepted FIT decisions without an error; FIT has 111"
+    },
+    "score": {
+     "confidence": null,
+     "reason": "a 0.01 bound needs at least 299 accepted FIT decisions without an error; FIT has 73"
+    }
+   },
+   "pooled": "informational: \"confidence\" here is one threshold pooled over all types; basal-serve applies only per_type[type].confidence and defers a type without one"
+  },
+  "0.05": {
+   "confidence": 0.9303141236305237,
+   "method": "bound-controlled (one-sided 95% Clopper-Pearson on FIT)",
+   "fit_coverage": 0.31412103746397696,
+   "fit_error": 0.009174311926605505,
+   "fit_upper95": 0.04278136224584903,
+   "cert_coverage": 0.3333333333333333,
+   "cert_error": 0.0,
+   "cert_upper95": 0.05704795236044278,
+   "cert_accepted": 51,
+   "per_type": {
+    "choice": {
+     "confidence": 0.9335060715675354,
+     "fit_coverage": 0.5337423312883436,
+     "fit_error": 0.0,
+     "fit_upper95": 0.033847610681619594,
+     "cert_coverage": 0.5172413793103449,
+     "cert_error": 0.0,
+     "cert_upper95": 0.06440428880778352,
+     "cert_accepted": 45
+    },
+    "noul": {
+     "confidence": null,
+     "reason": "the first level tested (confidence 0.7913, the top 59 FIT decisions, 2 errors) does not meet the bound (upper bound 0.103), and the fixed sequence stops there"
+    },
+    "score": {
+     "confidence": null,
+     "reason": "the first level tested (confidence 0.6760, the top 59 FIT decisions, 12 errors) does not meet the bound (upper bound 0.309), and the fixed sequence stops there"
+    }
+   },
+   "pooled": "informational: \"confidence\" here is one threshold pooled over all types; basal-serve applies only per_type[type].confidence and defers a type without one"
+  }
+ },
+ "gates": {
+  "ece_lofo": {
+   "choice": {
+    "n": 87,
+    "n_families": 1,
+    "pooled": 0.07697812938827206,
+    "mean": 0.07697812938827206,
+    "max": 0.07697812938827206,
+    "worst_family": "Which direction does the yellow pointer extend from the hub?",
+    "mean_floor": 0.09637050606053452,
+    "reference": null,
+    "regression": null
+   },
+   "noul": {
+    "n": 39,
+    "n_families": 1,
+    "pooled": 0.15872172514597574,
+    "mean": 0.15872172514597574,
+    "max": 0.15872172514597574,
+    "worst_family": "Is the orange scratch on the darker pad?",
+    "mean_floor": 0.0853255940094972,
+    "reference": null,
+    "regression": null
+   },
+   "score": {
+    "n": 27,
+    "n_families": 0,
+    "pooled": 0.2756961186726888,
+    "mean": null,
+    "reason": "no family has 30 CERT decisions of this type",
+    "reference": null,
+    "regression": null
+   }
+  },
+  "automated_at": {
+   "0.01": 0.0,
+   "0.05": 0.29411764705882354
+  },
+  "automated_error": {
+   "0.01": null,
+   "0.05": 0.0
+  },
+  "automated_at_pooled": {
+   "0.01": 0.0,
+   "0.05": 0.3333333333333333
+  },
+  "min_family": 30
+ },
+ "orders": 1,
+ "engine": "vllm",
+ "method": "basal.calibrate.fit on cal_fit: temperature per type and per option-count bucket (choice) by NLL on FIT; thresholds bound-controlled (one-sided 95% Clopper-Pearson on FIT), reported on CERT",
+ "fitted_on": {
+  "data": "basal-mm-v2 cal_fit (4eadb22a1bcd5bc67c91923bafa801a1f585f24deb1998093b3ddd28dc9dbcaa)",
+  "decisions": 500,
+  "fit": 347,
+  "cert": 153,
+  "per_type": {
+   "choice": 250,
+   "noul": 150,
+   "score": 100
+  },
+  "model": "/data/basal-omni-inference-opt/quant/w4a16-gptq",
+  "model_content": "11a9e8f2f503eef1",
+  "orders": 1,
+  "engine_row": "E2",
+  "weights": "W4A16",
+  "split": "FIT 70% / CERT 30% by group",
+  "tool": "basal.calibrate.fit 2.8.1 via refit_calibration.py"
+ },
+ "certified_on": "CERT part of cal_fit (30% by group)",
+ "baseline": "stock CALIBRATION.json of the pinned snapshot"
+}
