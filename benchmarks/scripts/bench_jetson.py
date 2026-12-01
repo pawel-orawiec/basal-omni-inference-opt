@@ -9,6 +9,10 @@ image upload, vision encoder, prefill, readout.
 
 Decisions are the frozen `cal_fit` inputs, in order, cycled. No labels are read.
 
+`--zero-copy` sets `EDGELLM_ZERO_COPY_IMAGES=1` (runtime patch 0004): the normalize kernel reads
+each pre-sized image from the pinned host buffer instead of a device copy. Process CPU time over the
+timed loop is recorded as the CPU load of either path.
+
 `--mode latency` runs >= 20 warmup and >= 200 timed requests. `--mode soak` runs back to back for
 `--seconds`. Both run `tegrastats --interval 1000` and sample `/proc/meminfo` every 200 ms, with
 an idle baseline taken before the engines load. Runs only on the Jetson in 40W mode.
@@ -17,6 +21,7 @@ an idle baseline taken before the engines load. Runs only on the Jetson in 40W m
 from __future__ import annotations
 
 import argparse
+import ctypes
 import importlib
 import json
 import os
@@ -103,6 +108,14 @@ def main() -> None:
     parser.add_argument("--warmup", type=int, default=20)
     parser.add_argument("--runs", type=int, default=200, help="timed requests (latency)")
     parser.add_argument("--seconds", type=float, default=1800.0, help="soak duration")
+    parser.add_argument(
+        "--zero-copy", action="store_true", help="copy-free image path (patch 0004)"
+    )
+    parser.add_argument(
+        "--profile-window",
+        action="store_true",
+        help="wrap the timed loop in cuProfilerStart/Stop (nsys --capture-range=cudaProfilerApi)",
+    )
     parser.add_argument("--tegrastats", required=True, type=Path, help="tegrastats log to write")
     parser.add_argument("--artifact", required=True, type=Path)
     args = parser.parse_args()
@@ -123,6 +136,10 @@ def main() -> None:
         if p.is_file() and p.suffix in (".engine", ".json", ".safetensors")
     }
     os.environ["EDGELLM_PLUGIN_PATH"] = plugin_env(args.runtime)["EDGELLM_PLUGIN_PATH"]
+    if args.zero_copy:
+        os.environ["EDGELLM_ZERO_COPY_IMAGES"] = "1"
+    else:
+        os.environ.pop("EDGELLM_ZERO_COPY_IMAGES", None)
     sys.path.insert(0, str(args.runtime / "pybind"))
     ellm: Any = importlib.import_module("_edgellm_runtime")
 
@@ -201,6 +218,10 @@ def main() -> None:
                 call(i)
             after_warmup = meminfo()
             timings: list[tuple[float, float]] = []
+            driver = ctypes.CDLL("libcuda.so.1") if args.profile_window else None
+            if driver is not None and driver.cuProfilerStart() != 0:
+                raise RuntimeError("cuProfilerStart failed")
+            cpu0 = os.times()
             t0 = time.monotonic()
             i = args.warmup
             if args.mode == "latency":
@@ -212,11 +233,16 @@ def main() -> None:
                     timings.append(call(i))
                     i += 1
             wall = time.monotonic() - t0
+            cpu1 = os.times()
+            if driver is not None and driver.cuProfilerStop() != 0:
+                raise RuntimeError("cuProfilerStop failed")
         finally:
             sampler.stop()
             tegra.terminate()
             tegra.wait(timeout=10)
     latencies_ms = [d * 1000.0 for _, d in timings]
+    cpu_user = cpu1.user - cpu0.user
+    cpu_system = cpu1.system - cpu0.system
     available = [s["MemAvailable"] for _, s in sampler.samples]
     record = {
         "schema_version": "1.0",
@@ -239,6 +265,8 @@ def main() -> None:
         "export_record": str(EXPORT_RECORD),
         "inputs": {"split": "cal_fit", "manifest_sha256": inputs["manifest_sha256"]},
         "mode": args.mode,
+        "image_path": "zero_copy" if args.zero_copy else "device_copy",
+        "profile_window": args.profile_window,
         "batch_size": b,
         "concurrency": 1,
         "timing": "host monotonic clock around LLMRuntime.handle_request, which ends with "
@@ -250,6 +278,12 @@ def main() -> None:
         "latency_ms_per_request": percentiles(latencies_ms),
         "decisions_per_second": len(timings) * b / wall,
         "engine_load_seconds": load_seconds,
+        "process_cpu": {
+            "user_seconds": cpu_user,
+            "system_seconds": cpu_system,
+            "cpu_ms_per_decision": (cpu_user + cpu_system) * 1000.0 / (len(timings) * b),
+            "cores_busy_mean": (cpu_user + cpu_system) / wall,
+        },
         "memory_kb": {
             "idle_before_load": idle,
             "after_load": loaded,
@@ -269,7 +303,13 @@ def main() -> None:
     args.artifact.write_text(json.dumps(record, indent=1) + "\n")
     summary = {
         k: record[k]
-        for k in ("latency_ms_per_request", "decisions_per_second", "timed_requests", "memory_kb")
+        for k in (
+            "latency_ms_per_request",
+            "decisions_per_second",
+            "timed_requests",
+            "process_cpu",
+            "memory_kb",
+        )
     }
     print(json.dumps(summary, indent=1), flush=True)
 
