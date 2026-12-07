@@ -2,6 +2,15 @@
 
 **Status: draft, not sent.** These notes are written for `rkinas/basal` maintainers and are kept here until the repository owner decides whether and how to share them. Nothing in them has been filed as an issue or pull request.
 
+### Upstream status (checked 2026-12-07)
+- Claim: section 1 — `basal/engine.py` turns off the flash, memory-efficient and cuDNN SDPA kernels for every Gemma 4 model, so the vision tower runs the FP32 math kernel — made on `rkinas/basal@v2.8.1` (`50ce799`)
+- Newest release checked: `v3.0.3` (2026-12-03); default branch `main` at `c8fae49` (2026-12-03)
+- Verdict: **NEW**
+- Evidence: `basal/engine.py@v3.0.3` lines 245–251 and the same lines on `main`: in the `elif is_gemma4(self.model):` branch `enable_flash_sdp(False)`, `enable_mem_efficient_sdp(False)`, `enable_cudnn_sdp(False)`, unconditionally (the torch ≥ 2.14.1 escape in `eager_sdpa_kernels`, lines 80–92, only changes the transformers-forward kernel list, not these switches). `basal/gemma4.py@main` lines 26–35: the `--eager-attn` plan lets the decoder layers choose the memory-efficient kernel; nothing in `gemma4.py` or `engine.py` treats `vision_tower` attention. No issue or PR found for "vision tower", "SDPA", "memory-efficient", "191937", "math kernel", "get_image_features" (open or closed).
+- Contribution path: outside PRs are merged (e.g. #52, #60, #87, #89, #94 by outside authors); `CONTRIBUTING.md` lists contributors by PR and has each PR add its release-notes entry.
+- Caveat: the 2× was measured on 2.8.1 with torch 2.11 and the transformers forward; re-measure on 3.0.3 (default `--eager-forward basal`) before sending.
+- Re-check before publishing if older than 30 days.
+
 Scope: basal 2.8.1 at commit `50ce7997520b336e214d6f916aa3e0e4ed83cdc7` with `Remek/basal-omni-1.0-mini` at revision `7aa563b413674ddf2418ff85395aff74a12128d3` ([ADR-0001](adr/0001-target-model-and-upstream-pin.md), [software record](../artifacts/b2/e0v_eval.json)), eager BF16 on one RTX 3090 (Ampere SM 8.6, torch 2.11.0+cu128) and, for the edge section, a Jetson Orin NX 16 GB in 40W mode. Every number below links to the committed evidence it comes from; `tests/test_upstream_notes.py` checks each one against those files.
 
 ## 1. Gemma 4 vision tower: the memory-efficient SDPA kernel is safe and much faster
