@@ -6,6 +6,10 @@ JSON files, as a value rounded to the digits shown (or the same value as a perce
 summary (`artifacts/summary/summary.json`) counts as cited everywhere. Code spans, link targets,
 fenced blocks and hardware or version names are not claims and are skipped. The fenced output in
 the notes comes from the reproduction scripts, which are run here too.
+
+"Upstream status (checked YYYY-MM-DD)" blocks are also skipped: their numbers are upstream
+versions, dates and source line numbers from the upstream check, not measurements of this
+repository. Each block must carry its check date and end with the re-check line.
 """
 
 from __future__ import annotations
@@ -38,9 +42,31 @@ def numbers(text: str) -> list[str]:
     return [n.rstrip(",") for n in NUMBER.findall(STRUCTURAL.sub(" ", text))]
 
 
+STATUS_HEAD = re.compile(r"^#+ Upstream status \(checked \d{4}-\d{2}-\d{2}\)$")
+STATUS_END = "- Re-check before publishing if older than 30 days."
+
+
+def without_status_blocks(text: str) -> list[str]:
+    """Lines of `text` outside "Upstream status" blocks (heading to the re-check line)."""
+    out, inside = [], False
+    for line in text.splitlines():
+        if STATUS_HEAD.match(line):
+            inside = True
+            continue
+        if inside:
+            if line == STATUS_END:
+                inside = False
+                continue
+            if not line.startswith("#"):
+                continue
+            inside = False
+        out.append(line)
+    return out
+
+
 def claims(note: Path) -> list[tuple[str, list[Path], list[str]]]:
     out = []
-    for line in FENCE.sub("", note.read_text()).splitlines():
+    for line in without_status_blocks(FENCE.sub("", note.read_text())):
         targets = [(note.parent / t.split("#")[0]).resolve() for t in LINK.findall(line)]
         stated = numbers(LINK.sub("](x)", CODE.sub(" ", line)))
         if stated:
@@ -116,3 +142,29 @@ def test_bpe_reproduction_shows_the_bug_and_the_fix() -> None:
     assert repro.encode("abcd", fixed=True) == ["abc", "d"]
     note = NOTES[1].read_text()
     assert "0.10.0 : ['a', 'bc', 'd']" in note and "patched: ['abc', 'd']" in note
+
+
+@pytest.mark.parametrize("note", NOTES, ids=lambda p: p.name)
+def test_status_blocks_are_dated_and_closed(note: Path) -> None:
+    lines = note.read_text().splitlines()
+    heads = [i for i, line in enumerate(lines) if "Upstream status" in line]
+    assert heads, f"{note.name}: no upstream-status block"
+    for i in heads:
+        assert STATUS_HEAD.match(lines[i]), f"{note.name}: undated status heading: {lines[i]}"
+        rest = lines[i + 1 :]
+        end = next((j for j, line in enumerate(rest) if line.startswith("#")), len(rest))
+        assert STATUS_END in rest[:end], f"{note.name}: status block without the re-check line"
+
+
+def test_status_blocks_hide_only_themselves() -> None:
+    text = "\n".join(
+        [
+            "Kept 1.5",
+            "### Upstream status (checked 2026-12-07)",
+            "- Newest release 0.12.1",
+            STATUS_END,
+            "Kept 2.5",
+            "## Next section 3.5",
+        ]
+    )
+    assert without_status_blocks(text) == ["Kept 1.5", "Kept 2.5", "## Next section 3.5"]
