@@ -1,5 +1,34 @@
 # TensorRT-Edge-LLM 0.10.0: two correctness bugs found with Gemma 4 E4B (draft)
 
+### Upstream status (checked 2026-12-07)
+
+These notes document the pinned runtime `NVIDIA/TensorRT-Edge-LLM@v0.10.0`
+(the last release for Jetson Orin on JetPack 6.2), not the current upstream.
+
+- Claims: the BPE left-neighbour merge bug (patch `0002`) and the PLE pad-row
+  bug for multimodal placeholders (patch `0003`); also the earlier idea of
+  quantizing the PLE table.
+- Newest releases checked: `v0.12.0` (2026-11-13) and `v0.12.1` (2026-12-05).
+- Verdicts:
+  - BPE merge: **FIXED_IN 0.11.0** (2026-09-29). Release notes: "Fixed …
+    Gemma 4 BPE merging"; the faulty lookup is gone from `tokenEncoder.cpp`
+    in every release since, and `v0.12.1` rewrites the merge loop around a
+    priority queue that recomputes the left neighbour with the correct split.
+  - PLE pad row: **FIXED_IN 0.11.1** (2026-10-28). Release notes: "Fixed …
+    multimodal placeholder embeddings"; `gemma4PleGatherKernel` takes a
+    `padTokenId` and media placeholders use the PAD row, the same rule as
+    patch `0003`. Not checked: whether upstream's default `pad_token_id` when
+    the export omits it matches this patch's (0).
+  - PLE quantization: **SHIPPED_BY_OTHERS 0.12.0** (2026-11-13) as FP8
+    per-layer embedding and NVFP4 token-embedding quantization, from an outside
+    contribution (issue #188, PR #249).
+- Contribution path: outside pull requests are not merged directly; the code
+  lands in NVIDIA's release commits with a credit line in the release notes.
+- Consequence: the patches here are needed only on `v0.10.0`; there is nothing
+  left to report upstream. Moving to a newer release (JetPack 7.2) means
+  dropping them after re-checking.
+- Re-check before publishing if older than 30 days.
+
 **Status: draft, not sent.** Bug notes for the NVIDIA TensorRT-Edge-LLM maintainers, kept here until the repository owner decides whether and how to report them. Nothing has been filed.
 
 Version: TensorRT-Edge-LLM 0.10.0 (git `71dd1bae`) on a Jetson Orin NX 16 GB, JetPack 6.2, with a Gemma 4 E4B checkpoint (`Remek/basal-omni-1.0-mini`) exported with `tensorrt-edgellm-export` ([ADR-0003](../adr/0003-jetson-edge-runtime.md)). Both fixes are small patches kept in [`patches/trt-edgellm-0.10.0/`](../../patches/trt-edgellm-0.10.0/). Every number below links to the committed evidence it comes from.
